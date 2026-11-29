@@ -29,3 +29,21 @@ func test_tight_crops_empty_margin() -> void:
 	var t := Notice.tight(a) as AtlasTexture
 	if t == null or t.region != Rect2(6, 6, 4, 4):
 		failures.append("tight region %s" % [t.region if t else null])
+
+
+func test_slip_recentres_when_its_height_changes() -> void:
+	# the wrapped text only gets its real height after layout; the slip sat low on the screen (user 2026-11-29)
+	var slip := AskSlip.new()
+	slip.setup("", "Xóa sổ?", "Mất hết túi đồ, tiến độ, vàng, đá của nhân vật này.", "", "Xóa sổ", func() -> void: pass)
+	var p: PanelContainer = null
+	for c in slip.get_children():
+		if c is PanelContainer:
+			p = c
+	if p == null:
+		failures.append("no slip panel")
+	else:
+		p.size = Vector2(p.size.x, 300)
+		p.resized.emit()   # this runner has no SceneTree, where layout emits it
+		if absf(p.position.y - 210.0) > 1.0:
+			failures.append("slip top %s, want 210 (centred)" % p.position.y)
+	slip.free()

@@ -66,10 +66,16 @@ func setup(key: String, title: String, text: String, cost: String, yes: String, 
 	_yes_b = _button(yes + " (Enter)", true)
 	_yes_b.pressed.connect(_accept)
 	row.add_child(_yes_b)
-	p.position = (size - p.get_combined_minimum_size()) * 0.5
-	p.position = p.position.round()
 	var pin := Control.new()   # the red pin on the slip's top edge (web .ask::before)
-	pin.position = p.position + Vector2(roundf(W * 0.5), 0)
+	# centred again whenever the slip resizes: before layout the wrapped text reports the wrong height, so a one-off
+	# centre left the slip low on the screen (user 2026-11-29)
+	var centre := func() -> void:
+		var view := get_viewport_rect().size if is_inside_tree() else size   # the 1280x720 view, not the window
+		p.position = ((view - p.size) * 0.5).round()
+		pin.position = p.position + Vector2(roundf(p.size.x * 0.5), 0)
+	p.resized.connect(centre)
+	resized.connect(centre)   # the full-rect host takes its final size after the slip
+	centre.call()
 	pin.draw.connect(func() -> void:
 		pin.draw_circle(Vector2.ZERO, 9.0, Color("5a0c08"))
 		pin.draw_circle(Vector2.ZERO, 7.0, Journal.SEAL))
