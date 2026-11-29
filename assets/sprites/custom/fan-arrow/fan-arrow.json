@@ -1,0 +1,378 @@
+{
+  "frames": 72,
+  "frame_size": [
+    72,
+    72
+  ],
+  "fps": 14.0,
+  "loop": true,
+  "anchor": [
+    36.0,
+    36.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "fly",
+      "start": 0,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          24.5,
+          36.5
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 17.5,
+        "half_h": 4.5
+      }
+    },
+    {
+      "name": "fly_right",
+      "start": 4,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          24.5,
+          36.5
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 17.5,
+        "half_h": 4.5
+      }
+    },
+    {
+      "name": "fly_000",
+      "start": 8,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          24.5,
+          36.5
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 17.5,
+        "half_h": 4.5
+      }
+    },
+    {
+      "name": "fly_022",
+      "start": 12,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          25.0,
+          32.0
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 17.0,
+        "half_h": 8.0
+      }
+    },
+    {
+      "name": "fly_045",
+      "start": 16,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          27.5,
+          28.0
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 13.5,
+        "half_h": 13.0
+      }
+    },
+    {
+      "name": "fly_068",
+      "start": 20,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          31.0,
+          25.5
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 8.0,
+        "half_h": 16.5
+      }
+    },
+    {
+      "name": "fly_090",
+      "start": 24,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          35.5,
+          24.5
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 4.5,
+        "half_h": 17.5
+      }
+    },
+    {
+      "name": "fly_112",
+      "start": 28,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          40.0,
+          25.0
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 8.0,
+        "half_h": 17.0
+      }
+    },
+    {
+      "name": "fly_135",
+      "start": 32,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          44.0,
+          27.5
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 13.0,
+        "half_h": 13.5
+      }
+    },
+    {
+      "name": "fly_158",
+      "start": 36,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          46.5,
+          31.0
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 16.5,
+        "half_h": 8.0
+      }
+    },
+    {
+      "name": "fly_180",
+      "start": 40,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          47.5,
+          35.5
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 17.5,
+        "half_h": 4.5
+      }
+    },
+    {
+      "name": "fly_202",
+      "start": 44,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          47.0,
+          40.0
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 17.0,
+        "half_h": 8.0
+      }
+    },
+    {
+      "name": "fly_225",
+      "start": 48,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          44.5,
+          44.0
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 13.5,
+        "half_h": 13.0
+      }
+    },
+    {
+      "name": "fly_248",
+      "start": 52,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          41.0,
+          46.5
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 8.0,
+        "half_h": 16.5
+      }
+    },
+    {
+      "name": "fly_270",
+      "start": 56,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          36.5,
+          47.5
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 4.5,
+        "half_h": 17.5
+      }
+    },
+    {
+      "name": "fly_292",
+      "start": 60,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          32.0,
+          47.0
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 8.0,
+        "half_h": 17.0
+      }
+    },
+    {
+      "name": "fly_315",
+      "start": 64,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          28.0,
+          44.5
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 13.0,
+        "half_h": 13.5
+      }
+    },
+    {
+      "name": "fly_338",
+      "start": 68,
+      "frames": 4,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          25.5,
+          41.0
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 16.5,
+        "half_h": 8.0
+      }
+    }
+  ],
+  "px_scale": 0.5,
+  "source": "sprite-lab/sprites/fan-arrow"
+}

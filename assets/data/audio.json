@@ -208,7 +208,12 @@
     "arcane_orbs": "bolt",
     "chain_lightning": "zap",
     "fire_wall": "fire",
-    "black_hole": "bolt"
+    "black_hole": "bolt",
+    "piercing_arrow": "wave",
+    "fan_shot": "slash",
+    "frost_arrow": "frost",
+    "land_mine": "fire",
+    "thunder_arrow": "zap"
   },
   "music": {
     "menu": {

@@ -1,4 +1,4 @@
-# Thêm chiêu cho các lớp (đề xuất)
+# Thêm chiêu cho các lớp
 
 Người dùng 2026-11-29: "Thiết kế thêm chiêu cho các class đi hiện đang khá thiếu chiêu để chọn".
 
@@ -34,7 +34,7 @@ wave, orbit, trap, pet, mark, active.
 |---|---|---|---|---|
 | Thương đâm | Thường | vật lý | wave | đâm một đường thẳng dài, xuyên quái; cấp 3 đẩy lùi |
 | Khiên xoay | Hiếm | vật lý | orbit | khiên bay quanh người, đẩy lùi quái chạm vào |
-| Tiếng hét chiến | Hiếm | vật lý | self | sóng âm choáng ngắn; 4 giây sau đó +sát thương |
+| Tiếng hét chiến | Hiếm | vật lý | self | sóng âm đẩy lùi và choáng quái gần |
 | Kiếm bay | Sử thi | vật lý | projectile | 3 thanh kiếm tự bay tìm quái, xuyên 2 con |
 | Phán quyết | Huyền thoại | ánh sáng | crowd | kiếm sáng cắm xuống chỗ đông, 1 giây sau nổ lớn |
 
@@ -45,8 +45,8 @@ wave, orbit, trap, pet, mark, active.
 | Gai băng | Thường | băng | wave | hàng gai băng mọc thẳng về phía quái, làm chậm |
 | Cầu phép xoay | Hiếm | phép | orbit | 3 quả cầu xoay quanh người |
 | Xích sét | Hiếm | sét | projectile | tia sét nảy qua 4 quái gần nhau |
-| Tường lửa | Sử thi | lửa | trap | vệt lửa nằm lại trên đường đi vài giây |
-| Hố đen ★ | Huyền thoại | hư không | crowd | hút quái vào tâm 2 giây rồi nổ (kiểu mới: kéo quái) |
+| Tường lửa | Sử thi | lửa | nearest + vùng cháy | tường lửa dựng ở quái gần nhất, để lại đất cháy |
+| Hố đen | Huyền thoại | hư không | crowd + vùng pull | hút quái vào tâm gần 1 giây rồi sụp (dùng vùng pull đã có; trùm không bị hút) |
 
 ### Cung thủ (+5)
 
@@ -56,7 +56,7 @@ wave, orbit, trap, pet, mark, active.
 | Tên quạt | Hiếm | vật lý | projectile | 5 mũi xoè hình quạt về phía trước |
 | Tên băng | Hiếm | băng | projectile | trúng thì làm chậm; cấp 3 đóng băng ngắn |
 | Mìn nổ | Sử thi | lửa | trap | mìn chôn chờ quái, nổ vùng và gây bỏng |
-| Tên sấm | Huyền thoại | sét | random | tên rơi từ trời kéo theo sét lan |
+| Lôi tiễn | Huyền thoại | sét | random | tên rơi từ trời kéo theo sét, giật điện (tên Tên sấm đã là thẻ đặc biệt) |
 
 ### Sát thủ (+8)
 
@@ -68,8 +68,15 @@ wave, orbit, trap, pet, mark, active.
 | Dây thép | Hiếm | vật lý | trap | căng dây giữa hai điểm, cắt quái đi qua |
 | Liên trảm | Sử thi | vật lý | nearest | 5 nhát chém liên tiếp quanh quái gần nhất |
 | Lốc phi tiêu | Sử thi | vật lý | orbit | phi tiêu xoay rồi văng ra xa dần |
-| Ấn tử | Sử thi | bóng tối | mark | đánh dấu quái; quái chết thì nổ lan sang quái khác |
-| Phân thân | Huyền thoại | bóng tối | pet | bóng của bạn đánh theo, lặp lại phi đao |
+| Ấn tử | Sử thi | bóng tối | random (báo trước) | ấn nguyền dưới quái ngẫu nhiên, gần 1 giây sau bùng lên (Ăn mòn đã có cơ chế nổ lan) |
+| Quạ bóng | Huyền thoại | bóng tối | pet | quạ bóng bay theo, lao vào quái nhiều máu nhất (tên Phân thân đã là thẻ chỉ số) |
+
+## Đã làm (2026-11-29)
+
+Cả 23 chiêu, 4 giai đoạn (Sát thủ → Kiếm sĩ → Pháp sư → Cung thủ); mỗi lớp 15 chiêu. Mỗi chiêu: dữ liệu, hiệu ứng
+Sprite Lab 5 bậc (`sprite-lab/families/<lớp>-kit2.py`, `lib/tierkit2.py`), icon vector, tiếng ra chiêu, ảnh trong
+`production/qa/evidence/skills-<lớp>/`. Trận demo in tỉ lệ sát thương: chiêu nào cũng gây sát thương.
+Cần cân bằng sau (tỉ lệ thấp trong trận demo): Mìn nổ 1%, Tiếng hét chiến 3%, Lốc phi tiêu 4%, Cầu phép xoay 4%.
 
 ## Mỗi chiêu cần
 

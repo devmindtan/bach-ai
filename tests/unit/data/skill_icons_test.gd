@@ -15,3 +15,14 @@ func test_every_skill_has_a_vector_icon() -> void:
 				var svg := String(map.get(id, ""))
 				if svg == "" or not ResourceLoader.exists("res://assets/icons/skill/%s.svg" % svg):
 					failures.append("%s (%s) has no vector icon" % [id, cls])
+
+
+func test_no_two_skills_share_a_vector_icon() -> void:
+	# 2026-11-29: Tên xuyên was first given Tên nhanh's arrow-flights
+	var map: Dictionary = GameData.load_json("res://assets/data/card_icons.json").get("skills", {})
+	var owner := {}
+	for id: String in map:
+		var svg := String(map[id])
+		if owner.has(svg):
+			failures.append("%s and %s share the icon %s" % [owner[svg], id, svg])
+		owner[svg] = id

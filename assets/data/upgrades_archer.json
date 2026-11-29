@@ -158,6 +158,84 @@
       "element": "physical"
     },
     {
+      "id": "piercing_arrow",
+      "kind": "skill",
+      "name": "Tên xuyên",
+      "desc": "Bắn một mũi tên dài bay thẳng xuyên cả hàng quái về phía quái gần nhất. Mỗi cấp: +20% sát thương. Cấp 3: 2 mũi; cấp 5: 3 mũi.",
+      "max_level": 5,
+      "weight": 3,
+      "effects": {
+        "skill_damage.piercing_arrow": {
+          "mul": 0.2
+        }
+      },
+      "rarity": "common",
+      "element": "physical"
+    },
+    {
+      "id": "fan_shot",
+      "kind": "skill",
+      "name": "Tên quạt",
+      "desc": "Bắn một loạt mũi tên xoè hình quạt về phía quái gần nhất. Mỗi cấp: +20% sát thương. Cấp 1: 5 mũi; cấp 3: 6 mũi; cấp 5: 7 mũi.",
+      "max_level": 5,
+      "weight": 2,
+      "effects": {
+        "skill_damage.fan_shot": {
+          "mul": 0.2
+        }
+      },
+      "rarity": "rare",
+      "element": "physical"
+    },
+    {
+      "id": "frost_arrow",
+      "kind": "skill",
+      "name": "Tên băng",
+      "desc": "Bắn mũi tên băng vào quái gần nhất, làm chậm quái trúng; cấp 3: đóng băng 0,8 giây. Mỗi cấp: +20% sát thương. Cấp 4: 2 mũi.",
+      "max_level": 5,
+      "weight": 2,
+      "effects": {
+        "skill_damage.frost_arrow": {
+          "mul": 0.2
+        }
+      },
+      "rarity": "rare",
+      "element": "ice"
+    },
+    {
+      "id": "land_mine",
+      "kind": "skill",
+      "name": "Mìn nổ",
+      "desc": "Chôn mìn nằm chờ giữa bạn và quái gần nhất (giữ 10 giây, tối đa 5 mìn); quái giẫm lên thì nổ tung và gây bỏng. Mỗi cấp: +20% sát thương, +6% vùng nổ. Cấp 4: 2 mìn mỗi lần.",
+      "max_level": 5,
+      "weight": 2,
+      "effects": {
+        "skill_damage.land_mine": {
+          "mul": 0.2
+        },
+        "skill_area.land_mine": {
+          "mul": 0.06
+        }
+      },
+      "rarity": "epic",
+      "element": "fire"
+    },
+    {
+      "id": "thunder_arrow",
+      "kind": "skill",
+      "name": "Lôi tiễn",
+      "desc": "Tên rơi từ trời xuống quái ngẫu nhiên quanh bạn, sét đánh theo, gây giật điện. Mỗi cấp: +25% sát thương. Cấp 2: 2 mũi; cấp 4: 3 mũi; cấp 5: 4 mũi.",
+      "max_level": 5,
+      "weight": 2,
+      "effects": {
+        "skill_damage.thunder_arrow": {
+          "mul": 0.25
+        }
+      },
+      "rarity": "legendary",
+      "element": "lightning"
+    },
+    {
       "id": "steady_hand",
       "kind": "stat",
       "name": "Tay vững",
@@ -688,6 +766,166 @@
           "status": "stun",
           "time": 1.6
         }
+      ]
+    },
+    "piercing_arrow": {
+      "sprite": "long-arrow",
+      "cast": "wave",
+      "anim_prefix": "fly_",
+      "damage_mul": 0.75,
+      "size_mul": 1.0,
+      "cooldown": 1.7,
+      "speed": 700.0,
+      "duration": 0.55,
+      "count": [
+        1,
+        1,
+        2,
+        2,
+        3
+      ],
+      "spread_deg": [
+        0,
+        0,
+        10,
+        10,
+        16
+      ],
+      "knockback": 60.0,
+      "tier_sprites": [
+        "long-arrow",
+        "long-arrow-ii",
+        "long-arrow-iii",
+        "long-arrow-iv",
+        "long-arrow-v"
+      ]
+    },
+    "fan_shot": {
+      "sprite": "fan-arrow",
+      "cast": "projectile",
+      "anim_prefix": "fly_",
+      "damage_mul": 0.4,
+      "size_mul": 1.0,
+      "cooldown": 2.0,
+      "speed": 560.0,
+      "pierce": 0,
+      "count": [
+        5,
+        5,
+        6,
+        6,
+        7
+      ],
+      "duration": 0.6,
+      "tier_sprites": [
+        "fan-arrow",
+        "fan-arrow-ii",
+        "fan-arrow-iii",
+        "fan-arrow-iv",
+        "fan-arrow-v"
+      ]
+    },
+    "frost_arrow": {
+      "sprite": "frost-arrow",
+      "cast": "projectile",
+      "anim_prefix": "fly_",
+      "damage_mul": 0.8,
+      "size_mul": 1.0,
+      "cooldown": 1.6,
+      "speed": 560.0,
+      "pierce": 1,
+      "count": [
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "duration": 0.8,
+      "on_hit": [
+        {
+          "from": 1,
+          "status": "slow",
+          "mul": 0.5,
+          "time": 2.0
+        },
+        {
+          "from": 3,
+          "status": "freeze",
+          "time": 0.8
+        }
+      ],
+      "tier_sprites": [
+        "frost-arrow",
+        "frost-arrow-ii",
+        "frost-arrow-iii",
+        "frost-arrow-iv",
+        "frost-arrow-v"
+      ]
+    },
+    "land_mine": {
+      "sprite": "land-mine",
+      "cast": "trap",
+      "damage_mul": 1.6,
+      "size_mul": 1.0,
+      "cooldown": 3.5,
+      "trap_life": 10.0,
+      "trap_max": 5,
+      "trigger": 24.0,
+      "count": [
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "knockback": 160.0,
+      "on_hit": [
+        {
+          "from": 1,
+          "status": "burn",
+          "dps_mul": 0.15,
+          "time": 2.0
+        }
+      ],
+      "tier_sprites": [
+        "land-mine",
+        "land-mine-ii",
+        "land-mine-iii",
+        "land-mine-iv",
+        "land-mine-v"
+      ]
+    },
+    "thunder_arrow": {
+      "sprite": "thunder-arrow",
+      "cast": "random",
+      "anim": "burst",
+      "damage_mul": 1.5,
+      "size_mul": 1.0,
+      "cooldown": 4.0,
+      "cast_range": 320.0,
+      "min_range": 80.0,
+      "count": [
+        1,
+        2,
+        2,
+        3,
+        4
+      ],
+      "knockback": 60.0,
+      "on_hit": [
+        {
+          "from": 1,
+          "status": "shock",
+          "time": 2.0
+        }
+      ],
+      "tier_sprites": [
+        "thunder-arrow",
+        "thunder-arrow-ii",
+        "thunder-arrow-iii",
+        "thunder-arrow-iv",
+        "thunder-arrow-v"
       ]
     }
   }

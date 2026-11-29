@@ -83,3 +83,8 @@ orbital.svg  (arcane_orbs)  by Lorc  https://game-icons.net/1x1/lorc/orbital.htm
 chain-lightning.svg  (chain_lightning)  by Willdabeast  https://game-icons.net/1x1/willdabeast/chain-lightning.html
 flame-tunnel.svg  (fire_wall)  by Lorc  https://game-icons.net/1x1/lorc/flame-tunnel.html
 vortex.svg  (black_hole)  by Lorc  https://game-icons.net/1x1/lorc/vortex.html
+striking-arrows.svg  (fan_shot)  by Lorc  https://game-icons.net/1x1/lorc/striking-arrows.html
+frozen-arrow.svg  (frost_arrow)  by Lorc  https://game-icons.net/1x1/lorc/frozen-arrow.html
+land-mine.svg  (land_mine)  by Lorc  https://game-icons.net/1x1/lorc/land-mine.html
+lightning-bow.svg  (thunder_arrow)  by Lorc  https://game-icons.net/1x1/lorc/lightning-bow.html
+heavy-arrow.svg  (piercing_arrow)  by Lorc  https://game-icons.net/1x1/lorc/heavy-arrow.html

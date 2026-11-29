@@ -70,6 +70,11 @@
     "arcane_orbs": "orbital",
     "chain_lightning": "chain-lightning",
     "fire_wall": "flame-tunnel",
-    "black_hole": "vortex"
+    "black_hole": "vortex",
+    "piercing_arrow": "heavy-arrow",
+    "fan_shot": "striking-arrows",
+    "frost_arrow": "frozen-arrow",
+    "land_mine": "land-mine",
+    "thunder_arrow": "lightning-bow"
   }
 }
