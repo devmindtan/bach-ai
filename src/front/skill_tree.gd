@@ -283,7 +283,11 @@ func _detail(root: Control) -> void:
 		buy.text += "     "
 		if have < price:
 			var short := Journal.ink("Thiếu %d Tinh hoa" % (price - have), 20, Journal.INK_RED)
-			short.position = RIGHT_PAGE.end - Vector2(short.get_minimum_size().x, 62 + 34)
+			# right-aligned across the page's width: placed from its measured width it ran past the page edge in a
+			# bigger window (user 2026-11-30)
+			short.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			short.position = Vector2(RIGHT_PAGE.position.x, RIGHT_PAGE.end.y - 62 - 34)
+			short.size = Vector2(RIGHT_PAGE.size.x, short.get_minimum_size().y)
 			root.add_child(short)
 	buy.position = RIGHT_PAGE.end - Vector2(260, 62)
 	buy.focus_mode = Control.FOCUS_NONE   # the nodes own the arrows; Enter on a node learns it

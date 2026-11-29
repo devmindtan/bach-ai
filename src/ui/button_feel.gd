@@ -12,6 +12,7 @@ const MARK_W := 10.0
 const LIFT := 1.04
 const LIFT_S := 0.12
 const LIFT_PX := 4.0
+const WIDE_ROW := 300.0   # rows wider than this do not scale on focus
 const FRESH_MS := 120
 const MARK_GAP := 10.0
 const SLIDE_S := 0.11
@@ -133,6 +134,8 @@ static func fresh(b: Control) -> bool:
 ## The lifted scale: LIFT for small buttons, at most LIFT_PX wider on each side for wide rows (a 470 px row at 1.04
 ## crossed the page's dashed edge, 2026-11-28).
 static func lift_of(c: Control) -> Vector2:
+	if c.size.x > WIDE_ROW:   # a list row only takes its colour: scaled, it stood out past the rules (2026-11-30)
+		return Vector2.ONE
 	var k := minf(LIFT, 1.0 + 2.0 * LIFT_PX / maxf(c.size.x, 1.0))
 	return Vector2(k, k)
 

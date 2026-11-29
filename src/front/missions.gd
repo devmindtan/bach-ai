@@ -96,6 +96,9 @@ func _build() -> void:
 	under.border_width_bottom = 3
 	h2.add_theme_stylebox_override("normal", under)
 	right.add_child(h2)
+	var air := Control.new()   # the heading's rule sat on the first reward line (user 2026-11-30)
+	air.custom_minimum_size = Vector2(0, 8)
+	right.add_child(air)
 	var ids: Array = _slot.daily["ids"]
 	var waiting := 0
 	for id: String in ids:

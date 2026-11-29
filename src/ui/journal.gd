@@ -285,8 +285,10 @@ static func text_ribbon(text: String, col: Color, on: bool, lock_tip := "") -> B
 	b.tooltip_text = lock_tip
 	var font := ThemeDB.fallback_font
 	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-	var top := 30.0 if locked else 12.0   # room for the padlock
-	b.custom_minimum_size = Vector2(74 if on else 52, ceilf(top + tw + 12.0))
+	# 18 px each end (+ the padlock): with 12 the words ran past the ribbon in a window bigger than 1280x720, where
+	# the text draws a little longer than measured (user 2026-11-30)
+	var top := 36.0 if locked else 18.0
+	b.custom_minimum_size = Vector2(74 if on else 52, ceilf(top + tw + 18.0))
 	b.size = b.custom_minimum_size
 	var c := Color(0.32, 0.27, 0.22) if locked else col
 	for st in ["normal", "hover", "focus", "pressed", "disabled"]:
@@ -298,7 +300,7 @@ static func text_ribbon(text: String, col: Color, on: bool, lock_tip := "") -> B
 	if locked:
 		var ic := TextureRect.new()
 		ic.texture = UiKit.vector_texture("res://assets/icons/lobby/nav_lock.svg", 18)
-		ic.position = Vector2((b.custom_minimum_size.x - 18.0) * 0.5, 7)
+		ic.position = Vector2((b.custom_minimum_size.x - 18.0) * 0.5, 10)
 		ic.size = Vector2(18, 18)
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(ic)

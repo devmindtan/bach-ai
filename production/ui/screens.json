@@ -522,6 +522,34 @@
       "args": [
         "--note-shot"
       ]
+    },
+    {
+      "name": "01f4-stage-small",
+      "title": "Chọn ải ở cửa sổ nhỏ hơn 1280x720 (tab dọc không tràn chữ)",
+      "scene": "res://src/front/stage_select.tscn",
+      "frames": 30,
+      "res": "1280x692",
+      "args": [
+        "--stage-pick=11"
+      ]
+    },
+    {
+      "name": "01m2-missions-small",
+      "title": "Nhiệm vụ ở cửa sổ nhỏ (hàng đang chọn, tiêu đề Phần thưởng)",
+      "scene": "res://src/front/missions.tscn",
+      "frames": 30,
+      "res": "1280x692",
+      "args": [
+        "--missions-demo"
+      ]
+    },
+    {
+      "name": "01i5-skill-tree-small",
+      "title": "Cây kỹ năng ở cửa sổ nhỏ (dòng Thiếu Tinh hoa trong trang)",
+      "scene": "res://src/front/skill_tree.tscn",
+      "frames": 30,
+      "res": "1280x692",
+      "args": []
     }
   ]
 }
