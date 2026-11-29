@@ -65,6 +65,11 @@
     "shield_orbit": "shield-bounces",
     "war_cry": "sonic-shout",
     "flying_swords": "sword-array",
-    "judgement": "sword-in-stone"
+    "judgement": "sword-in-stone",
+    "ice_spikes": "icicles-fence",
+    "arcane_orbs": "orbital",
+    "chain_lightning": "chain-lightning",
+    "fire_wall": "flame-tunnel",
+    "black_hole": "vortex"
   }
 }

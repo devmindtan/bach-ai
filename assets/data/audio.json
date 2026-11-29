@@ -203,7 +203,12 @@
     "shield_orbit": "whirl",
     "war_cry": "quake",
     "flying_swords": "slash",
-    "judgement": "holy"
+    "judgement": "holy",
+    "ice_spikes": "frost",
+    "arcane_orbs": "bolt",
+    "chain_lightning": "zap",
+    "fire_wall": "fire",
+    "black_hole": "bolt"
   },
   "music": {
     "menu": {

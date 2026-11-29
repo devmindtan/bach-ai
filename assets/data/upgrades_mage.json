@@ -170,6 +170,84 @@
       "element": "lightning"
     },
     {
+      "id": "ice_spikes",
+      "kind": "skill",
+      "name": "Gai băng",
+      "desc": "Gai băng mọc thành hàng lao thẳng về phía quái gần nhất, xuyên mọi quái trên đường và làm chậm chúng. Mỗi cấp: +20% sát thương. Cấp 3: 2 hàng; cấp 5: 3 hàng.",
+      "max_level": 5,
+      "weight": 3,
+      "effects": {
+        "skill_damage.ice_spikes": {
+          "mul": 0.2
+        }
+      },
+      "rarity": "common",
+      "element": "ice"
+    },
+    {
+      "id": "arcane_orbs",
+      "kind": "skill",
+      "name": "Cầu phép xoay",
+      "desc": "Ba quả cầu phép xoay quanh người vài giây, đốt quái chạm vào. Mỗi cấp: +20% sát thương, xoay lâu hơn.",
+      "max_level": 5,
+      "weight": 2,
+      "effects": {
+        "skill_damage.arcane_orbs": {
+          "mul": 0.2
+        }
+      },
+      "rarity": "rare",
+      "element": "arcane"
+    },
+    {
+      "id": "chain_lightning",
+      "kind": "skill",
+      "name": "Xích sét",
+      "desc": "Bắn quả cầu sét vào quái gần nhất; trúng thì nảy sang quái gần đó, gây giật điện. Mỗi cấp: +20% sát thương; số lần nảy 3/3/4/5/6.",
+      "max_level": 5,
+      "weight": 2,
+      "effects": {
+        "skill_damage.chain_lightning": {
+          "mul": 0.2
+        }
+      },
+      "rarity": "rare",
+      "element": "lightning"
+    },
+    {
+      "id": "fire_wall",
+      "kind": "skill",
+      "name": "Tường lửa",
+      "desc": "Dựng một bức tường lửa ngay chỗ quái gần nhất; tắt đi thì để lại đất cháy vài giây, gây bỏng quái đi qua. Mỗi cấp: +20% sát thương, +6% vùng. Cấp 3: 2 tường; cấp 5: 3 tường.",
+      "max_level": 5,
+      "weight": 2,
+      "effects": {
+        "skill_damage.fire_wall": {
+          "mul": 0.2
+        },
+        "skill_area.fire_wall": {
+          "mul": 0.06
+        }
+      },
+      "rarity": "epic",
+      "element": "fire"
+    },
+    {
+      "id": "black_hole",
+      "kind": "skill",
+      "name": "Hố đen",
+      "desc": "Mở một hố đen ở chỗ quái đông nhất: hút quái quanh đó vào tâm và nghiền chúng gần 1 giây rồi sụp đổ (trùm không bị hút). Mỗi cấp: +25% sát thương, hút mạnh hơn. Cấp 4: 2 hố.",
+      "max_level": 5,
+      "weight": 2,
+      "effects": {
+        "skill_damage.black_hole": {
+          "mul": 0.25
+        }
+      },
+      "rarity": "legendary",
+      "element": "dark"
+    },
+    {
       "id": "arcane_power",
       "kind": "stat",
       "name": "Pháp lực",
@@ -813,6 +891,178 @@
           "mul": 0.4,
           "time": 3.0
         }
+      ]
+    },
+    "ice_spikes": {
+      "sprite": "ice-spikes",
+      "cast": "wave",
+      "anim_prefix": "fly_",
+      "damage_mul": 0.65,
+      "size_mul": 1.0,
+      "cooldown": 1.8,
+      "speed": 420.0,
+      "duration": 0.55,
+      "count": [
+        1,
+        1,
+        2,
+        2,
+        3
+      ],
+      "spread_deg": [
+        0,
+        0,
+        14,
+        14,
+        20
+      ],
+      "knockback": 40.0,
+      "on_hit": [
+        {
+          "from": 1,
+          "status": "slow",
+          "mul": 0.6,
+          "time": 1.5
+        }
+      ],
+      "tier_sprites": [
+        "ice-spikes",
+        "ice-spikes-ii",
+        "ice-spikes-iii",
+        "ice-spikes-iv",
+        "ice-spikes-v"
+      ]
+    },
+    "arcane_orbs": {
+      "sprite": "arcane-orbs",
+      "cast": "orbit",
+      "anim": "spin",
+      "damage_mul": 0.5,
+      "size_mul": 1.0,
+      "cooldown": 6.0,
+      "duration": [
+        2.5,
+        2.8,
+        3.1,
+        3.4,
+        3.8
+      ],
+      "rehit": 0.3,
+      "knockback": 60.0,
+      "tier_sprites": [
+        "arcane-orbs",
+        "arcane-orbs-ii",
+        "arcane-orbs-iii",
+        "arcane-orbs-iv",
+        "arcane-orbs-v"
+      ]
+    },
+    "chain_lightning": {
+      "sprite": "chain-bolt",
+      "cast": "projectile",
+      "anim_prefix": "fly_",
+      "impact": "impact",
+      "damage_mul": 0.75,
+      "size_mul": 1.0,
+      "cooldown": 2.2,
+      "speed": 560.0,
+      "pierce": 0,
+      "bounce": [
+        3,
+        3,
+        4,
+        5,
+        6
+      ],
+      "bounce_range": 170.0,
+      "bounce_mul": 0.0,
+      "count": [
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "duration": 1.0,
+      "on_hit": [
+        {
+          "from": 1,
+          "status": "shock",
+          "time": 2.0
+        }
+      ],
+      "tier_sprites": [
+        "chain-bolt",
+        "chain-bolt-ii",
+        "chain-bolt-iii",
+        "chain-bolt-iv",
+        "chain-bolt-v"
+      ]
+    },
+    "fire_wall": {
+      "sprite": "fire-wall",
+      "cast": "nearest",
+      "at_target": true,
+      "anim": "burst",
+      "damage_mul": 0.9,
+      "size_mul": 1.0,
+      "cooldown": 4.5,
+      "cast_range": 260.0,
+      "count": [
+        1,
+        1,
+        2,
+        2,
+        3
+      ],
+      "knockback": 30.0,
+      "zone": {
+        "kind": "burn",
+        "sprite": "scorch",
+        "time": 3.0,
+        "radius_mul": 0.9,
+        "tick": 0.5,
+        "burn": {
+          "time": 1.0,
+          "dps_mul": 0.15
+        }
+      },
+      "tier_sprites": [
+        "fire-wall",
+        "fire-wall-ii",
+        "fire-wall-iii",
+        "fire-wall-iv",
+        "fire-wall-v"
+      ]
+    },
+    "black_hole": {
+      "sprite": "black-hole",
+      "cast": "crowd",
+      "crowd_radius": 80.0,
+      "anim": "burst",
+      "damage_mul": 1.1,
+      "size_mul": 1.0,
+      "cooldown": 8.0,
+      "cast_range": 320.0,
+      "count": [
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "knockback": 0.0,
+      "zone": {
+        "kind": "pull",
+        "strength": 110.0,
+        "radius_mul": 2.0
+      },
+      "tier_sprites": [
+        "black-hole",
+        "black-hole-ii",
+        "black-hole-iii",
+        "black-hole-iv",
+        "black-hole-v"
       ]
     }
   }

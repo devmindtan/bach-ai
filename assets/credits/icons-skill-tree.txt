@@ -78,3 +78,8 @@ shield-bounces.svg  (shield_orbit)  by Lorc  https://game-icons.net/1x1/lorc/shi
 sonic-shout.svg  (war_cry)  by Lorc  https://game-icons.net/1x1/lorc/sonic-shout.html
 sword-array.svg  (flying_swords)  by Lorc  https://game-icons.net/1x1/lorc/sword-array.html
 sword-in-stone.svg  (judgement)  by Lorc  https://game-icons.net/1x1/lorc/sword-in-stone.html
+icicles-fence.svg  (ice_spikes)  by Lorc  https://game-icons.net/1x1/lorc/icicles-fence.html
+orbital.svg  (arcane_orbs)  by Lorc  https://game-icons.net/1x1/lorc/orbital.html
+chain-lightning.svg  (chain_lightning)  by Willdabeast  https://game-icons.net/1x1/willdabeast/chain-lightning.html
+flame-tunnel.svg  (fire_wall)  by Lorc  https://game-icons.net/1x1/lorc/flame-tunnel.html
+vortex.svg  (black_hole)  by Lorc  https://game-icons.net/1x1/lorc/vortex.html
