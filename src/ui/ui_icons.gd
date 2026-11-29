@@ -44,6 +44,9 @@ static func gear() -> SpriteSheet:
 ## The icon's frame as a texture (cached), for Controls: card-icons first, then gear-icons (item ids),
 ## then ui-icons, then card-glyphs (card tree symbols, "shard").
 static func texture(icon: String) -> Texture2D:
+	var sv := _skill_vector(icon)   # skills are vector everywhere (user 2026-11-29)
+	if sv != null:
+		return sv
 	if not _textures.has(icon):
 		if _cards == null:
 			_cards = SpriteSheet.load_dir(CARD_DIR, "card-icons")
@@ -66,6 +69,27 @@ static func texture(icon: String) -> Texture2D:
 
 
 static var _vector_map: Dictionary = {}
+static var _skill_tex := {}
+const SKILL_PX := 96   # raster size of a skill icon; it reports the pixel icons' 24 px so every layout keeps its size
+
+
+## A skill's vector icon (assets/icons/skill/<svg>.svg, card_icons.json "skills"), or null. Rastered at
+## [constant SKILL_PX] but sized like the 24 px pixel icons it replaces, so callers that scale them stay right.
+static func _skill_vector(id: String) -> Texture2D:
+	if _skill_tex.has(id):
+		return _skill_tex[id]
+	if _vector_map.is_empty():
+		_vector_map = GameData.load_json("res://assets/data/card_icons.json")
+	var name := String(_vector_map.get("skills", {}).get(id, ""))
+	var path := "res://assets/icons/skill/%s.svg" % name
+	var t: ImageTexture = null
+	if name != "" and ResourceLoader.exists(path):
+		var img := (load(path) as Texture2D).get_image()
+		img.resize(SKILL_PX, SKILL_PX, Image.INTERPOLATE_LANCZOS)
+		t = ImageTexture.create_from_image(img)
+		t.set_size_override(Vector2i(24, 24))
+	_skill_tex[id] = t
+	return t
 
 
 ## A card's icon: its vector icon when card_icons.json has one (stat cards, user 2026-11-21), else
@@ -78,6 +102,9 @@ static func card_texture(id: String) -> Texture2D:
 ## Stat cards draw a vector icon (assets/data/card_icons.json, user 2026-11-21); null when [param id]
 ## has none, so the pixel sheets answer.
 static func _vector(id: String) -> Texture2D:
+	var sv := _skill_vector(id)
+	if sv != null:
+		return sv
 	if _vector_map.is_empty():
 		_vector_map = GameData.load_json("res://assets/data/card_icons.json")
 	var name := String(_vector_map.get("vector", {}).get(id, ""))

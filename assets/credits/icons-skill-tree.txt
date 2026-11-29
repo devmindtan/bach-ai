@@ -29,3 +29,39 @@ magic-shield.svg  (Khiên phép)  by Lorc  https://game-icons.net/1x1/lorc/magic
 extraction-orb.svg  (Ma lực cuồng)  by Lorc  https://game-icons.net/1x1/lorc/extraction-orb.html
 double-ringed-orb.svg  (Song pháp)  by Lorc  https://game-icons.net/1x1/lorc/double-ringed-orb.html
 ankh.svg  (Bất tử)  by Lorc  https://game-icons.net/1x1/lorc/ankh.html
+
+# Skill icons (2026-11-29), assets/icons/skill/, recoloured with an ink outline
+saber-slash.svg  (blade_arc)  by Lorc  https://game-icons.net/1x1/lorc/saber-slash.html
+whirlwind.svg  (whirlwind)  by Lorc  https://game-icons.net/1x1/lorc/whirlwind.html
+earth-crack.svg  (earth_strike)  by Lorc  https://game-icons.net/1x1/lorc/earth-crack.html
+stomp.svg  (ground_slam)  by Lorc  https://game-icons.net/1x1/lorc/stomp.html
+quick-slash.svg  (cleave_wave)  by Lorc  https://game-icons.net/1x1/lorc/quick-slash.html
+sunbeams.svg  (holy_column)  by Lorc  https://game-icons.net/1x1/lorc/sunbeams.html
+sprint.svg  (dash)  by Lorc  https://game-icons.net/1x1/lorc/sprint.html
+earth-spit.svg  (earthquake)  by Lorc  https://game-icons.net/1x1/lorc/earth-spit.html
+sun-radiations.svg  (solar_ray)  by Lorc  https://game-icons.net/1x1/lorc/sun-radiations.html
+thor-hammer.svg  (god_hammer)  by Delapouite  https://game-icons.net/1x1/delapouite/thor-hammer.html
+bolt-spell-cast.svg  (arcane_bolt)  by Delapouite  https://game-icons.net/1x1/delapouite/bolt-spell-cast.html
+fireball.svg  (fireball)  by Lorc  https://game-icons.net/1x1/lorc/fireball.html
+ice-spell-cast.svg  (frost_nova)  by Delapouite  https://game-icons.net/1x1/delapouite/ice-spell-cast.html
+heavy-lightning.svg  (lightning)  by Lorc  https://game-icons.net/1x1/lorc/heavy-lightning.html
+thunder-blade.svg  (thunder_javelin)  by Lorc  https://game-icons.net/1x1/lorc/thunder-blade.html
+burning-meteor.svg  (meteor)  by Lorc  https://game-icons.net/1x1/lorc/burning-meteor.html
+black-hole-bolas.svg  (void_orb)  by Lorc  https://game-icons.net/1x1/lorc/black-hole-bolas.html
+snowing.svg  (blizzard)  by Lorc  https://game-icons.net/1x1/lorc/snowing.html
+lightning-storm.svg  (storm)  by Lorc  https://game-icons.net/1x1/lorc/lightning-storm.html
+arrow-flights.svg  (quick_arrow)  by Lorc  https://game-icons.net/1x1/lorc/arrow-flights.html
+flaming-arrow.svg  (fire_arrow)  by Lorc  https://game-icons.net/1x1/lorc/flaming-arrow.html
+arrow-cluster.svg  (arrow_rain)  by Lorc  https://game-icons.net/1x1/lorc/arrow-cluster.html
+wolf-trap.svg  (thorn_trap)  by Lorc  https://game-icons.net/1x1/lorc/wolf-trap.html
+eagle-head.svg  (hawk)  by Delapouite  https://game-icons.net/1x1/delapouite/eagle-head.html
+double-shot.svg  (ricochet)  by Lorc  https://game-icons.net/1x1/lorc/double-shot.html
+target-arrows.svg  (hunter_mark)  by Lorc  https://game-icons.net/1x1/lorc/target-arrows.html
+high-shot.svg  (charged_shot)  by Lorc  https://game-icons.net/1x1/lorc/high-shot.html
+fishing-net.svg  (net_shot)  by Lorc  https://game-icons.net/1x1/lorc/fishing-net.html
+thrown-daggers.svg  (throw_knife)  by Lorc  https://game-icons.net/1x1/lorc/thrown-daggers.html
+smoke-bomb.svg  (smoke_bomb)  by Darkzaitzev  https://game-icons.net/1x1/darkzaitzev/smoke-bomb.html
+spinning-blades.svg  (blade_ring)  by Lorc  https://game-icons.net/1x1/lorc/spinning-blades.html
+backstab.svg  (shadow_strike)  by Lorc  https://game-icons.net/1x1/lorc/backstab.html
+boomerang.svg  (boomerang)  by Delapouite  https://game-icons.net/1x1/delapouite/boomerang.html
+poison-cloud.svg  (poison_cloud)  by Sbed  https://game-icons.net/1x1/sbed/poison-cloud.html

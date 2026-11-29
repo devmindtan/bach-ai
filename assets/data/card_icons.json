@@ -1,5 +1,5 @@
 {
-  "_doc": "User 2026-11-21: stat cards show a vector icon (game-icons.net, CC BY 3.0, assets/icons/tree/<name>.svg, credited in assets/credits/icons-skill-tree.txt) instead of the pixel card icon. vector: card id -> svg name; px: raster size (UiIcons.texture). Ids not listed keep their pixel icon.",
+  "_doc": "User 2026-11-21: stat cards show a vector icon (game-icons.net, CC BY 3.0, assets/icons/tree/<name>.svg, credited in assets/credits/icons-skill-tree.txt) instead of the pixel card icon. vector: card id -> svg name; px: raster size (UiIcons.texture). Ids not listed keep their pixel icon. skills: skill card id -> svg (user 2026-11-29: skill icons as vector, approved on design-web skill-vector); UiIcons.texture() answers these first, everywhere a skill icon shows.",
   "px": 64,
   "vector": {
     "sharpen": "broadsword",
@@ -17,5 +17,41 @@
     "extra_strike": "crossed-swords",
     "multicast": "double-ringed-orb",
     "back_slash": "sword-clash"
+  },
+  "skills": {
+    "blade_arc": "saber-slash",
+    "whirlwind": "whirlwind",
+    "earth_strike": "earth-crack",
+    "ground_slam": "stomp",
+    "cleave_wave": "quick-slash",
+    "holy_column": "sunbeams",
+    "dash": "sprint",
+    "earthquake": "earth-spit",
+    "solar_ray": "sun-radiations",
+    "god_hammer": "thor-hammer",
+    "arcane_bolt": "bolt-spell-cast",
+    "fireball": "fireball",
+    "frost_nova": "ice-spell-cast",
+    "lightning": "heavy-lightning",
+    "thunder_javelin": "thunder-blade",
+    "meteor": "burning-meteor",
+    "void_orb": "black-hole-bolas",
+    "blizzard": "snowing",
+    "storm": "lightning-storm",
+    "quick_arrow": "arrow-flights",
+    "fire_arrow": "flaming-arrow",
+    "arrow_rain": "arrow-cluster",
+    "thorn_trap": "wolf-trap",
+    "hawk": "eagle-head",
+    "ricochet": "double-shot",
+    "hunter_mark": "target-arrows",
+    "charged_shot": "high-shot",
+    "net_shot": "fishing-net",
+    "throw_knife": "thrown-daggers",
+    "smoke_bomb": "smoke-bomb",
+    "blade_ring": "spinning-blades",
+    "shadow_strike": "backstab",
+    "boomerang": "boomerang",
+    "poison_cloud": "poison-cloud"
   }
 }
