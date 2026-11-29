@@ -5,6 +5,7 @@ extends RefCounted
 ## - "text-text": the inked area of two texts meet;
 ## - "covered": a text is under a button / panel / picture drawn after it;
 ## - "spill": a text is taller or wider than its own control (cut or drawn over its neighbours);
+## - "outside": a text runs out of the button or panel that holds it (its label grew with the text);
 ## - "tight": a bordered box (StyleBoxFlat) holds text with under MIN_PAD px between its border and the text.
 ## Only Controls are seen; text drawn with draw_string() in _draw() is not.
 ##
@@ -27,6 +28,11 @@ static func run(root: Node) -> PackedStringArray:
 				and not (a as Label).clip_text and (a as Label).text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING \
 				and ra.size.x > own.size.x + SLACK):
 			out.append("spill %s: text %s in a %s box" % [_name(a), ra.size.round(), own.size.round()])
+		var box := _box_of(a)   # a label inside a button / panel grows with its text: check it against that box
+		if box != null and ra.size.x > SLACK and ra.size.y > SLACK and ra.size.y < box.size.y * 2.0:   # not scrolled away
+			var br := _clipped(box, box.get_global_rect())
+			if ra.position.x < br.position.x - SLACK or ra.end.x > br.end.x + SLACK:
+				out.append("outside %s: %d px wider than %s" % [_name(a), roundi(ra.size.x - br.size.x), _name(box)])
 		for j in range(i + 1, texts.size()):
 			var b: Control = texts[j][0]
 			var rb: Rect2 = texts[j][1]
@@ -42,7 +48,7 @@ static func run(root: Node) -> PackedStringArray:
 				continue
 			if not _same_layer(a, blk):
 				continue
-			var y := ra.intersection(blk.get_global_rect())
+			var y := ra.intersection(_clipped(blk, blk.get_global_rect()))   # a scrolled-away row covers nothing
 			if y.size.x > SLACK and y.size.y > SLACK:
 				out.append("covered %s under %s" % [_name(a), _name(blk)])
 		if _text_of(a).to_upper() != _text_of(a).to_lower() or _has_any(_text_of(a), "0123456789"):
@@ -65,6 +71,18 @@ static func _walk(n: Node, texts: Array, blocks: Array) -> void:
 			blocks.append(c)
 	for k in n.get_children():
 		_walk(k, texts, blocks)
+
+
+## The nearest button or bordered panel holding [param c] (not [param c] itself), within a few parents.
+static func _box_of(c: Control) -> Control:
+	var p := c.get_parent()
+	for _i in 4:
+		if p == null or not (p is Control) or p is ScrollContainer:
+			return null
+		if p is BaseButton or (p is PanelContainer and (p as Control).get_theme_stylebox("panel") is StyleBoxFlat):
+			return p as Control
+		p = p.get_parent()
+	return null
 
 
 ## A dot leader ("·····" between a name and its value) is a rule drawn with text, not text.
