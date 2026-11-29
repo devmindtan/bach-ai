@@ -139,7 +139,12 @@ func _build() -> void:
 	d.custom_minimum_size = Vector2(RIGHT_PAGE.size.x, 0)
 	v.add_child(d)
 	var mx := int(n.get("max_rank", 1))
-	v.add_child(Journal.ledger("", "Giá cấp kế", ("%d Mảnh thẻ" % _trees.cost(_slot, _card)) if r < mx else "Đã tối đa", 20))
+	# cost with owned → after on one line, like the skill tree (user 2026-11-29: show what a level spends); a second
+	# ledger row pushed the reset link under the seal
+	var price := _trees.cost(_slot, _card)
+	var have := int(_slot.shards)
+	var cost_txt := ("%d Mảnh · có %d → %s" % [price, have, str(have - price) if have >= price else "thiếu %d" % (price - have)]) if r < mx else "Đã tối đa"
+	v.add_child(Journal.ledger("", "Giá cấp kế", cost_txt, 20, Journal.INK_RED if r < mx and have < price else Journal.INK))
 	var refund := _trees.spent(_slot, _card)   # web proposal approved 2026-11-26: Đặt lại thẻ (R), pressed twice
 	var rs := Journal.link(("Chắc chắn đặt lại? Bấm lần nữa (R)" if _reset_armed else "Đặt lại thẻ ▸ (R) · hoàn %d Mảnh thẻ" % refund), 18)
 	rs.disabled = refund <= 0

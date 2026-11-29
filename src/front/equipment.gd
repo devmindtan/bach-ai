@@ -764,6 +764,16 @@ func _toggle_enhance() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 8)
 	v.add_child(gap)
+	# the ten levels scroll (user 2026-11-29: "dài quá thì sao không cho cuộn"): rows keep their air, the gold line
+	# and the seal below stay put; the next level is scrolled into view
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.custom_minimum_size = Vector2(slip.size.x - 52, slip.size.y - 22 - 82 - 140)
+	v.add_child(sc)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 0)
+	sc.add_child(rows)
+	var next_row: Control = null
 	var names := {}
 	for s in STATS:
 		names[s[0]] = s[1]
@@ -781,11 +791,23 @@ func _toggle_enhance() -> void:
 				parts.append("%s %+d%%" % [names.get(e, e), roundi(float(fx["mul"]) * m * 100.0)])
 		var si := Profile.SUB_AT.find(k)
 		var opens := "mở dòng phụ %d: %s" % [si + 1, String(subs[si].get("desc", ""))] if si >= 0 and si < subs.size() else ""
-		v.add_child(_enh_row(k, ", ".join(parts), opens, base_cost * k, k <= now, k == now + 1))
-	var close := Journal.ink("C / Esc đóng", 18, Journal.INK_SOFT)
-	close.position = Vector2(26, slip.size.y - 50)
-	paper.add_child(close)
+		var er := _enh_row(k, ", ".join(parts), opens, base_cost * k, k <= now, k == now + 1)
+		rows.add_child(er)
+		if k == now + 1:
+			next_row = er
+	if next_row != null:
+		sc.ensure_control_visible.call_deferred(next_row)
 	var cost := _prof.enhance_cost(_view)
+	# what the next level spends (user 2026-11-29: "không hiện sao mà biết đã tiêu thụ bao nhiêu"): gold now → after
+	var have := _slot_data.gold
+	var short := cost > 0 and have < cost
+	var purse := Journal.ledger("coin", "Vàng đang có", ("%d → %s" % [have, str(have - cost) if not short else "thiếu %d" % (cost - have)]) if cost > 0 else str(have), 18, Journal.INK_RED if short else Journal.INK)
+	purse.position = Vector2(26, slip.size.y - 128)
+	purse.custom_minimum_size.x = slip.size.x - 52
+	paper.add_child(purse)
+	var close := Journal.ink("C / Esc đóng", 16, Journal.INK_SOFT)
+	close.position = Vector2(26, slip.size.y - 66)
+	paper.add_child(close)
 	var seal := Journal.seal(("Cường hoá ▸ %d" % cost) if cost > 0 else "Đã tối đa", Vector2(240, 60), 24)
 	seal.position = slip.size - Vector2(266, 84)
 	seal.disabled = cost <= 0 or _slot_data.gold < cost
@@ -809,8 +831,9 @@ func _enh_row(k: int, line: String, opens: String, gold: int, done: bool, next: 
 	sb.border_width_bottom = 2
 	sb.content_margin_left = 6
 	sb.content_margin_right = 6
-	sb.content_margin_top = 2
-	sb.content_margin_bottom = 2
+	# 2 px left the accents (Hồi) on the rule above and the descenders (phụ, giây) on the rule below (user 2026-11-29)
+	sb.content_margin_top = 5
+	sb.content_margin_bottom = 6
 	p.add_theme_stylebox_override("panel", sb)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
