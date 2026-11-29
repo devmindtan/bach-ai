@@ -26,3 +26,14 @@ func test_no_two_skills_share_a_vector_icon() -> void:
 		if owner.has(svg):
 			failures.append("%s and %s share the icon %s" % [owner[svg], id, svg])
 		owner[svg] = id
+
+
+func test_skill_icons_leave_a_margin_round_the_art() -> void:
+	# user 2026-11-30: edge-to-edge vector icons ran over the deck's slot frames and tick marks
+	var img := (UiIcons.texture("blade_arc") as Texture2D).get_image()
+	var edge := 8   # px of the 96 raster that must stay empty on every side
+	for y in img.get_height():
+		for x in img.get_width():
+			if (x < edge or y < edge or x >= img.get_width() - edge or y >= img.get_height() - edge) and img.get_pixel(x, y).a > 0.05:
+				failures.append("blade_arc icon has art at the edge (%d, %d)" % [x, y])
+				return

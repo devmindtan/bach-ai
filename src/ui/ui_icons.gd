@@ -70,6 +70,7 @@ static func texture(icon: String) -> Texture2D:
 
 static var _vector_map: Dictionary = {}
 static var _skill_tex := {}
+const SKILL_PAD := 14  # px of the 96 left empty round a skill icon (about the pixel icons' margin)
 const SKILL_PX := 96   # raster size of a skill icon; it reports the pixel icons' 24 px so every layout keeps its size
 
 
@@ -84,9 +85,15 @@ static func _skill_vector(id: String) -> Texture2D:
 	var path := "res://assets/icons/skill/%s.svg" % name
 	var t: ImageTexture = null
 	if name != "" and ResourceLoader.exists(path):
+		# drawn inside a margin like the pixel icons it replaces: edge to edge it ran over the slot frames and the
+		# deck's tick marks (user 2026-11-30)
+		var inner := SKILL_PX - 2 * SKILL_PAD
 		var img := (load(path) as Texture2D).get_image()
-		img.resize(SKILL_PX, SKILL_PX, Image.INTERPOLATE_LANCZOS)
-		t = ImageTexture.create_from_image(img)
+		img.convert(Image.FORMAT_RGBA8)
+		img.resize(inner, inner, Image.INTERPOLATE_LANCZOS)
+		var padded := Image.create(SKILL_PX, SKILL_PX, false, Image.FORMAT_RGBA8)
+		padded.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(SKILL_PAD, SKILL_PAD))
+		t = ImageTexture.create_from_image(padded)
 		t.set_size_override(Vector2i(24, 24))
 	_skill_tex[id] = t
 	return t
