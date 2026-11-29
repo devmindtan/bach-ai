@@ -29,7 +29,11 @@ static func run(root: Node) -> PackedStringArray:
 				and ra.size.x > own.size.x + SLACK):
 			out.append("spill %s: text %s in a %s box" % [_name(a), ra.size.round(), own.size.round()])
 		var box := _box_of(a)   # a label inside a button / panel grows with its text: check it against that box
-		if box != null and ra.size.x > SLACK and ra.size.y > SLACK and ra.size.y < box.size.y * 2.0:   # not scrolled away
+		# not scrolled away, not turned (a rotated tab's rect is not where it draws), centred in the box (a caption
+		# placed under a menu word is not inside it)
+		var turned := not is_zero_approx(a.get_global_transform().get_rotation())
+		if box != null and not turned and ra.size.x > SLACK and ra.size.y > SLACK and ra.size.y < box.size.y * 2.0 \
+				and _clipped(box, box.get_global_rect()).has_point(ra.get_center()):
 			var br := _clipped(box, box.get_global_rect())
 			if ra.position.x < br.position.x - SLACK or ra.end.x > br.end.x + SLACK:
 				out.append("outside %s: %d px wider than %s" % [_name(a), roundi(ra.size.x - br.size.x), _name(box)])
