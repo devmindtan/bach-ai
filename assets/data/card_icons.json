@@ -60,6 +60,11 @@
     "flurry": "crossed-slashes",
     "shuriken_storm": "shuriken-aperture",
     "death_sigil": "pentagram-rose",
-    "shadow_crow": "crow-dive"
+    "shadow_crow": "crow-dive",
+    "spear_thrust": "spear-hook",
+    "shield_orbit": "shield-bounces",
+    "war_cry": "sonic-shout",
+    "flying_swords": "sword-array",
+    "judgement": "sword-in-stone"
   }
 }

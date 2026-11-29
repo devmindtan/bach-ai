@@ -727,7 +727,7 @@
       }
     },
     "shuriken": {
-      "sprite": "shuriken",
+      "sprite": "throw-star",
       "cast": "projectile",
       "anim_prefix": "fly_",
       "damage_mul": 0.6,
@@ -742,7 +742,14 @@
         2,
         3
       ],
-      "duration": 0.9
+      "duration": 0.9,
+      "tier_sprites": [
+        "throw-star",
+        "throw-star-ii",
+        "throw-star-iii",
+        "throw-star-iv",
+        "throw-star-v"
+      ]
     },
     "poison_knife": {
       "sprite": "knife-venom",
@@ -767,6 +774,13 @@
           "status": "corrode",
           "time": 3.0
         }
+      ],
+      "tier_sprites": [
+        "knife-venom",
+        "knife-venom-ii",
+        "knife-venom-iii",
+        "knife-venom-iv",
+        "knife-venom-v"
       ]
     },
     "bomb": {
@@ -793,6 +807,13 @@
           "dps_mul": 0.15,
           "time": 2.0
         }
+      ],
+      "tier_sprites": [
+        "bomb-blast",
+        "bomb-blast-ii",
+        "bomb-blast-iii",
+        "bomb-blast-iv",
+        "bomb-blast-v"
       ]
     },
     "wire_trap": {
@@ -819,6 +840,13 @@
           "dps_mul": 0.2,
           "time": 2.5
         }
+      ],
+      "tier_sprites": [
+        "steel-wire",
+        "steel-wire-ii",
+        "steel-wire-iii",
+        "steel-wire-iv",
+        "steel-wire-v"
       ]
     },
     "flurry": {
@@ -837,7 +865,14 @@
         2,
         3
       ],
-      "knockback": 30.0
+      "knockback": 30.0,
+      "tier_sprites": [
+        "flurry-cuts",
+        "flurry-cuts-ii",
+        "flurry-cuts-iii",
+        "flurry-cuts-iv",
+        "flurry-cuts-v"
+      ]
     },
     "shuriken_storm": {
       "sprite": "shuriken-storm",
@@ -854,7 +889,14 @@
         3.8
       ],
       "rehit": 0.3,
-      "knockback": 50.0
+      "knockback": 50.0,
+      "tier_sprites": [
+        "shuriken-storm",
+        "shuriken-storm-ii",
+        "shuriken-storm-iii",
+        "shuriken-storm-iv",
+        "shuriken-storm-v"
+      ]
     },
     "death_sigil": {
       "sprite": "curse-sigil",
@@ -872,7 +914,14 @@
         4
       ],
       "knockback": 60.0,
-      "telegraph": true
+      "telegraph": true,
+      "tier_sprites": [
+        "curse-sigil",
+        "curse-sigil-ii",
+        "curse-sigil-iii",
+        "curse-sigil-iv",
+        "curse-sigil-v"
+      ]
     },
     "shadow_crow": {
       "sprite": "shadow-crow",
@@ -892,7 +941,14 @@
           "time": 3.0
         }
       ],
-      "duration": 1.0
+      "duration": 1.0,
+      "tier_sprites": [
+        "shadow-crow",
+        "shadow-crow-ii",
+        "shadow-crow-iii",
+        "shadow-crow-iv",
+        "shadow-crow-v"
+      ]
     }
   }
 }

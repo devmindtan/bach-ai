@@ -282,6 +282,84 @@
       "element": "physical"
     },
     {
+      "id": "spear_thrust",
+      "kind": "skill",
+      "name": "Thương đâm",
+      "desc": "Đâm một mũi thương bay thẳng về phía quái gần nhất, xuyên cả hàng quái. Mỗi cấp: +20% sát thương. Cấp 3: 2 mũi; cấp 5: 3 mũi.",
+      "max_level": 5,
+      "weight": 3,
+      "effects": {
+        "skill_damage.spear_thrust": {
+          "mul": 0.2
+        }
+      },
+      "rarity": "common",
+      "element": "physical"
+    },
+    {
+      "id": "shield_orbit",
+      "kind": "skill",
+      "name": "Khiên xoay",
+      "desc": "Ba tấm khiên xoay quanh người vài giây, đẩy lùi quái chạm vào. Mỗi cấp: +20% sát thương, xoay lâu hơn. Cấp 3: gây choáng ngắn.",
+      "max_level": 5,
+      "weight": 2,
+      "effects": {
+        "skill_damage.shield_orbit": {
+          "mul": 0.2
+        }
+      },
+      "rarity": "rare",
+      "element": "physical"
+    },
+    {
+      "id": "war_cry",
+      "kind": "skill",
+      "name": "Tiếng hét chiến",
+      "desc": "Thét lên một vòng sóng quanh người: đẩy lùi và làm choáng quái gần. Mỗi cấp: +20% sát thương, +6% vùng. Cấp 3: choáng lâu hơn; cấp 5: hét 2 lần.",
+      "max_level": 5,
+      "weight": 2,
+      "effects": {
+        "skill_damage.war_cry": {
+          "mul": 0.2
+        },
+        "skill_area.war_cry": {
+          "mul": 0.06
+        }
+      },
+      "rarity": "rare",
+      "element": "physical"
+    },
+    {
+      "id": "flying_swords",
+      "kind": "skill",
+      "name": "Kiếm bay",
+      "desc": "Phóng các thanh kiếm bay xoè về phía quái gần nhất, mỗi thanh xuyên 2 quái. Mỗi cấp: +20% sát thương. Cấp 1: 3 thanh; cấp 3: 4 thanh; cấp 5: 5 thanh.",
+      "max_level": 5,
+      "weight": 2,
+      "effects": {
+        "skill_damage.flying_swords": {
+          "mul": 0.2
+        }
+      },
+      "rarity": "epic",
+      "element": "physical"
+    },
+    {
+      "id": "judgement",
+      "kind": "skill",
+      "name": "Phán quyết",
+      "desc": "Thanh kiếm ánh sáng rơi cắm xuống chỗ quái đông nhất (có vòng báo trước), gần 1 giây sau bùng thành cột sáng. Mỗi cấp: +25% sát thương. Cấp 2: 2 kiếm; cấp 4: 3 kiếm; cấp 5: gây Thánh ấn.",
+      "max_level": 5,
+      "weight": 2,
+      "effects": {
+        "skill_damage.judgement": {
+          "mul": 0.25
+        }
+      },
+      "rarity": "legendary",
+      "element": "light"
+    },
+    {
       "id": "toughness",
       "kind": "stat",
       "name": "Da thép",
@@ -791,6 +869,162 @@
           "status": "stun",
           "time": 1.0
         }
+      ]
+    },
+    "spear_thrust": {
+      "sprite": "spear-thrust",
+      "cast": "wave",
+      "anim_prefix": "fly_",
+      "damage_mul": 0.7,
+      "size_mul": 1.0,
+      "cooldown": 1.6,
+      "speed": 620.0,
+      "duration": 0.38,
+      "count": [
+        1,
+        1,
+        2,
+        2,
+        3
+      ],
+      "spread_deg": [
+        0,
+        0,
+        12,
+        12,
+        18
+      ],
+      "knockback": 90.0,
+      "tier_sprites": [
+        "spear-thrust",
+        "spear-thrust-ii",
+        "spear-thrust-iii",
+        "spear-thrust-iv",
+        "spear-thrust-v"
+      ]
+    },
+    "shield_orbit": {
+      "sprite": "shield-orbit",
+      "cast": "orbit",
+      "anim": "spin",
+      "damage_mul": 0.4,
+      "size_mul": 1.0,
+      "cooldown": 6.0,
+      "duration": [
+        2.5,
+        2.8,
+        3.1,
+        3.4,
+        3.8
+      ],
+      "rehit": 0.35,
+      "knockback": 180.0,
+      "on_hit": [
+        {
+          "from": 3,
+          "status": "stun",
+          "time": 0.3
+        }
+      ],
+      "tier_sprites": [
+        "shield-orbit",
+        "shield-orbit-ii",
+        "shield-orbit-iii",
+        "shield-orbit-iv",
+        "shield-orbit-v"
+      ]
+    },
+    "war_cry": {
+      "sprite": "war-cry",
+      "cast": "self",
+      "anim": "burst",
+      "damage_mul": 0.5,
+      "size_mul": 1.0,
+      "cooldown": 7.0,
+      "knockback": 240.0,
+      "under_hero": true,
+      "count": [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "on_hit": [
+        {
+          "from": 1,
+          "status": "stun",
+          "time": 0.5
+        },
+        {
+          "from": 3,
+          "status": "stun",
+          "time": 0.9
+        }
+      ],
+      "tier_sprites": [
+        "war-cry",
+        "war-cry-ii",
+        "war-cry-iii",
+        "war-cry-iv",
+        "war-cry-v"
+      ]
+    },
+    "flying_swords": {
+      "sprite": "flying-sword",
+      "cast": "projectile",
+      "anim_prefix": "fly_",
+      "damage_mul": 0.55,
+      "size_mul": 1.0,
+      "cooldown": 2.4,
+      "speed": 520.0,
+      "pierce": 2,
+      "count": [
+        3,
+        3,
+        4,
+        4,
+        5
+      ],
+      "duration": 0.8,
+      "tier_sprites": [
+        "flying-sword",
+        "flying-sword-ii",
+        "flying-sword-iii",
+        "flying-sword-iv",
+        "flying-sword-v"
+      ]
+    },
+    "judgement": {
+      "sprite": "judgement",
+      "cast": "crowd",
+      "crowd_radius": 60.0,
+      "anim": "burst",
+      "damage_mul": 2.6,
+      "size_mul": 1.0,
+      "cooldown": 7.0,
+      "cast_range": 320.0,
+      "count": [
+        1,
+        2,
+        2,
+        3,
+        3
+      ],
+      "telegraph": true,
+      "knockback": 120.0,
+      "on_hit": [
+        {
+          "from": 5,
+          "status": "holy_mark"
+        }
+      ],
+      "tier_sprites": [
+        "judgement",
+        "judgement-ii",
+        "judgement-iii",
+        "judgement-iv",
+        "judgement-v"
       ]
     }
   }

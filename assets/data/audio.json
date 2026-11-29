@@ -190,7 +190,20 @@
     "lightning": "zap",
     "thunder_javelin": "zap",
     "storm": "zap",
-    "dash": "dash"
+    "dash": "dash",
+    "shuriken": "slash",
+    "poison_knife": "slash",
+    "bomb": "fire",
+    "wire_trap": "slash",
+    "flurry": "slash",
+    "shuriken_storm": "whirl",
+    "death_sigil": "bolt",
+    "shadow_crow": "dash",
+    "spear_thrust": "wave",
+    "shield_orbit": "whirl",
+    "war_cry": "quake",
+    "flying_swords": "slash",
+    "judgement": "holy"
   },
   "music": {
     "menu": {

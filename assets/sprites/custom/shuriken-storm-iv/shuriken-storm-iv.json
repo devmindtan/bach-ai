@@ -1,0 +1,38 @@
+{
+  "frames": 10,
+  "frame_size": [
+    112,
+    112
+  ],
+  "fps": 14.0,
+  "loop": true,
+  "anchor": [
+    56.0,
+    56.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "spin",
+      "start": 0,
+      "frames": 10,
+      "fps": 14.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "circle",
+        "center": [
+          56.0,
+          56.0
+        ],
+        "active": [
+          0,
+          9
+        ],
+        "radius": 53.0,
+        "inner": 18.0
+      }
+    }
+  ],
+  "px_scale": 0.5,
+  "source": "sprite-lab/sprites/shuriken-storm-iv"
+}

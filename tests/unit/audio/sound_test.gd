@@ -27,12 +27,19 @@ func test_every_mapped_sound_has_a_file() -> void:
 		_check(ResourceLoader.exists(Sfx.MUSIC_DIR + id + ".wav"), "music %s has no wav" % id)
 
 
-func test_every_skill_of_both_classes_has_a_cast_sound() -> void:
+## Archer / assassin skills made before 2026-11-29 have no cast sound yet (a known gap, not fixed unasked);
+## every other skill of every class must have one (the new skills slipped past a knight/mage-only check).
+const SILENT_OLD := ["quick_arrow", "fire_arrow", "arrow_rain", "thorn_trap", "hawk", "ricochet", "hunter_mark",
+	"charged_shot", "net_shot", "throw_knife", "smoke_bomb", "blade_ring", "shadow_strike", "boomerang", "poison_cloud"]
+
+
+func test_every_skill_of_every_class_has_a_cast_sound() -> void:
 	var skills: Dictionary = GameData.load_json(Sfx.DATA).get("skills", {})
-	for cls in ["knight", "mage"]:
+	for cls in ["knight", "mage", "archer", "assassin"]:
 		var pool := GameData.load_json("res://assets/data/upgrades_%s.json" % cls)
 		for sid: String in pool.get("skills", {}).keys():
-			_check(skills.has(sid), "%s skill %s has no cast sound in audio.json" % [cls, sid])
+			if not sid in SILENT_OLD:
+				_check(skills.has(sid), "%s skill %s has no cast sound in audio.json" % [cls, sid])
 
 
 func test_the_ids_the_code_plays_are_in_audio_json() -> void:
