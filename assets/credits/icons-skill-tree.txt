@@ -65,3 +65,11 @@ spinning-blades.svg  (blade_ring)  by Lorc  https://game-icons.net/1x1/lorc/spin
 backstab.svg  (shadow_strike)  by Lorc  https://game-icons.net/1x1/lorc/backstab.html
 boomerang.svg  (boomerang)  by Delapouite  https://game-icons.net/1x1/delapouite/boomerang.html
 poison-cloud.svg  (poison_cloud)  by Sbed  https://game-icons.net/1x1/sbed/poison-cloud.html
+shuriken.svg  (shuriken)  by Darkzaitzev  https://game-icons.net/1x1/darkzaitzev/shuriken.html
+dripping-knife.svg  (poison_knife)  by Lorc  https://game-icons.net/1x1/lorc/dripping-knife.html
+unlit-bomb.svg  (bomb)  by Lorc  https://game-icons.net/1x1/lorc/unlit-bomb.html
+barbed-wire.svg  (wire_trap)  by Lorc  https://game-icons.net/1x1/lorc/barbed-wire.html
+crossed-slashes.svg  (flurry)  by Lorc  https://game-icons.net/1x1/lorc/crossed-slashes.html
+shuriken-aperture.svg  (shuriken_storm)  by Lorc  https://game-icons.net/1x1/lorc/shuriken-aperture.html
+pentagram-rose.svg  (death_sigil)  by Lorc  https://game-icons.net/1x1/lorc/pentagram-rose.html
+crow-dive.svg  (shadow_crow)  by Lorc  https://game-icons.net/1x1/lorc/crow-dive.html

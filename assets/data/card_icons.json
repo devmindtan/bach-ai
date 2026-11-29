@@ -52,6 +52,14 @@
     "blade_ring": "spinning-blades",
     "shadow_strike": "backstab",
     "boomerang": "boomerang",
-    "poison_cloud": "poison-cloud"
+    "poison_cloud": "poison-cloud",
+    "shuriken": "shuriken",
+    "poison_knife": "dripping-knife",
+    "bomb": "unlit-bomb",
+    "wire_trap": "barbed-wire",
+    "flurry": "crossed-slashes",
+    "shuriken_storm": "shuriken-aperture",
+    "death_sigil": "pentagram-rose",
+    "shadow_crow": "crow-dive"
   }
 }

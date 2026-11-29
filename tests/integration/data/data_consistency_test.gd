@@ -247,6 +247,8 @@ func test_every_upgrade_has_its_own_card_icon() -> void:
 	if icons == null:
 		return
 	var classes := GameData.load_json(DATA + "classes.json")
+	# user 2026-11-29: skill icons are vector (card_icons.json "skills"); a skill card with one needs no pixel icon
+	var vec_skills: Dictionary = GameData.load_json(DATA + "card_icons.json").get("skills", {})
 	var owner := {}   # icon -> card id
 	for cid: String in classes:
 		if cid.begins_with("_"):
@@ -255,7 +257,8 @@ func test_every_upgrade_has_its_own_card_icon() -> void:
 		for u: Dictionary in pool.get("upgrades", []):
 			var id := String(u["id"])
 			var icon_id := String(u.get("icon", id))
-			_check(icons.has_animation(icon_id), "card %s has no icon '%s' in card-icons (draw it in Sprite Lab)" % [id, icon_id])
+			_check(icons.has_animation(icon_id) or (String(u.get("kind", "")) == "skill" and vec_skills.has(icon_id)),
+				"card %s has no icon '%s' (a skill: map it in card_icons.json skills; else card-icons in Sprite Lab)" % [id, icon_id])
 			_check(not owner.has(icon_id) or owner[icon_id] == id, "cards %s and %s share icon %s" % [owner.get(icon_id), id, icon_id])
 			owner[icon_id] = id
 
