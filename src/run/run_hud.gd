@@ -16,7 +16,7 @@ const SHADOW := Color(0, 0, 0, 0.7)
 const TRAIL_HOLD := 0.5    # s the boss bar's recent-damage trail waits before catching up
 const TRAIL_SPEED := 0.8   # bar widths a second it then shrinks
 const EDGE_MARGIN := 26.0
-const TOP_BAND := 72.0     # xp bar, hp, clock, boss bar: arrows stay below
+const TOP_BAND := 92.0     # level badge, hp, clock, boss bar: arrows stay below
 const BOTTOM_BAND := 60.0  # skill bar: arrows stay above
 const POINT_MAX := 6       # elite arrows at most (the nearest)
 
@@ -25,6 +25,8 @@ var _gear: TextureButton
 var _trail := 1.0          # boss bar trail (fraction of max hp)
 var _trail_hold := 0.0
 var _trail_boss := -1
+var _seen_level := -1      # the level the badge last showed, to pop it on a level-up
+var _pop_at := -10.0       # run clock of that level-up
 
 
 func _ready() -> void:
@@ -76,32 +78,37 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	var w := size.x
 	_draw_wave_call(font)
-	# design-web screen-hud-journal ?view=hud-a (chosen 2026-11-27, "A đi"): no paper slips, edge strips. A thin xp
-	# line across the whole top edge, outlined text straight on the field
-	draw_rect(Rect2(0, 0, w, XP_H + 2), Color("1a1208"))
-	draw_rect(Rect2(0, 0, roundf(w * clampf(float(run.xp) / float(run.xp_needed()), 0.0, 1.0)), XP_H), Color("6a9ad8"))
-	draw_rect(Rect2(0, XP_H, w, 2), Color.BLACK)
+	# design-web screen-hud-hp-badge (B "Huy hiệu cấp", chosen 2026-11-29 "B đi"): a round level badge top-left with
+	# the xp as a ring around it; beside it the name and a thick hp bar. Nothing across the top edge.
+	_draw_level_badge(font, BADGE_C)
 	var who := String(run.playing_slot.name) if run.get("playing_slot") != null else String(run.class_data.get("name", ""))
-	_ol(font, Vector2(12, _mid_baseline(font, 30, 22)), "%s · Cấp %d" % [who, run.level], 22)
+	var hb := Rect2(BADGE_C.x + BADGE_R + 14, 34, 240, 24)
+	_ol(font, Vector2(hb.position.x, _mid_baseline(font, 20, 17)), who, 17)
 	var max_hp := float(run.stats["max_hp"])
-	var hb := Rect2(12, 44, 220, 18)
-	draw_rect(hb.grow(2), Color.BLACK)
-	draw_rect(hb, Color("1a1208"))
+	# low hp (under 30%): the bar's frame pulses red
+	var low: bool = run.hp < max_hp * 0.3
+	var edge := Color.BLACK.lerp(Color("ff3a4a"), 0.5 + 0.5 * sin(run.clock * 9.0)) if low else Color.BLACK
+	draw_rect(hb.grow(2), edge)
+	draw_rect(hb, Color("14101a"))
 	# giáp ảo (user 2026-11-26): a grey part after the hp, shrinking as the buff runs out; when hp + it is over the
 	# max the whole bar scales to that total so the grey part always shows (the usual shield bar)
 	var wd: Array = run.ward_now()
 	var grey := float(wd[0]) * float(wd[1])
 	var hp_total := maxf(max_hp, run.hp + grey)
 	var x0 := roundf(hb.size.x * clampf(run.hp / hp_total, 0.0, 1.0))
+	# red fill in three bands (lit top, body, dark foot) and a pale gloss line, like the mockup's gradient
 	draw_rect(Rect2(hb.position, Vector2(x0, hb.size.y)), Color("c0283a"))
+	draw_rect(Rect2(hb.position, Vector2(x0, 7)), Color("e8475a"))
+	draw_rect(Rect2(hb.position + Vector2(0, hb.size.y - 6), Vector2(x0, 6)), Color("9a1e2e"))
+	draw_rect(Rect2(hb.position + Vector2(0, 2), Vector2(x0, 3)), Color(1, 1, 1, 0.25))
 	if grey > 0.0:
 		var gw := roundf(minf(hb.size.x - x0, hb.size.x * grey / hp_total))
-		draw_rect(Rect2(hb.position + Vector2(x0, 0), Vector2(gw, hb.size.y)), Color("9a9a9a"))
+		draw_rect(Rect2(hb.position + Vector2(x0, 0), Vector2(gw, hb.size.y)), Color("a8a8a8"))
 		draw_rect(Rect2(hb.position + Vector2(x0, 0), Vector2(gw, 4)), Color("d0d0d0"))
 	# the numbers centred in the bar from the font's own metrics (AGENTS.md: no hand-typed baselines); hp never
 	# shows above the max (it was ceil'd while the max was rounded: "182 / 181")
 	var shown_max := roundi(max_hp)
-	_centered(font, Vector2(hb.get_center().x, _mid_baseline(font, hb.get_center().y, 18)), "%d / %d" % [mini(ceili(run.hp), shown_max), shown_max], 18)
+	_centered(font, Vector2(hb.get_center().x, _mid_baseline(font, hb.get_center().y, 16)), "%d / %d" % [mini(ceili(run.hp), shown_max), shown_max], 16)
 	_draw_passive(Vector2(hb.end.x + 22, hb.get_center().y))
 	_draw_buffs(font, Vector2(hb.position.x + 2, hb.end.y + 24))
 	# middle: the clock on one line, "02:41 / 05:00 · Ải 11" (user 2026-11-26: horizontal, not stacked)
@@ -132,6 +139,39 @@ func _draw() -> void:
 	_draw_boss_bar(font)
 
 
+const BADGE_C := Vector2(46, 46)
+const BADGE_R := 32.0
+const POP_S := 0.42        # level-up pop length (web .badge.pop 420ms)
+
+
+## The level badge (web .badge): a black rim, the xp ring filling clockwise from 12 o'clock, a dark disc with the
+## level in gold over "CẤP". On a level-up it swells and glows for [constant POP_S].
+func _draw_level_badge(font: Font, c: Vector2) -> void:
+	if _seen_level != run.level:
+		if _seen_level >= 0:
+			_pop_at = run.clock
+		_seen_level = run.level
+	var k := clampf((run.clock - _pop_at) / POP_S, 0.0, 1.0)
+	var pop := sin(k * PI) if k < 1.0 else 0.0   # 0 → 1 → 0
+	var r := BADGE_R * (1.0 + 0.18 * pop)
+	if pop > 0.0:
+		draw_circle(c, r + 10.0, Color(1.0, 0.83, 0.42, 0.35 * pop))
+	draw_circle(c, r + 3.0, Color.BLACK)
+	draw_circle(c, r, Color("1a1626"))
+	var frac := clampf(float(run.xp) / float(run.xp_needed()), 0.0, 1.0)
+	if frac > 0.0:
+		draw_arc(c, r - 3.5, -PI * 0.5, -PI * 0.5 + TAU * frac, 48, Color("6aa6ff"), 7.0)
+	draw_circle(c, r - 7.0, Color.BLACK)
+	draw_circle(c, r - 9.0, Color("2c2440"))
+	var lv := str(run.level)
+	var sz := 26
+	var lw := font.get_string_size(lv, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+	_ol(font, Vector2(roundf(c.x - lw * 0.5), _mid_baseline(font, c.y - 4, sz)), lv, sz, Color("ffd36b"))
+	var cap := "CẤP"
+	var cw := font.get_string_size(cap, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	draw_string(font, Vector2(roundf(c.x - cw * 0.5), _mid_baseline(font, c.y + 15, 10)), cap, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("c8c0d8"))
+
+
 ## A paper slip (web .slip): paper with an edge, a drop shadow and a red pin on top. Kept straight ([param tilt]
 ## 0): a tilted slip resampled its pixels and blurred the text (user 2026-11-26).
 func _slip(r: Rect2, tilt: float) -> void:
@@ -151,9 +191,9 @@ static func _mid_baseline(font: Font, center_y: float, sz: int) -> float:
 
 
 ## Light text with a black outline straight on the field (web hud-a .ol).
-func _ol(font: Font, p: Vector2, s: String, sz: int) -> void:
+func _ol(font: Font, p: Vector2, s: String, sz: int, col := Color("f3e6c8")) -> void:
 	draw_string_outline(font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 4, Color.BLACK)
-	draw_string(font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color("f3e6c8"))
+	draw_string(font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
 
 
 func _ink(font: Font, p: Vector2, s: String, sz: int, col: Color = Journal.INK) -> void:
@@ -161,7 +201,6 @@ func _ink(font: Font, p: Vector2, s: String, sz: int, col: Color = Journal.INK) 
 
 
 
-const XP_H := 8.0
 const SLOT := 40.0          # web hud-a .ski .sk: 40 px, black frame, dark slot, 32 px icon
 const SLOT_GAP := 4.0
 const SLOT_BOTTOM := 8.0   # gap under the bar
