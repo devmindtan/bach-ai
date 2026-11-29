@@ -12,7 +12,8 @@ extends RefCounted
 ## Example: for p in UiAudit.run(view): print("GK: UI ", p)
 
 const MIN_PAD := 4.0
-const SLACK := 2.0   # px of contact forgiven (antialiasing, rounding)
+const SLACK := 2.0
+const EDGE_PAD := 2.0   # px a text keeps inside its button's / panel's border   # px of contact forgiven (antialiasing, rounding)
 
 
 static func run(root: Node) -> PackedStringArray:
@@ -23,20 +24,21 @@ static func run(root: Node) -> PackedStringArray:
 	for i in texts.size():
 		var a: Control = texts[i][0]
 		var ra: Rect2 = texts[i][1]
-		var own := a.get_global_rect()
+		var own := _screen_rect(a)
 		if ra.size.y > own.size.y + SLACK or (a is Label and (a as Label).autowrap_mode == TextServer.AUTOWRAP_OFF \
 				and not (a as Label).clip_text and (a as Label).text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING \
 				and ra.size.x > own.size.x + SLACK):
 			out.append("spill %s: text %s in a %s box" % [_name(a), ra.size.round(), own.size.round()])
 		var box := _box_of(a)   # a label inside a button / panel grows with its text: check it against that box
-		# not scrolled away, not turned (a rotated tab's rect is not where it draws), centred in the box (a caption
-		# placed under a menu word is not inside it)
-		var turned := not is_zero_approx(a.get_global_transform().get_rotation())
-		if box != null and not turned and ra.size.x > SLACK and ra.size.y > SLACK and ra.size.y < box.size.y * 2.0 \
-				and _clipped(box, box.get_global_rect()).has_point(ra.get_center()):
-			var br := _clipped(box, box.get_global_rect())
-			if ra.position.x < br.position.x - SLACK or ra.end.x > br.end.x + SLACK:
-				out.append("outside %s: %d px wider than %s" % [_name(a), roundi(ra.size.x - br.size.x), _name(box)])
+		# not scrolled away, centred in the box (a caption placed under a menu word is not inside it); the text must
+		# stay EDGE_PAD px inside the box's border (a ribbon tab's words ran to its edge in a bigger window)
+		var word := _text_of(a).to_upper() != _text_of(a).to_lower() or _has_any(_text_of(a), "0123456789")   # not a lone ✓
+		var cut := box != null and _clipped(box, _screen_rect(box)).size != _screen_rect(box).size   # a row half scrolled
+		if box != null and word and not cut and ra.size.x > SLACK and ra.size.y > SLACK and _clipped(box, _screen_rect(box)).has_point(ra.get_center()):
+			var br := _inner(box)
+			var g := _glyphs(a, ra)   # the inked part, not the line box's air
+			if g.position.x < br.position.x or g.position.y < br.position.y or g.end.x > br.end.x or g.end.y > br.end.y:
+				out.append("outside %s: on or past the border of %s" % [_name(a), _name(box)])
 		for j in range(i + 1, texts.size()):
 			var b: Control = texts[j][0]
 			var rb: Rect2 = texts[j][1]
@@ -52,7 +54,7 @@ static func run(root: Node) -> PackedStringArray:
 				continue
 			if not _same_layer(a, blk):
 				continue
-			var y := ra.intersection(_clipped(blk, blk.get_global_rect()))   # a scrolled-away row covers nothing
+			var y := ra.intersection(_clipped(blk, _screen_rect(blk)))   # a scrolled-away row covers nothing
 			if y.size.x > SLACK and y.size.y > SLACK:
 				out.append("covered %s under %s" % [_name(a), _name(blk)])
 		if _text_of(a).to_upper() != _text_of(a).to_lower() or _has_any(_text_of(a), "0123456789"):
@@ -75,6 +77,23 @@ static func _walk(n: Node, texts: Array, blocks: Array) -> void:
 			blocks.append(c)
 	for k in n.get_children():
 		_walk(k, texts, blocks)
+
+
+## [param box]'s screen rect inside its stylebox border, less EDGE_PAD (each side's own border width).
+static func _inner(box: Control) -> Rect2:
+	var r := _clipped(box, _screen_rect(box))
+	var sb: StyleBox = box.get_theme_stylebox("panel" if box is PanelContainer else "normal")
+	var l := 0.0
+	var t := 0.0
+	var rt := 0.0
+	var bt := 0.0
+	if sb is StyleBoxFlat:
+		var f := sb as StyleBoxFlat
+		l = f.border_width_left
+		t = f.border_width_top
+		rt = f.border_width_right
+		bt = f.border_width_bottom
+	return Rect2(r.position + Vector2(l + EDGE_PAD, t + EDGE_PAD), r.size - Vector2(l + rt + 2 * EDGE_PAD, t + bt + 2 * EDGE_PAD))
 
 
 ## The nearest button or bordered panel holding [param c] (not [param c] itself), within a few parents.
@@ -107,37 +126,46 @@ static func _text_of(c: Control) -> String:
 	return ""
 
 
-## The rect the text's lines take, placed by the control's alignment.
+## The rect the text's lines take, placed by the control's alignment, in screen space: measured in the control's
+## own space and mapped through its global transform, so a turned label (a vertical ribbon tab) is where it draws.
 static func _ink(c: Control, t: String) -> Rect2:
 	var font := c.get_theme_font("font")
 	var sz := c.get_theme_font_size("font_size")
 	if font == null:
 		return Rect2()
-	var r := c.get_global_rect()
+	var r := Rect2(Vector2.ZERO, c.size)
 	var s: Vector2
+	var local: Rect2
 	if c is Label:
 		var l := c as Label
 		var w := r.size.x if l.autowrap_mode != TextServer.AUTOWRAP_OFF else -1.0
 		s = font.get_multiline_string_size(t, l.horizontal_alignment, w, sz, -1, TextServer.BREAK_MANDATORY | (TextServer.BREAK_WORD_BOUND if w > 0 else 0))
-		var x := r.position.x
+		var x := 0.0
 		match l.horizontal_alignment:
-			HORIZONTAL_ALIGNMENT_CENTER: x += (r.size.x - s.x) * 0.5
-			HORIZONTAL_ALIGNMENT_RIGHT: x += r.size.x - s.x
-		var y := r.position.y
+			HORIZONTAL_ALIGNMENT_CENTER: x = (r.size.x - s.x) * 0.5
+			HORIZONTAL_ALIGNMENT_RIGHT: x = r.size.x - s.x
+		var y := 0.0
 		match l.vertical_alignment:
-			VERTICAL_ALIGNMENT_CENTER: y += (r.size.y - s.y) * 0.5
-			VERTICAL_ALIGNMENT_BOTTOM: y += r.size.y - s.y
-		return Rect2(x, y, s.x, s.y)
-	s = font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz)
-	var al := HORIZONTAL_ALIGNMENT_CENTER
-	if c is Button:
-		al = (c as Button).alignment
-	var x2 := r.position.x + (r.size.x - s.x) * 0.5
-	if al == HORIZONTAL_ALIGNMENT_LEFT or c is LinkButton:
-		x2 = r.position.x
-	elif al == HORIZONTAL_ALIGNMENT_RIGHT:
-		x2 = r.end.x - s.x
-	return Rect2(x2, r.position.y + (r.size.y - s.y) * 0.5, s.x, s.y)
+			VERTICAL_ALIGNMENT_CENTER: y = (r.size.y - s.y) * 0.5
+			VERTICAL_ALIGNMENT_BOTTOM: y = r.size.y - s.y
+		local = Rect2(x, y, s.x, s.y)
+	else:
+		s = font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz)
+		var al := HORIZONTAL_ALIGNMENT_CENTER
+		if c is Button:
+			al = (c as Button).alignment
+		var x2 := (r.size.x - s.x) * 0.5
+		if al == HORIZONTAL_ALIGNMENT_LEFT or c is LinkButton:
+			x2 = 0.0
+		elif al == HORIZONTAL_ALIGNMENT_RIGHT:
+			x2 = r.size.x - s.x
+		local = Rect2(x2, (r.size.y - s.y) * 0.5, s.x, s.y)
+	return c.get_global_transform() * local
+
+
+## A control's rect on screen (its global transform applied: rotation included).
+static func _screen_rect(c: Control) -> Rect2:
+	return c.get_global_transform() * Rect2(Vector2.ZERO, c.size)
 
 
 ## Text inside a ScrollContainer (or any clip_contents parent) counts only where it shows.
@@ -145,7 +173,7 @@ static func _clipped(c: Control, ink: Rect2) -> Rect2:
 	var p := c.get_parent()
 	while p != null:
 		if p is Control and (p as Control).clip_contents:
-			return ink.intersection((p as Control).get_global_rect())
+			return ink.intersection(_screen_rect(p as Control))
 		p = p.get_parent()
 	return ink
 
@@ -204,7 +232,7 @@ static func _tight(c: Control, box_ink: Rect2) -> PackedStringArray:
 			sb = null
 		if sb is StyleBoxFlat:
 			var f := sb as StyleBoxFlat
-			var r := box.get_global_rect()
+			var r := _screen_rect(box)
 			var top := ink.position.y - (r.position.y + f.border_width_top)
 			var bottom := (r.end.y - f.border_width_bottom) - ink.end.y
 			if f.border_width_top > 0 and top < MIN_PAD - 0.5 and ink.intersects(r):
