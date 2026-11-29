@@ -273,19 +273,33 @@ func _slot_page(v: VBoxContainer, root: Control, r: Rect2, s: Slot) -> void:
 	head.add_child(edit)
 	head.add_child(Journal.ink("%s · %s" % [String(cd.get("name", s.cls)), String(cd.get("role", "")).to_lower()], 20, Journal.INK_RED))
 	var gear := HBoxContainer.new()   # worn items: small sketch cells, empty ones blank
-	gear.add_theme_constant_override("separation", 4)
+	gear.add_theme_constant_override("separation", 6)
 	head.add_child(gear)
 	var worn := s.profile.equipped(s.cls)
 	const SLOT_NAMES := {"head": "Mũ", "chest": "Áo", "legs": "Quần", "arms": "Tay", "feet": "Giày", "weapon": "Vũ khí", "shield": "Khiên", "quiver": "Bao tên", "gloves": "Bao tay"}
 	for slot: String in Profile.slots_for(s.cls):
 		var item_id := String(worn.get(slot, ""))
 		var d: Dictionary = _equip_defs.get(item_id, {})
+		# one even cell per slot: the frame in the item's rarity colour, the icon cut to its painted pixels and filling
+		# the cell (the gear frames' empty margins and snapped sizes left small, uneven icons, user 2026-11-29)
+		const CELL := 44.0
+		var rar0 := String(d.get("rarity", "common"))
+		var frame: Color = Journal.DOTS if item_id == "" else Journal.ink_of(UiKit.RARITY.get(rar0, Journal.INK))
 		var cell := Control.new()
-		cell.custom_minimum_size = Vector2(40, 40)
-		cell.draw.connect(func() -> void: Journal.draw_sketch(cell, Rect2(Vector2.ZERO, Vector2(40, 40))))
+		cell.custom_minimum_size = Vector2(CELL, CELL)
+		cell.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		cell.draw.connect(func() -> void:
+			cell.draw_rect(Rect2(Vector2.ZERO, Vector2(CELL, CELL)), Journal.SKETCH)
+			cell.draw_rect(Rect2(Vector2(1.5, 1.5), Vector2(CELL - 3, CELL - 3)), frame, false, 3.0))
 		if item_id != "":
-			var ic := UiKit.icon(String(d.get("icon", item_id)), 34.0)
-			ic.position = Vector2(3, 3)
+			var ic := TextureRect.new()
+			ic.texture = Notice.tight(UiIcons.texture(String(d.get("icon", item_id))))
+			ic.position = Vector2(6, 6)
+			ic.size = Vector2(CELL - 12, CELL - 12)
+			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			cell.add_child(ic)
 			var rar := String(d.get("rarity", "common"))
 			Tip.attach(cell, String(d.get("name", item_id)), String(d.get("desc", "")), UiKit.RARITY.get(rar, UiKit.GOLD),
