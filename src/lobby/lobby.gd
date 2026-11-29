@@ -227,7 +227,6 @@ func _build_ui() -> void:
 	list.position = Vector2(rx - 8, BOOK.position.y + 86)
 	list.custom_minimum_size = Vector2(BOOK.size.x * 0.5 - 64, 0)
 	_contents.add_child(list)
-	ButtonFeel.mark_list(list)
 	var buttons: Array[Button] = []
 	for ch: Array in _chapters():
 		var b := _chapter(ch)

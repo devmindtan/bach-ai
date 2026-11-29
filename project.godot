@@ -21,6 +21,10 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="disabled"
 
+[gui]
+
+common/show_focus_state_on_pointer_event=2
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0

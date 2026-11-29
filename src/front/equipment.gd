@@ -646,7 +646,7 @@ func _detail(root: Control) -> void:
 	scroll.add_child(pad)
 	var body := VBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 2)
+	body.add_theme_constant_override("separation", 4)
 	pad.add_child(body)
 	var desc := Journal.ink(String(d.get("desc", "")), 18)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -680,24 +680,32 @@ func _detail(root: Control) -> void:
 	row.add_theme_constant_override("separation", 10)
 	v.add_child(row)
 	var cost := _prof.enhance_cost(_view)   # web proposal approved 2026-11-26: a ledger line and "Cường hoá ▸ (C)"
-	var col := VBoxContainer.new()   # the enhance line on its own full-width row above the link and the seal
+	var col := VBoxContainer.new()   # a rule between the scrolled text and the link + seal row
 	col.add_theme_constant_override("separation", 6)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_sibling(col)
 	v.move_child(col, row.get_index())
+	var air := Control.new()   # a little air between the scrolled text and the rule
+	air.custom_minimum_size = Vector2(0, 4)
+	col.add_child(air)
 	var rule := ColorRect.new()   # the scrolled text ended flush on the enhance line, a cut row read as overlap (2026-11-28)
 	rule.color = Journal.INK
 	rule.custom_minimum_size = Vector2(0, 2)
 	col.add_child(rule)
-	col.add_child(Journal.ledger("coin", "Cường hoá +%d/%d (mỗi bậc +%d%%)" % [lv, _prof.max_plus(_view), roundi(Profile.PLUS_STEP * 100)],
-		("%d vàng" % cost) if cost > 0 else "tối đa", 16))
+	# the enhance state shares the link's row (two short lines beside the seal): a full-width ledger line above it
+	# squeezed the item text to one visible row (user 2026-11-29: "bị đè ... rất chật")
+	var ecol := VBoxContainer.new()
+	ecol.add_theme_constant_override("separation", 0)
+	ecol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var eb := Journal.link("Cường hoá ▸ (C)", 18)
 	eb.disabled = false   # opens the sheet; its seal checks the gold
 	if cost > 0 and _slot_data.gold < cost:
 		eb.tooltip_text = "Thiếu vàng: cần %d, đang có %d." % [cost, _slot_data.gold]
 	eb.pressed.connect(_toggle_enhance)
-	eb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(eb)
+	ecol.add_child(eb)
+	ecol.add_child(Journal.ink("+%d/%d · %s · mỗi bậc +%d%%" % [lv, _prof.max_plus(_view), ("%d vàng" % cost) if cost > 0 else "tối đa",
+		roundi(Profile.PLUS_STEP * 100)], 15, Journal.INK_SOFT))
+	row.add_child(ecol)
 	var gap := Control.new()   # the link keeps its own width; the seal sits at the right
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(gap)
