@@ -14,6 +14,7 @@ var _out := ""
 var _count := 0
 var _size := Vector2i(1280, 720)
 var _view: SubViewport
+var _audit := false   # --gk-audit: print "GK: UI <problem>" lines (UiAudit) at the last frame
 
 
 func _initialize() -> void:
@@ -24,6 +25,8 @@ func _initialize() -> void:
 		elif a.begins_with("--gk-capture="):
 			for f in a.get_slice("=", 1).split(",", false):
 				_frames.append(maxi(1, int(f)))
+		elif a == "--gk-audit":
+			_audit = true
 		elif a.begins_with("--gk-out="):
 			_out = a.get_slice("=", 1)
 		elif a.begins_with("--gk-size="):
@@ -82,6 +85,10 @@ func _process(_delta: float) -> bool:
 		img.save_png(path)
 		print("GK_SHOT ", path)
 	if _count >= _frames[-1]:
+		if _audit:
+			var audit: Script = load("res://addons/gamekit/debug/ui_audit.gd")
+			for p: String in audit.run(_view):
+				print("GK: UI ", p)
 		quit()
 	return false
 
