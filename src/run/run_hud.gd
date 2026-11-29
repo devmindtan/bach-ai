@@ -391,20 +391,34 @@ func _draw_skill_bar(font: Font) -> void:
 		var r := Rect2(x, y, SLOT, SLOT)
 		var cd: Array = run.cooldown_state(si["id"])
 		draw_rect(r, Color(0.23, 0.14, 0.08, 0.8))
-		var tex: Texture2D = run.icon_texture(String(si["id"]))
-		if tex != null:
-			draw_texture_rect(tex, Rect2(r.position + Vector2(4, 4), Vector2(32, 32)), false)
 		var left := float(cd[0])
 		var total := maxf(0.01, float(cd[1]))
-		if left > 0.0:   # the cooldown fills the slot from the bottom in dark ink (web .cd)
-			var k := clampf(left / total, 0.0, 1.0)
-			var hk := roundf(r.size.y * k)
-			draw_rect(Rect2(r.position.x, r.end.y - hk, r.size.x, hk), Color(0, 0, 0, 0.67))
+		var k := clampf(left / total, 0.0, 1.0) if left > 0.0 else 0.0
+		# the icon stays readable while it cools (user 2026-11-30: a dark fill over the paper-ink vector icons
+		# left grey smudges): only dimmed, a clock sweep for the time left, the seconds small in the corner
+		var tex: Texture2D = run.icon_texture(String(si["id"]))
+		if tex != null:
+			draw_texture_rect(tex, Rect2(r.position + Vector2(4, 4), Vector2(32, 32)), false, Color(1, 1, 1, 0.55) if k > 0.0 else Color.WHITE)
+		if k > 0.0:
+			draw_colored_polygon(cooldown_sweep(r.get_center(), r.size.x * 0.5 - 2.0, k), Color(0, 0, 0, 0.45))
 			if total >= 1.5:
 				var t := ("%.1f" % left) if left < 10.0 else str(ceili(left))
-				_centered(font, Vector2(r.get_center().x, _mid_baseline(font, r.get_center().y, 18)), t, 18)
+				var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+				var tp := Vector2(roundf(r.end.x - 3 - tw), _mid_baseline(font, r.end.y - 9, 13))
+				draw_string_outline(font, tp, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, SHADOW)
+				draw_string(font, tp, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, TEXT)
 		draw_rect(r.grow(-1), ACTIVE if bool(cd[2]) else Color.BLACK, false, 2.0)
 		x += SLOT + SLOT_GAP
+
+
+## The cooldown's dark wedge: from 12 o'clock clockwise over [param k] (0..1) of a turn, radius [param r].
+static func cooldown_sweep(c: Vector2, r: float, k: float) -> PackedVector2Array:
+	var pts := PackedVector2Array([c])
+	var steps := maxi(2, ceili(32.0 * k))
+	for i in steps + 1:
+		var a := -PI * 0.5 + TAU * (1.0 - k) + TAU * k * float(i) / float(steps)
+		pts.append(c + Vector2(cos(a), sin(a)) * r)
+	return pts
 
 
 func _centered(font: Font, baseline_center: Vector2, s: String, sz: int) -> void:
