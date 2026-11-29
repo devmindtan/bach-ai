@@ -4,18 +4,18 @@ extends RefCounted
 ## phải hiện thông báo (có thể cho phép bỏ qua cho lần sau)").
 ## - [method ask]: a slip pinned over the book with "Thôi (Esc)" and the red action "(Enter)"; with a [param key] it
 ##   offers "Không hỏi lại (Space)", remembered in Prefs.skip_confirm (Cài đặt › Hỏi trước khi làm turns it back on).
-## - [method note]: a short note at the top right, gone after NOTE_S, at most NOTE_MAX, never takes the keys.
+## - [method note]: a short note at the bottom centre (over the book's lower edge and the key hint; the top right hid the back button and page headers, user 2026-11-30), gone after NOTE_S, at most NOTE_MAX, never takes the keys.
 ##
 ## Example:
 ##   Notice.ask("reset_tree", "Tẩy tuỷ cây kỹ năng?", "Bỏ hết các nút đã học.", "Tốn: 1 Tẩy Tủy Đan", "Tẩy tuỷ", do_reset)
 ##   Notice.note("Đã học Rèn thân · cấp 3", "−3 Tinh hoa · còn 21", UiIcons.texture("essence"))
 
 const NOTE_S := 2.0
-const NOTE_MAX := 3
-const NOTE_W := 360.0
+const NOTE_MAX := 2
+const NOTE_BOTTOM := 712.0   # the notes' bottom edge (1280x720 view)
 const OK_EDGE := Color("2a7a3a")
 
-static var _notes: VBoxContainer
+static var _notes: HBoxContainer
 
 
 ## Where the slips and notes go: the window's root (a note outlives a scene change); in a shot the screen sits in the
@@ -29,7 +29,7 @@ static func _host(tree: SceneTree) -> Node:
 	return tree.root
 
 
-## A done action at the top right ([param warn]: a refusal, red edge).
+## A done action on the bottom row ([param warn]: a refusal, red edge).
 static func note(title: String, sub := "", icon: Texture2D = null, warn := false) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null:
@@ -38,10 +38,12 @@ static func note(title: String, sub := "", icon: Texture2D = null, warn := false
 		var layer := CanvasLayer.new()
 		layer.layer = 95
 		_host(tree).add_child.call_deferred(layer)   # a screen may call it from _ready (parent busy)
-		_notes = VBoxContainer.new()
+		# one row of one-line notes side by side over the book's lower edge and the key hint: stacked notes
+		# grew up over the page's stats and links (user 2026-11-30)
+		_notes = HBoxContainer.new()
 		_notes.add_theme_constant_override("separation", 8)
-		_notes.position = Vector2(1280 - 104 - NOTE_W, 20)
-		_notes.custom_minimum_size = Vector2(NOTE_W, 0)
+		_notes.resized.connect(func() -> void:
+			_notes.position = Vector2(roundf((1280 - _notes.size.x) * 0.5), NOTE_BOTTOM - _notes.size.y))
 		_notes.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		layer.add_child(_notes)
 	while _notes.get_child_count() >= NOTE_MAX:
@@ -58,7 +60,7 @@ static func note(title: String, sub := "", icon: Texture2D = null, warn := false
 	sb.content_margin_left = 12
 	sb.content_margin_right = 12
 	sb.content_margin_top = 6
-	sb.content_margin_bottom = 6
+	sb.content_margin_bottom = 7
 	sb.shadow_color = Color(0, 0, 0, 0.45)
 	sb.shadow_offset = Vector2(0, 4)
 	p.add_theme_stylebox_override("panel", sb)
@@ -72,23 +74,19 @@ static func note(title: String, sub := "", icon: Texture2D = null, warn := false
 	if icon != null:
 		var ic := TextureRect.new()
 		ic.texture = tight(icon)
-		ic.custom_minimum_size = Vector2(32, 32)
+		ic.custom_minimum_size = Vector2(24, 24)
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(ic)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 0)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(v)
-	var t := Journal.ink(title, 20)
-	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(t)
+	var t := Journal.ink(title, 18)   # one line: title, then the detail in soft ink
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(t)
 	if sub != "":
-		var s := Journal.ink(sub, 16, Journal.INK_SOFT)
-		s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		v.add_child(s)
+		var s := Journal.ink(sub, 15, Journal.INK_SOFT)
+		s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(s)
 	_notes.add_child(p)
 	p.draw.connect(func() -> void: p.draw_rect(Rect2(0, 0, 8, p.size.y), edge.color))
 	var tw := p.create_tween()
