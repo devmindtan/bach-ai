@@ -42,7 +42,17 @@ func _ready() -> void:
 	for u: Dictionary in GameData.load_json("res://assets/data/" + String(cls.get("upgrades", ""))).get("upgrades", []):
 		if String(u.get("id", "")) == _card:
 			_card_def = u
-	if _view == "":
+	if _card_def.is_empty():   # a card of another class (an old card_target, a shot's --card): open this class's first
+		for u: Dictionary in GameData.load_json("res://assets/data/" + String(cls.get("upgrades", ""))).get("upgrades", []):
+			if String(u.get("kind", "")) == "skill" and not _trees.tree(String(u["id"])).is_empty():
+				_card = String(u["id"])
+				_card_def = u
+				_view = ""
+				break
+	if _card_def.is_empty():
+		get_tree().change_scene_to_file.call_deferred(DECK_SCENE)
+		return
+	if _view == "" or not _trees.tree(_card)["nodes"].any(func(n: Dictionary) -> bool: return n["id"] == _view):
 		_view = String(_trees.tree(_card)["nodes"][0]["id"])
 	_build()
 
@@ -160,7 +170,12 @@ func _build() -> void:
 	var rs := Journal.link(("Chắc chắn đặt lại? Bấm lần nữa (R)" if _reset_armed else "Đặt lại thẻ ▸ (R) · hoàn %d Mảnh thẻ" % refund), 18)
 	rs.disabled = refund <= 0
 	rs.pressed.connect(_reset)
-	v.add_child(rs)
+	# on the left page under the card list: on the right a two-line node text pushed it under the seal (2026-11-30)
+	var air := Control.new()
+	air.custom_minimum_size = Vector2(0, 10)
+	left.add_child(air)
+	rs.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	left.add_child(rs)
 	var why := _trees.why_not(_slot, _card, _view)
 	var up := Journal.seal("Nâng ▶", Vector2(200, 60), 26)
 	up.position = RIGHT_PAGE.end - Vector2(200, 60)
@@ -192,7 +207,7 @@ func _learn() -> void:
 
 
 ## A card row on the left page: its icon and name; the open card is ink. Focus / a click opens its tree.
-const LIST_H := 476.0   # the card rows' scroll height, title to the page's lower edge
+const LIST_H := 436.0   # the card rows' scroll height, title to the page's lower edge
 
 
 func _card_row(c: Dictionary) -> Button:

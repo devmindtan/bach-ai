@@ -34,18 +34,11 @@ func test_card_trees_are_consistent() -> void:
 				_check(statuses.has(String(oh.get("status", ""))), "%s.%s: unknown status %s" % [card, id, oh.get("status")])
 
 
-## Skills made before 2026-11-30 with no tree yet (a known gap, not added unasked): the knight / mage legendaries
-## and the archer / assassin skills.
-const NO_TREE_OLD := ["earthquake", "solar_ray", "god_hammer", "void_orb", "blizzard", "storm",
-	"quick_arrow", "fire_arrow", "arrow_rain", "thorn_trap", "hawk", "ricochet", "hunter_mark",
-	"charged_shot", "net_shot", "throw_knife", "smoke_bomb", "blade_ring", "shadow_strike", "boomerang", "poison_cloud"]
-
-
 func test_every_skill_card_has_a_tree() -> void:
 	# user 2026-11-30: the 23 new skills had no tree, so Mảnh thẻ could not raise them
 	var cards: Dictionary = GameData.load_json("res://assets/data/card_trees.json").get("cards", {})
 	for cls in ["knight", "mage", "archer", "assassin"]:
 		for u: Dictionary in GameData.load_json("res://assets/data/upgrades_%s.json" % cls).get("upgrades", []):
 			var id := String(u.get("id", ""))
-			if String(u.get("kind", "")) == "skill" and not id in NO_TREE_OLD:
+			if String(u.get("kind", "")) == "skill":
 				_check(cards.has(id), "%s skill %s has no card tree" % [cls, id])

@@ -5886,6 +5886,3436 @@
           ]
         }
       ]
+    },
+    "earthquake": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Địa lực",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.earthquake": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Nứt rộng",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.earthquake": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Rung lẹ",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.earthquake": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Chấn động",
+          "desc": "Đòn trúng gây choáng 0,5 giây.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "stun",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "stun",
+              "time": 0.5
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Đất vỡ",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.earthquake": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm vết nứt",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.earthquake": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Nham thạch",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.earthquake": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Đất tê",
+          "desc": "Đòn trúng làm chậm, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "slow",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.earthquake": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "slow",
+              "mul": 0.6,
+              "time": 1.5
+            }
+          ]
+        }
+      ]
+    },
+    "solar_ray": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Nắng gắt",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.solar_ray": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Tia lớn",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.solar_ray": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Tụ nhanh",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.solar_ray": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Chói loà",
+          "desc": "Đòn trúng làm chậm.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "slow",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "slow",
+              "mul": 0.6,
+              "time": 1.5
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Mặt trời",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.solar_ray": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm tia",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.solar_ray": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Thiêu đốt",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.solar_ray": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Tia sét",
+          "desc": "Đòn trúng gây giật điện, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "shock",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.solar_ray": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "shock",
+              "mul": 0.4,
+              "time": 3.0
+            }
+          ]
+        }
+      ]
+    },
+    "god_hammer": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Búa nặng",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.god_hammer": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Đập rộng",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.god_hammer": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Giáng nhanh",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.god_hammer": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Choáng váng",
+          "desc": "Đòn trúng gây choáng 0,5 giây.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "stun",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "stun",
+              "time": 0.5
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Thần lực",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.god_hammer": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm búa",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.god_hammer": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Búa lửa",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.god_hammer": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Búa sấm",
+          "desc": "Đòn trúng gây giật điện, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "shock",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.god_hammer": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "shock",
+              "mul": 0.4,
+              "time": 3.0
+            }
+          ]
+        }
+      ]
+    },
+    "void_orb": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Hư không",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.void_orb": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Cầu lớn",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.void_orb": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Phóng nhanh",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.void_orb": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Níu kéo",
+          "desc": "Đòn trúng làm chậm.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "slow",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "slow",
+              "mul": 0.6,
+              "time": 1.5
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Bóng tối",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.void_orb": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm cầu",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.void_orb": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Cầu lửa đen",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.void_orb": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Cầu băng đen",
+          "desc": "Đòn trúng đóng băng 0,8 giây, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "freeze",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.void_orb": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "freeze",
+              "time": 0.8
+            }
+          ]
+        }
+      ]
+    },
+    "blizzard": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Giá rét",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.blizzard": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Bão rộng",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.blizzard": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Gọi nhanh",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.blizzard": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Lạnh cóng",
+          "desc": "Đòn trúng làm chậm.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "slow",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "slow",
+              "mul": 0.6,
+              "time": 1.5
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Tuyết dày",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.blizzard": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm cơn bão",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.blizzard": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Băng phong",
+          "desc": "Đòn trúng đóng băng 0,8 giây, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "freeze",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.blizzard": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "freeze",
+              "time": 0.8
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Bão sét",
+          "desc": "Đòn trúng gây giật điện, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "shock",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.blizzard": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "shock",
+              "mul": 0.4,
+              "time": 3.0
+            }
+          ]
+        }
+      ]
+    },
+    "storm": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Sét mạnh",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.storm": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Mây rộng",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.storm": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Gọi nhanh",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.storm": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Tê dại",
+          "desc": "Đòn trúng gây choáng 0,5 giây.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "stun",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "stun",
+              "time": 0.5
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Điện áp",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.storm": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm cột sét",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.storm": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Sét lửa",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.storm": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Sét băng",
+          "desc": "Đòn trúng đóng băng 0,8 giây, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "freeze",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.storm": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "freeze",
+              "time": 0.8
+            }
+          ]
+        }
+      ]
+    },
+    "quick_arrow": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Mũi sắc",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.quick_arrow": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Tên lớn",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.quick_arrow": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Bắn lẹ",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.quick_arrow": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Ghim sâu",
+          "desc": "Đòn trúng gây chảy máu.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "bleed",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "bleed",
+              "dps_mul": 0.15,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Dây căng",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.quick_arrow": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm tên",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.quick_arrow": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Tên lửa",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.quick_arrow": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Tên sấm",
+          "desc": "Đòn trúng gây giật điện, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "shock",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.quick_arrow": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "shock",
+              "mul": 0.4,
+              "time": 3.0
+            }
+          ]
+        }
+      ]
+    },
+    "fire_arrow": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Lửa mạnh",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.fire_arrow": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Nổ rộng",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.fire_arrow": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Bắn lẹ",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.fire_arrow": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Khói cay",
+          "desc": "Đòn trúng làm chậm.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "slow",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "slow",
+              "mul": 0.6,
+              "time": 1.5
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Thuốc nổ",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.fire_arrow": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm tên",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.fire_arrow": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Hoả tiễn",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.fire_arrow": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Nổ choáng",
+          "desc": "Đòn trúng gây choáng 0,5 giây, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "stun",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.fire_arrow": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "stun",
+              "time": 0.5
+            }
+          ]
+        }
+      ]
+    },
+    "arrow_rain": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Mũi sắc",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.arrow_rain": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Mưa rộng",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.arrow_rain": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Bắn nhanh",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.arrow_rain": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Ghim sâu",
+          "desc": "Đòn trúng gây chảy máu.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "bleed",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "bleed",
+              "dps_mul": 0.15,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Mưa dày",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.arrow_rain": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm vùng",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.arrow_rain": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Mưa lửa",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.arrow_rain": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Mưa băng",
+          "desc": "Đòn trúng làm chậm, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "slow",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.arrow_rain": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "slow",
+              "mul": 0.6,
+              "time": 1.5
+            }
+          ]
+        }
+      ]
+    },
+    "thorn_trap": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Gai nhọn",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.thorn_trap": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Bẫy rộng",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.thorn_trap": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Đặt nhanh",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.thorn_trap": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Gai cứa",
+          "desc": "Đòn trúng gây chảy máu.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "bleed",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "bleed",
+              "dps_mul": 0.15,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Gai thép",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.thorn_trap": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm bẫy",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.thorn_trap": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Gai độc",
+          "desc": "Đòn trúng làm chậm, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "slow",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.thorn_trap": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "slow",
+              "mul": 0.6,
+              "time": 1.5
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Gai tê",
+          "desc": "Đòn trúng gây choáng 0,5 giây, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "stun",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.thorn_trap": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "stun",
+              "time": 0.5
+            }
+          ]
+        }
+      ]
+    },
+    "hawk": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Móng sắc",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.hawk": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Cánh rộng",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.hawk": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Bay lẹ",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.hawk": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Cào rách",
+          "desc": "Đòn trúng gây chảy máu.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "bleed",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "bleed",
+              "dps_mul": 0.15,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Ưng lớn",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.hawk": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm cú lao",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.hawk": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Ưng lửa",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.hawk": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Ưng sấm",
+          "desc": "Đòn trúng gây giật điện, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "shock",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.hawk": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "shock",
+              "mul": 0.4,
+              "time": 3.0
+            }
+          ]
+        }
+      ]
+    },
+    "ricochet": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Mũi sắc",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.ricochet": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Tên lớn",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.ricochet": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Bắn lẹ",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.ricochet": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Ghim sâu",
+          "desc": "Đòn trúng gây chảy máu.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "bleed",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "bleed",
+              "dps_mul": 0.15,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Lực nảy",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.ricochet": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm tên",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.ricochet": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Nảy lửa",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.ricochet": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Nảy sấm",
+          "desc": "Đòn trúng gây giật điện, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "shock",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.ricochet": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "shock",
+              "mul": 0.4,
+              "time": 3.0
+            }
+          ]
+        }
+      ]
+    },
+    "hunter_mark": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Dấu sâu",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.hunter_mark": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Tầm rộng",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.hunter_mark": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Nhắm nhanh",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.hunter_mark": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Dấu trói",
+          "desc": "Đòn trúng làm chậm.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "slow",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "slow",
+              "mul": 0.6,
+              "time": 1.5
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Săn mồi",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.hunter_mark": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm dấu",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.hunter_mark": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Dấu lửa",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.hunter_mark": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Dấu tê",
+          "desc": "Đòn trúng gây choáng 0,5 giây, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "stun",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.hunter_mark": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "stun",
+              "time": 0.5
+            }
+          ]
+        }
+      ]
+    },
+    "charged_shot": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Tên nặng",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.charged_shot": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Tên lớn",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.charged_shot": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Tụ nhanh",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.charged_shot": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Xuyên thấu",
+          "desc": "Đòn trúng gây chảy máu.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "bleed",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "bleed",
+              "dps_mul": 0.15,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Dây căng",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.charged_shot": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm tên",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.charged_shot": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Tên lửa",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.charged_shot": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Tên sấm",
+          "desc": "Đòn trúng gây giật điện, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "shock",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.charged_shot": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "shock",
+              "mul": 0.4,
+              "time": 3.0
+            }
+          ]
+        }
+      ]
+    },
+    "net_shot": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Lưới chắc",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.net_shot": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Lưới rộng",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.net_shot": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Ném nhanh",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.net_shot": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Lưới gai",
+          "desc": "Đòn trúng gây chảy máu.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "bleed",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "bleed",
+              "dps_mul": 0.15,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Lưới nặng",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.net_shot": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm lưới",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.net_shot": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Lưới băng",
+          "desc": "Đòn trúng đóng băng 0,8 giây, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "freeze",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.net_shot": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "freeze",
+              "time": 0.8
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Lưới điện",
+          "desc": "Đòn trúng gây giật điện, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "shock",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.net_shot": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "shock",
+              "mul": 0.4,
+              "time": 3.0
+            }
+          ]
+        }
+      ]
+    },
+    "throw_knife": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Dao sắc",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.throw_knife": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Dao lớn",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.throw_knife": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Ném lẹ",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.throw_knife": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Cứa rách",
+          "desc": "Đòn trúng gây chảy máu.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "bleed",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "bleed",
+              "dps_mul": 0.15,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Tay mạnh",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.throw_knife": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm dao",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.throw_knife": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Dao lửa",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.throw_knife": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Dao sấm",
+          "desc": "Đòn trúng gây giật điện, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "shock",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.throw_knife": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "shock",
+              "mul": 0.4,
+              "time": 3.0
+            }
+          ]
+        }
+      ]
+    },
+    "smoke_bomb": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Khói độc",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.smoke_bomb": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Khói rộng",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.smoke_bomb": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Ném nhanh",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.smoke_bomb": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Mù mịt",
+          "desc": "Đòn trúng làm chậm.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "slow",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "slow",
+              "mul": 0.6,
+              "time": 1.5
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Khói dày",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.smoke_bomb": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm bom",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.smoke_bomb": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Khói lửa",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.smoke_bomb": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Khói tê",
+          "desc": "Đòn trúng gây choáng 0,5 giây, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "stun",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.smoke_bomb": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "stun",
+              "time": 0.5
+            }
+          ]
+        }
+      ]
+    },
+    "blade_ring": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Dao sắc",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.blade_ring": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Vòng rộng",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.blade_ring": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Xoay lẹ",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.blade_ring": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Cứa rách",
+          "desc": "Đòn trúng gây chảy máu.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "bleed",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "bleed",
+              "dps_mul": 0.15,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Dao nặng",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.blade_ring": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm vòng",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.blade_ring": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Vòng lửa",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.blade_ring": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Vòng băng",
+          "desc": "Đòn trúng đóng băng 0,8 giây, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "freeze",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.blade_ring": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "freeze",
+              "time": 0.8
+            }
+          ]
+        }
+      ]
+    },
+    "shadow_strike": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Ám lực",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.shadow_strike": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Chém rộng",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.shadow_strike": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Lướt nhanh",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.shadow_strike": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Đâm lén",
+          "desc": "Đòn trúng gây chảy máu.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "bleed",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "bleed",
+              "dps_mul": 0.15,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Bóng sâu",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.shadow_strike": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm nhát",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.shadow_strike": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Ám hoả",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.shadow_strike": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Ám tê",
+          "desc": "Đòn trúng gây choáng 0,5 giây, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "stun",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.shadow_strike": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "stun",
+              "time": 0.5
+            }
+          ]
+        }
+      ]
+    },
+    "boomerang": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Dao sắc",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.boomerang": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Dao lớn",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.boomerang": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Ném lẹ",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.boomerang": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Cứa rách",
+          "desc": "Đòn trúng gây chảy máu.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "bleed",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "bleed",
+              "dps_mul": 0.15,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Bay vút",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.boomerang": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm dao",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.boomerang": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Dao lửa",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.boomerang": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Dao băng",
+          "desc": "Đòn trúng làm chậm, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "slow",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.boomerang": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "slow",
+              "mul": 0.6,
+              "time": 1.5
+            }
+          ]
+        }
+      ]
+    },
+    "poison_cloud": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Độc nặng",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.poison_cloud": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Vũng rộng",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.poison_cloud": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Ném nhanh",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.poison_cloud": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Độc trói",
+          "desc": "Đòn trúng làm chậm.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "slow",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "slow",
+              "mul": 0.6,
+              "time": 1.5
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Độc đặc",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.poison_cloud": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm vũng",
+          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.poison_cloud": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Độc cháy",
+          "desc": "Đòn trúng gây bỏng, sát thương +15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "burn",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_damage.poison_cloud": {
+              "mul": 0.15
+            }
+          },
+          "on_hit": [
+            {
+              "status": "burn",
+              "dps_mul": 0.25,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "ks_b",
+          "name": "Độc tê",
+          "desc": "Đòn trúng gây choáng 0,5 giây, hồi chiêu −10%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "stun",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {
+            "skill_cd.poison_cloud": {
+              "mul": -0.1
+            }
+          },
+          "on_hit": [
+            {
+              "status": "stun",
+              "time": 0.5
+            }
+          ]
+        }
+      ]
     }
   },
   "deck": {

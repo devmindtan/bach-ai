@@ -254,6 +254,18 @@
       ]
     },
     {
+      "name": "01i6-card-tree-archer",
+      "spec": "design/ux/card-tree.md",
+      "title": "Cây thẻ Cung thủ (15 thẻ cuộn, mô tả nút 2 dòng, Đặt lại thẻ dưới danh sách)",
+      "scene": "res://src/front/card_tree.tscn",
+      "frames": 30,
+      "args": [
+        "--class=archer",
+        "--card=net_shot",
+        "--node-view=ks_a"
+      ]
+    },
+    {
       "name": "01i-skill-tree",
       "spec": "design/ux/skill-tree.md",
       "title": "Cây kỹ năng (3 nhánh × 3 tầng, Tinh hoa, đặt lại bằng Tẩy Tủy Đan)",
@@ -531,7 +543,8 @@
       "res": "1280x692",
       "args": [
         "--stage-pick=11"
-      ]
+      ],
+      "spec": "design/ux/stage-select.md"
     },
     {
       "name": "01m2-missions-small",
@@ -541,7 +554,8 @@
       "res": "1280x692",
       "args": [
         "--missions-demo"
-      ]
+      ],
+      "spec": "design/ux/missions.md"
     },
     {
       "name": "01i5-skill-tree-small",
@@ -549,7 +563,8 @@
       "scene": "res://src/front/skill_tree.tscn",
       "frames": 30,
       "res": "1280x692",
-      "args": []
+      "args": [],
+      "spec": "design/ux/skill-tree.md"
     }
   ]
 }
