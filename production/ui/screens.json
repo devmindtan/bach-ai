@@ -243,6 +243,17 @@
       ]
     },
     {
+      "name": "01i4-card-tree-new",
+      "spec": "design/ux/card-tree.md",
+      "title": "Cây thẻ của chiêu mới (Phán quyết): danh sách 12 thẻ cuộn được, tên nút dài",
+      "scene": "res://src/front/card_tree.tscn",
+      "frames": 30,
+      "args": [
+        "--card=judgement",
+        "--node-view=ks_a"
+      ]
+    },
+    {
       "name": "01i-skill-tree",
       "spec": "design/ux/skill-tree.md",
       "title": "Cây kỹ năng (3 nhánh × 3 tầng, Tinh hoa, đặt lại bằng Tẩy Tủy Đan)",

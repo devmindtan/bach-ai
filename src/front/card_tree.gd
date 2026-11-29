@@ -100,8 +100,19 @@ func _build() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 8)
 	left.add_child(gap)
+	# the rows scroll (user 2026-11-30: with the new skills a class has 12 trees and the list ran off the page)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.custom_minimum_size = Vector2(486, LIST_H)
+	left.add_child(sc)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 0)
+	sc.add_child(rows)
 	for c: Dictionary in _cards_list:
-		left.add_child(_card_row(c))
+		var row := _card_row(c)
+		rows.add_child(row)
+		if String(c["id"]) == _card:
+			sc.ensure_control_visible.call_deferred(row)
 	# right page: the card, points and shards, its nodes as named boxes joined by ink, the node's text and cost
 	var t := _trees.tree(_card)
 	var v := VBoxContainer.new()
@@ -181,6 +192,9 @@ func _learn() -> void:
 
 
 ## A card row on the left page: its icon and name; the open card is ink. Focus / a click opens its tree.
+const LIST_H := 476.0   # the card rows' scroll height, title to the page's lower edge
+
+
 func _card_row(c: Dictionary) -> Button:
 	var on := String(c["id"]) == _card
 	var b := Button.new()
@@ -251,7 +265,10 @@ func _node_box(n: Dictionary) -> Button:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(v)
 	for t in [[String(n.get("name", id)), 17], ["%d/%d" % [r, int(n.get("max_rank", 1))], 14]]:
-		var l := Journal.ink(t[0], t[1], Journal.PAPER if on else Journal.INK)
+		var sz: int = t[1]
+		while sz > 12 and ThemeDB.fallback_font.get_string_size(t[0], HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > 108.0:
+			sz -= 1   # a long name shrinks to fit the 120 px box ("Ánh sáng mạnh" ran out of it, 2026-11-30)
+		var l := Journal.ink(t[0], sz, Journal.PAPER if on else Journal.INK)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l)
 	b.pressed.connect(func() -> void:
