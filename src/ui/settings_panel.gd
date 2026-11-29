@@ -7,13 +7,12 @@ extends RefCounted
 ##   var col := SettingsPanel.build(func() -> void: back_to_menu())
 ##   center.add_child(col)
 
-# journal ink on paper: the pause menu's settings sit on a paper sheet since the in-run panels took the journal
-# look (the old pale text on dark cards was unreadable there, 2026-11-27)
-const TEXT := Color("3a2414")
-const MUTED := Color("5a3a24")
-const GOLD := Color("8a2a1a")
-const CARD := Color("ddcca0")
-const CARD_HOVER := Color("efe2bf")
+# the dark in-run look (user 2026-11-29: the in-run panels are dark again): pale text on dark cards, a gold title
+const TEXT := Color("f2ecd8")
+const MUTED := Color("b9b2a0")
+const GOLD := Color("c9a65a")
+const CARD := Color("2a2438")
+const CARD_HOVER := Color("3b3352")
 
 const SCALE_NAMES := ["Tự động", "×1", "×2", "×3"]
 
@@ -107,11 +106,12 @@ static func _button(s: String, cb: Callable) -> Button:
 	return b
 
 
-static func _style(bg: Color, edge: Color = Color("8a2a1a")) -> StyleBoxFlat:
+static func _style(bg: Color, edge: Color = GOLD.darkened(0.25)) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
 	s.border_color = edge
-	s.set_border_width_all(3)
+	s.set_border_width_all(2)
+	s.set_corner_radius_all(4)
 	s.set_content_margin_all(6)
 	return s
 

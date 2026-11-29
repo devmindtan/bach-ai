@@ -29,12 +29,14 @@ var PIP_EDGE: Color
 var _dark := false      # the panel on screen uses DARK
 
 
-## Switches the colours above to DARK ([param dark]) or JOURNAL.
+## Switches the colours above to DARK ([param dark]) or JOURNAL. Every in-run panel is dark again (user 2026-11-29:
+## the milestone pick and the pause too, after the level-up); JOURNAL stays for a panel that asks for it.
 func _palette(dark: bool) -> void:
 	_dark = dark
 	var p: Dictionary = DARK if dark else JOURNAL
 	for k: String in p:
 		set(k, p[k])
+	RARITY = RARITY_DARK if dark else RARITY_INK
 
 
 var banish_mode := false   # Loại armed: the next card clicked is banished
@@ -46,7 +48,7 @@ var _box: Control
 
 
 func _ready() -> void:
-	_palette(false)
+	_palette(true)
 	# a Control under a CanvasLayer has no parent rect: size it to the viewport
 	# (anchors alone left it 0x0, so panels and the HUD were laid out at the corner)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -93,9 +95,9 @@ func _view_buttons(root: VBoxContainer) -> void:
 
 func show_peek() -> void:
 	hide_all()
-	_palette(false)
+	_palette(true)
 	var strip := PanelContainer.new()
-	var ps := Journal.sheet_style(12)
+	var ps := _panel_style(12, 0.9)
 	ps.content_margin_left = 20
 	ps.content_margin_right = 20
 	ps.content_margin_top = 8
@@ -115,9 +117,11 @@ func show_peek() -> void:
 	# red links like the level-up sheet: the strip stays narrow, clear of the HUD slips (it touched the hp slip, 2026-11-27)
 	var back_btn := Journal.link("Hiện thẻ" + UiKit.hint("H"), 18)
 	back_btn.pressed.connect(func() -> void: run.toggle_level_view("hidden"))
+	_gold_link(back_btn)
 	row.add_child(back_btn)
 	var sheet := Journal.link("Nhân vật" + UiKit.hint("Tab"), 18)
 	sheet.pressed.connect(func() -> void: run.toggle_level_view("character"))
+	_gold_link(sheet)
 	sheet.focus_mode = Control.FOCUS_NONE
 	row.add_child(sheet)
 	back_btn.call_deferred("grab_focus")
@@ -251,7 +255,7 @@ func _filler_card(i: int, id: String, u: Dictionary) -> Button:
 ## Each card: the skill's icon, name, its count now -> after.
 func show_skill_pick(card_name: String, ids: Array[String]) -> void:
 	_reshow = func() -> void: show_skill_pick(card_name, ids)
-	var root := _open("%s: chọn một chiêu để +1 số lượng" % card_name, false)
+	var root := _open("%s: chọn một chiêu để +1 số lượng" % card_name, false, true)
 	_view_buttons(root)
 	var sub := _label("Chỉ chiêu bạn chọn được thêm; các chiêu khác giữ nguyên.", 16, MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -318,7 +322,7 @@ func _skill_pick_card(sid: String, pick: Callable) -> Button:
 ## (design/progression.md). Keys 1-3 or a click pick, like a level-up.
 func show_milestone_pick(level: int, ids: Array[String]) -> void:
 	_reshow = func() -> void: show_milestone_pick(level, ids)
-	var root := _open("Mốc cấp %d! Chọn một phần thưởng" % level, false)
+	var root := _open("Mốc cấp %d! Chọn một phần thưởng" % level, false, true)   # dark like the level-up (user 2026-11-29)
 	_view_buttons(root)
 	var sub := _label("Chỉ có tác dụng trong trận này.", 16, MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -603,7 +607,7 @@ func _owned_tile(o: Dictionary, info: RichTextLabel) -> Button:
 	b.add_theme_stylebox_override("pressed", _style(CARD_HOVER, Journal.GOLD))
 	var icon := TextureRect.new()
 	icon.texture = run.icon_texture(String(o["id"]))
-	if pale_icon(icon.texture):
+	if not _dark and pale_icon(icon.texture):
 		icon.modulate = INK_GLYPH
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -667,7 +671,7 @@ func _show_owned_info(info: RichTextLabel, o: Dictionary) -> void:
 ## with their real numbers, running buffs and the stat cards taken.
 func show_character() -> void:
 	hide_all()
-	_palette(false)
+	_palette(true)
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.72)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -679,7 +683,7 @@ func show_character() -> void:
 	panel.offset_top = 16
 	panel.offset_right = -16
 	panel.offset_bottom = -16
-	var ps := Journal.sheet_style(24)
+	var ps := _panel_style(24, 0.96)
 	ps.set_content_margin_all(20)
 	panel.add_theme_stylebox_override("panel", ps)
 	dim.add_child(panel)
@@ -793,7 +797,7 @@ func _buff_row(id: String) -> HBoxContainer:
 	v.add_theme_constant_override("separation", 0)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(v)
-	v.add_child(_label("%s  ·  còn %d s" % [d.get("name", id), ceili(run.buffs.time_left(id))], 15, Journal.ink_of(Color(d.get("color", "f2ecd8")))))
+	v.add_child(_label("%s  ·  còn %d s" % [d.get("name", id), ceili(run.buffs.time_left(id))], 15, Color(d.get("color", "f2ecd8")) if _dark else Journal.ink_of(Color(d.get("color", "f2ecd8")))))
 	var desc := _label(String(d.get("desc", "")), 12, MUTED)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(desc)
@@ -945,7 +949,7 @@ func _skill_row(si: Dictionary) -> PanelContainer:
 		mods.add_theme_constant_override("h_separation", 16)
 		for w in ["Sát thương", "Hồi chiêu", "Vùng"]:
 			if tot.has(w):
-				var col := GAIN if (float(tot[w]) > 0.0) != (w == "Hồi chiêu") else Color("a01c1c")
+				var col := GAIN if (float(tot[w]) > 0.0) != (w == "Hồi chiêu") else (Color("ff8a8a") if _dark else Color("a01c1c"))
 				mods.add_child(_chip([String(WHAT_ICON[w])], "%s %+d%%" % [w, roundi(float(tot[w]))], String(tips[w]).strip_edges(), col, 13))
 		for o: String in other:
 			mods.add_child(_label(o, 13, MUTED))
@@ -956,7 +960,7 @@ func _skill_row(si: Dictionary) -> PanelContainer:
 		for e: Dictionary in si["statuses"]:
 			var sd: Dictionary = run.status_defs.get(String(e.get("status", "")), {})
 			var secs := ("%.1f s" % float(e["time"])) if e.has("time") else ""
-			st_row.add_child(_chip([String(e.get("status", ""))], "%s %s" % [sd.get("name", e.get("status", "")), secs], String(sd.get("desc", "")), Color("a04a1a"), 13))
+			st_row.add_child(_chip([String(e.get("status", ""))], "%s %s" % [sd.get("name", e.get("status", "")), secs], String(sd.get("desc", "")), Color("ffb08a") if _dark else Color("a04a1a"), 13))
 		v.add_child(st_row)
 	return card
 
@@ -991,7 +995,7 @@ func _icon(id: String, px: int) -> TextureRect:
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if pale_icon(t.texture):   # a white glyph made for the dark theme: in ink on the paper sheet
+	if not _dark and pale_icon(t.texture):   # a white glyph made for the dark theme: in ink on the paper sheet
 		t.modulate = INK_GLYPH
 	return t
 
@@ -1157,8 +1161,8 @@ func _end_view(which: String, report: Array) -> Control:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 40)
 		h.alignment = BoxContainer.ALIGNMENT_CENTER
-		h.add_child(_ledger_list("Sát thương nhận vào", run.ledger_rows(run.taken_by), Color("a01c1c")))
-		h.add_child(_ledger_list("Sát thương được giảm", run.ledger_rows(run.reduced_by), Color("3a6aaa")))
+		h.add_child(_ledger_list("Sát thương nhận vào", run.ledger_rows(run.taken_by), Color("ff8a8a") if _dark else Color("a01c1c")))
+		h.add_child(_ledger_list("Sát thương được giảm", run.ledger_rows(run.reduced_by), Color("8ad0ff") if _dark else Color("3a6aaa")))
 		return h
 	var c := CenterContainer.new()
 	c.add_child(_ledger_list("Máu đã hồi", run.ledger_rows(run.heal_by), GAIN))
@@ -1196,8 +1200,9 @@ func _milestone_choice(info: Dictionary, pick: Callable) -> Button:
 	b.custom_minimum_size = Vector2(270, 210)
 	b.add_theme_stylebox_override("normal", _style(CARD))
 	b.add_theme_stylebox_override("hover", _style(CARD_HOVER))
-	b.add_theme_stylebox_override("pressed", _style(CARD_HOVER))
-	b.add_theme_stylebox_override("focus", _style(CARD_HOVER))
+	var sel := Color.WHITE if _dark else Journal.GOLD   # the chosen card stands out, as on the level-up
+	b.add_theme_stylebox_override("pressed", _style(CARD_HOVER, sel))
+	b.add_theme_stylebox_override("focus", _style(CARD_HOVER, sel))
 	var vb := VBoxContainer.new()
 	vb.set_anchors_preset(Control.PRESET_FULL_RECT)
 	vb.offset_left = 12
@@ -1229,7 +1234,9 @@ func _milestone_choice(info: Dictionary, pick: Callable) -> Button:
 
 
 const DMG_BAR := 150.0
-const RARITY := {"common": Color("3a2414"), "rare": Color("3a6aaa"), "epic": Color("7a3ab8"), "legendary": Color("c0801a")}   # ink on paper
+const RARITY_INK := {"common": Color("3a2414"), "rare": Color("3a6aaa"), "epic": Color("7a3ab8"), "legendary": Color("c0801a")}   # ink on paper
+const RARITY_DARK := {"common": Color("e8e2d0"), "rare": Color("6fb7ff"), "epic": Color("c38df5"), "legendary": Color("f2b64a")}
+var RARITY: Dictionary = RARITY_DARK
 
 
 func _damage_table(report: Array) -> GridContainer:
@@ -1249,7 +1256,7 @@ func _damage_table(report: Array) -> GridContainer:
 		name.add_theme_constant_override("separation", 8)
 		var icon := TextureRect.new()
 		icon.texture = run.icon_texture(String(r.get("icon", r["id"])))
-		if pale_icon(icon.texture):
+		if not _dark and pale_icon(icon.texture):
 			icon.modulate = INK_GLYPH
 		icon.custom_minimum_size = Vector2(24, 24)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1305,7 +1312,7 @@ func _icon_value(icon: String, value: String) -> HBoxContainer:
 
 ## A modal: dimmed screen, centred column with the title. boxed puts the column
 ## on a panel so it stays readable over a crowded field (pause, win, lose).
-func _open(title: String, boxed := true, dark := false) -> VBoxContainer:
+func _open(title: String, boxed := true, dark := true) -> VBoxContainer:
 	hide_all()
 	_palette(dark)
 	var dim := ColorRect.new()
@@ -1323,7 +1330,7 @@ func _open(title: String, boxed := true, dark := false) -> VBoxContainer:
 		boxed = true   # every journal panel is a sheet (user 2026-11-27, design-web screen-run-journal)
 	if boxed:
 		var panel := PanelContainer.new()
-		var ps := Journal.sheet_style(24)   # the journal look (design-web screen-run-journal, user 2026-11-27): a paper sheet
+		var ps := _panel_style(24, 0.94)
 		ps.content_margin_left = 40
 		ps.content_margin_right = 40
 		ps.content_margin_top = 24
@@ -1344,6 +1351,23 @@ func _open(title: String, boxed := true, dark := false) -> VBoxContainer:
 		tw.tween_property(dim, "modulate:a", 1.0, 0.14)
 		tw.tween_property(root, "modulate:a", 1.0, 0.18)
 	return root
+
+
+## The panel behind a boxed column: the dark glass of the dark look, or the journal's paper sheet.
+func _panel_style(radius: int, alpha: float) -> StyleBoxFlat:
+	if not _dark:
+		return Journal.sheet_style(radius)
+	var ps := _style(Color(0.09, 0.08, 0.13, alpha))
+	ps.set_corner_radius_all(6)
+	return ps
+
+
+## A journal link (red ink, underlined) recoloured gold to read on the dark strip.
+func _gold_link(b: Button) -> void:
+	if not _dark:
+		return
+	for k in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		b.add_theme_color_override(k, MILESTONE if k == "font_color" else Color.WHITE)
 
 
 func _label(s: String, sz: int, c: Color) -> Label:
