@@ -1,23 +1,24 @@
 extends RefCounted
-## A class that gains a slot (the mage's Sách, upgrade plan A4, 2026-11-30): an old save gets that slot's starter.
+## Old saves load clean when a slot changes (the mage's Sách, added and dropped 2026-11-30).
 
 var failures: Array[String] = []
 
 
-func test_old_mage_save_gets_the_starter_tome_worn() -> void:
+func test_an_old_save_with_a_removed_item_loads_without_it() -> void:
+	# the Sách slot was added then dropped the same day (user 2026-11-30): a save holding a tome loads clean
 	var defs: Dictionary = GameData.load_json("res://assets/data/items.json").get("equipment", {})
 	var p := Profile.new(defs)
-	p.from_dict({"version": 1, "bag": ["cloth_hat"], "worn": {"mage": {"head": "cloth_hat"}}, "given_starter": true}, "mage")
-	if String(p.equipped("mage").get("tome", "")) != "worn_tome":
-		failures.append("tome not worn: %s" % p.equipped("mage"))
-	if p.bag.count("worn_tome") != 1:
-		failures.append("tome not in the bag once: %s" % [p.bag])
+	p.from_dict({"version": 1, "bag": ["cloth_hat", "worn_tome"], "worn": {"mage": {"head": "cloth_hat", "tome": "worn_tome"}},
+		"given_starter": true}, "mage")
+	if p.bag.has("worn_tome") or p.equipped("mage").has("tome"):
+		failures.append("the removed tome survived the load: %s %s" % [p.bag, p.equipped("mage")])
 
 
-func test_every_class_has_five_slots() -> void:
+func test_slot_counts_per_class() -> void:
+	# knight, archer, assassin wear 5; the mage 4, its fifth slot's power folded into the staff (user 2026-11-30)
 	var classes := GameData.load_json("res://assets/data/classes.json")
 	for c: String in classes:
 		if not c.begins_with("_"):
 			var n: int = (classes[c].get("equip_slots", []) as Array).size()
-			if n != 5:
+			if n != (4 if c == "mage" else 5):
 				failures.append("%s has %d slots" % [c, n])

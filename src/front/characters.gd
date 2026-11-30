@@ -276,7 +276,7 @@ func _slot_page(v: VBoxContainer, root: Control, r: Rect2, s: Slot) -> void:
 	gear.add_theme_constant_override("separation", 6)
 	head.add_child(gear)
 	var worn := s.profile.equipped(s.cls)
-	const SLOT_NAMES := {"head": "Mũ", "chest": "Áo", "legs": "Quần", "arms": "Tay", "feet": "Giày", "weapon": "Vũ khí", "shield": "Khiên", "quiver": "Bao tên", "tome": "Sách", "gloves": "Bao tay"}
+	const SLOT_NAMES := {"head": "Mũ", "chest": "Áo", "legs": "Quần", "arms": "Tay", "feet": "Giày", "weapon": "Vũ khí", "shield": "Khiên", "quiver": "Bao tên", "gloves": "Bao tay"}
 	for slot: String in Profile.slots_for(s.cls):
 		var item_id := String(worn.get(slot, ""))
 		var d: Dictionary = _equip_defs.get(item_id, {})

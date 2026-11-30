@@ -11,9 +11,6 @@ func _check(cond: bool, msg: String) -> void:
 		failures.append(msg)
 
 
-const HIDDEN_SLOTS := ["tome"]   # slots not shown on the hero (see the note in the test)
-
-
 func test_every_item_has_layers_on_its_hero_and_changes_it() -> void:
 	var classes := GameData.load_json("res://assets/data/classes.json")
 	var eq: Dictionary = GameData.load_json("res://assets/data/items.json")["equipment"]
@@ -22,9 +19,6 @@ func test_every_item_has_layers_on_its_hero_and_changes_it() -> void:
 		if id.begins_with("_"):
 			continue
 		var cls := String(eq[id].get("class", ""))
-		# the mage's Sách (2026-11-30) is not drawn on the user's own mage until the user asks for it
-		if String(eq[id].get("slot", "")) in HIDDEN_SLOTS:
-			continue
 		var sprite := String(classes[cls].get("sprite", ""))
 		var sh := SpriteSheet.load_dir("res://assets/sprites/custom/" + sprite, sprite)
 		if not bare.has(cls):
