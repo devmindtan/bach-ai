@@ -3902,7 +3902,7 @@
         {
           "id": "ks_a",
           "name": "Tách ba",
-          "desc": "Thêm 2 đạn bay xoè quạt, mỗi đạn −30% sát thương.",
+          "desc": "Thêm 2 thanh kiếm, mỗi thanh tìm một quái khác, −30% sát thương.",
           "col": 0,
           "row": 3,
           "max_rank": 1,

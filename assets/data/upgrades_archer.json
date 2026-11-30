@@ -224,7 +224,7 @@
       "id": "thunder_arrow",
       "kind": "skill",
       "name": "Lôi tiễn",
-      "desc": "Tên rơi từ trời xuống quái ngẫu nhiên quanh bạn, sét đánh theo, gây giật điện. Mỗi cấp: +25% sát thương. Cấp 2: 2 mũi; cấp 4: 3 mũi; cấp 5: 4 mũi.",
+      "desc": "Tên sét giáng thẳng xuống quái gần nhất, gây giật điện. Mỗi cấp: +25% sát thương. Cấp 2: 2 mũi; cấp 4: 3 mũi; cấp 5: 4 mũi.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -908,13 +908,12 @@
     },
     "thunder_arrow": {
       "sprite": "thunder-arrow",
-      "cast": "random",
+      "cast": "nearest",
       "anim": "burst",
       "damage_mul": 1.5,
       "size_mul": 1.0,
       "cooldown": 4.0,
       "cast_range": 320.0,
-      "min_range": 80.0,
       "count": [
         1,
         2,
@@ -936,7 +935,8 @@
         "thunder-arrow-iii",
         "thunder-arrow-iv",
         "thunder-arrow-v"
-      ]
+      ],
+      "at_target": true
     }
   }
 }

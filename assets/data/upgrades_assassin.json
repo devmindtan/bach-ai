@@ -164,7 +164,7 @@
       "id": "wire_trap",
       "kind": "skill",
       "name": "Dây thép",
-      "desc": "Căng dây thép nằm chờ giữa bạn và quái gần nhất (giữ 8 giây, tối đa 4 dây); quái chạm vào thì dây bật căng cắt cả hàng. Mỗi cấp: +20% sát thương; cấp 3: chảy máu; cấp 5: 2 dây mỗi lần.",
+      "desc": "Dây thép bật căng giữa đám quái đông nhất, cắt cả đám. Mỗi cấp: +20% sát thương; cấp 3: chảy máu; cấp 5: 2 dây mỗi lần.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -209,7 +209,7 @@
       "id": "death_sigil",
       "kind": "skill",
       "name": "Ấn tử",
-      "desc": "Ấn nguyền hiện dưới chân quái ngẫu nhiên quanh bạn; gần 1 giây sau ấn bùng lên, sát thương lớn. Mỗi cấp: +25% sát thương. Cấp 2: 2 ấn; cấp 4: 3 ấn; cấp 5: 4 ấn.",
+      "desc": "Ấn nguyền hiện dưới chỗ quái đông nhất; gần 1 giây sau ấn bùng lên, sát thương lớn. Mỗi cấp: +25% sát thương. Cấp 2: 2 ấn; cấp 4: 3 ấn; cấp 5: 4 ấn.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -224,7 +224,7 @@
       "id": "shadow_crow",
       "kind": "skill",
       "name": "Quạ bóng",
-      "desc": "Quạ bóng bay theo bạn suốt trận; tới lượt thì lao vào quái nhiều máu nhất trong tầm, mổ xé rồi bay về. Mỗi cấp: +25% sát thương, -8% hồi chiêu. Cấp 3: gây chảy máu.",
+      "desc": "Quạ bóng sà xuống mổ xé quái gần nhất. Mỗi cấp: +25% sát thương, -8% hồi chiêu. Cấp 3: gây chảy máu.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -823,13 +823,10 @@
     },
     "wire_trap": {
       "sprite": "steel-wire",
-      "cast": "trap",
+      "cast": "crowd",
       "damage_mul": 1.3,
       "size_mul": 1.0,
       "cooldown": 3.0,
-      "trap_life": 8.0,
-      "trap_max": 4,
-      "trigger": 26.0,
       "count": [
         1,
         1,
@@ -852,7 +849,9 @@
         "steel-wire-iii",
         "steel-wire-iv",
         "steel-wire-v"
-      ]
+      ],
+      "anim": "burst",
+      "crowd_radius": 50.0
     },
     "flurry": {
       "sprite": "flurry-cuts",
@@ -905,7 +904,7 @@
     },
     "death_sigil": {
       "sprite": "curse-sigil",
-      "cast": "random",
+      "cast": "crowd",
       "anim": "burst",
       "damage_mul": 1.8,
       "size_mul": 1.0,
@@ -926,17 +925,17 @@
         "curse-sigil-iii",
         "curse-sigil-iv",
         "curse-sigil-v"
-      ]
+      ],
+      "crowd_radius": 60.0
     },
     "shadow_crow": {
       "sprite": "shadow-crow",
-      "cast": "pet",
+      "cast": "nearest",
       "anim": "strike",
       "damage_mul": 1.6,
       "size_mul": 1.0,
       "cooldown": 2.2,
       "cast_range": 360.0,
-      "dive_speed": 720.0,
       "knockback": 40.0,
       "on_hit": [
         {
@@ -953,7 +952,8 @@
         "shadow-crow-iii",
         "shadow-crow-iv",
         "shadow-crow-v"
-      ]
+      ],
+      "at_target": true
     }
   }
 }

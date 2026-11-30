@@ -1129,7 +1129,7 @@ func _skills(dt: float) -> void:
 		var dc: Dictionary = _delayed[di]
 		dc["t"] = float(dc["t"]) - dt
 		if float(dc["t"]) <= 0.0:
-			var fx := _add_fx(dc["sprite"], dc["anim"], dc["sc"], dc["dmg"], -1.0, player_pos + _hit_center, dc["sid"], dc["kb"])
+			var fx := _add_fx(dc["sprite"], dc["anim"], dc["sc"], dc["dmg"], float(dc.get("life", -1.0)), player_pos + _hit_center, dc["sid"], dc["kb"])
 			if bool(dc["under"]) and not fx.is_empty():
 				fx["under"] = true
 			_delayed.remove_at(di)
@@ -1369,7 +1369,8 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 			# count: pulses 0.25 s apart
 			for k in _skill_count(sid, ts):
 				_delayed.append({"t": 0.25 * k, "sid": sid, "sprite": sprite, "sc": sc, "dmg": dmg, "kb": kb,
-					"anim": String(ts.get("anim", "burst")), "under": bool(ts.get("under_hero", false))})
+					"anim": String(ts.get("anim", "burst")), "under": bool(ts.get("under_hero", false)),
+					"life": float(ts.get("duration", -1.0))})   # a looping spin (Khiên xoay) needs its own time
 		"random":
 			var pool_i := enemies.living_within(center, float(ts.get("cast_range", 300.0)))
 			# a ranged skill (min_range) skips monsters close to the hero while farther ones exist
@@ -1382,7 +1383,7 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 				if pool_i.is_empty():
 					break
 				var i: int = pool_i.pop_at(rng.randi() % pool_i.size())
-				_add_fx(sprite, String(ts.get("anim", "burst")), sc, dmg, -1.0, enemies.pos[i], sid, kb)
+				_add_fx(sprite, String(ts.get("anim", "burst")), sc, dmg, float(ts.get("duration", -1.0)), enemies.pos[i], sid, kb)
 		"crowd":
 			# Cột thánh quang (2026-11-22): each column on the thickest crowd left, the next ones on other crowds
 			var near := enemies.living_within(center, float(ts.get("cast_range", 300.0)))
@@ -1401,8 +1402,11 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 				charge = clampf(still_t / maxf(0.01, float(ts["charge_time"])), 0.0, 1.0)
 				dmg *= 1.0 + charge * float(ts.get("charge_mul", 1.0))
 				sc *= 1.0 + charge * float(ts.get("charge_size", 0.5))
+			var seek_t: Array = enemies.nearest_n(center, n) if bool(ts.get("seek", false)) else []
 			for k in n:
 				var dv := to_target.rotated(deg_to_rad(12.0 * (k - (n - 1) * 0.5)))
+				if k < seek_t.size():   # Kiếm bay: each sword flies at its own monster, not a fan
+					dv = (enemies.center_of(seek_t[k]) - center).normalized()
 				var anim := _fly_anim(sprite, String(ts.get("anim_prefix", "fly_")), dv)
 				# leaves from in front of the hero, not from its face (user 2026-11-18)
 				var fx := _add_fx(sprite, anim, sc, 0.0, float(ts.get("duration", 1.2)) * range_mul(), center + dv * 18.0, sid, kb)
