@@ -435,10 +435,16 @@ func _upgrade_card(i: int, id: String) -> Button:
 	var note := cap_note(u)
 	pips.draw.connect(func() -> void: _draw_pips(pips, lv, int(pv["max"]), pv["milestones"], accent, true, note))
 	v.add_child(pips)
+	# both wrap: "★ Bậc V · hình mới · Thêm: Choáng · Cấp tối đa" on one line widened the column past the card and
+	# pushed the numbers out of it (user 2026-11-30)
 	if String(pv["milestone"]) != "":
-		v.add_child(_label("★ " + String(pv["milestone"]), 14, MILESTONE))
+		var ml := _label("★ " + String(pv["milestone"]), 14, MILESTONE)
+		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(ml)
 	if String(pv.get("tree", "")) != "":
-		v.add_child(_label("♣ " + String(pv["tree"]), 14, GAIN))
+		var tl := _label("♣ " + String(pv["tree"]), 14, GAIN)
+		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(tl)
 	# real numbers: before -> after; one row per stat, a long change on its own row under the name
 	# ("-40% (tối đa) → -40% (tối đa)" ran past the card, 2026-11-28)
 	var grid := VBoxContainer.new()

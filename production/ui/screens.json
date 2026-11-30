@@ -463,6 +463,21 @@
       ]
     },
     {
+      "name": "04e-level-up-long",
+      "spec": null,
+      "title": "Lên cấp: thẻ có dòng mốc dài (Lưới cấp 4 → 5) và thẻ chỉ số",
+      "scene": "res://src/run/run.tscn",
+      "frames": 40,
+      "args": [
+        "--class=archer",
+        "--seed=1",
+        "--no-auto-pick",
+        "--level-now",
+        "--skills=net_shot:4",
+        "--offer=regen,net_shot,frost_arrow"
+      ]
+    },
+    {
       "name": "05-pause",
       "title": "Tạm dừng (thẻ đã chọn, dạng lưới gọn)",
       "scene": "res://src/run/run.tscn",
