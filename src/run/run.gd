@@ -197,6 +197,7 @@ var level_view := "cards"   # level-up: "cards", "character" (Tab) or "hidden" (
 var deck_cards: Array = []   # the active deck's card ids (design/skill-tree-v2.md §2)
 var bosses_killed := 0   # this run, for Mảnh thẻ
 var chests_opened := 0   # this run, for Mảnh thẻ
+var map_events := MapEvents.new()      # Tế đàn / Xe hàng rong on the field (map_events.gd)
 var challenges := ChallengeEvents.new()   # Vòng thử thách / Thu thập sao / Săn tinh anh (challenge_events.gd)
 var _forced_events: Array = []   # --event=K@T
 var obstacles: Obstacles = null   # the stage's rocks / trees / poison pools (design/obstacles.md)
@@ -435,6 +436,8 @@ func _ready() -> void:
 	var hf: Dictionary = cfg.get("hit_feel", {})   # cảm giác đánh: the hit spark
 	if not hf.is_empty():
 		names.append(hit_spark_sprite if hit_spark_sprite != "" else String(hf.get("sprite", "hit-spark-a")))
+	for kd: Dictionary in cfg.get("map_events", {}).get("kinds", {}).values():   # Tế đàn / Xe hàng rong
+		names.append(String(kd.get("sprite", "")))
 	names.append("scorch")   # card-tree keystones may leave burning ground on any skill (CardTree.mods zone)
 	for n in names:
 		if not sheets.has(n):
@@ -482,6 +485,7 @@ func _ready() -> void:
 		if "--banish-mode" in OS.get_cmdline_user_args():   # shots: Loại armed
 			(func() -> void: _panels.toggle_banish()).call_deferred()
 	buffs = Buffs.new(_buff_defs, cfg.get("buffs", {}), rng.seed + 7)
+	map_events.setup(self, cfg.get("map_events", {}), rng.seed)
 	seed_xp_drops(rng.seed)
 	for id in _forced_buffs:
 		buffs.activate(id)
@@ -694,6 +698,7 @@ func _tick(dt: float) -> void:
 		_spawn(clock - dt, clock)
 	challenges.step(dt)
 	region_ev.step(dt)
+	map_events.step(dt)
 	_hp_min = minf(_hp_min, hp)
 	for i in range(_absorb_fx.size() - 1, -1, -1):
 		_absorb_fx[i]["t"] = float(_absorb_fx[i]["t"]) - dt
@@ -2885,6 +2890,7 @@ func _draw() -> void:
 	_draw_ground_fx()
 	challenges.draw()
 	region_ev.draw()
+	map_events.draw()
 	_draw_charge_lanes(view)
 	_boss_view.draw_pools(view)
 	_boss_view.draw_root_walls()

@@ -261,6 +261,11 @@ func _draw_pointers() -> void:
 			_pointer(area, d, Color("ff4a5a"), 1.0, d.length(), true)
 		else:
 			elites.append([d.length(), d])
+	if run.get("map_events") != null:   # Tế đàn / Xe hàng rong off screen: a red arrow
+		for p: Vector2 in run.map_events.points():
+			var dp: Vector2 = p - cam
+			if absf(dp.x) >= half.x or absf(dp.y) >= half.y:
+				_pointer(area, dp, Color("ff5a6a"), 0.9, dp.length(), false)
 	elites.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	for k in mini(POINT_MAX, elites.size()):
 		_pointer(area, elites[k][1], Color("f2c14e"), 0.75, elites[k][0], false)

@@ -1,0 +1,166 @@
+class_name MapEvents
+extends RefCounted
+## Random map events (design-web run-shrine, user 2026-11-30: "cả 2 đều là sự kiện ngẫu nhiên xuất hiện trên bản đồ có
+## thể cho bạn buff free, hoặc là 1 đánh đổi"): a Tế đàn (altar) or a Xe hàng rong (trader's cart) appears on the
+## field for a while, carrying one offer from run_config "map_events" (a free buff, or a trade of hp or run gold).
+## Stand by it and hold E (or the accept button) for hold s to take it. Like ChallengeEvents it reaches the run's
+## helpers by name.
+##
+## Example:
+##   map_events.run = self; map_events.step(dt); map_events.draw()
+
+var run   # the Run node
+var cfg: Dictionary = {}
+var active: Array = []        # [{kind, pos, offer, life, hold, used}]
+var _next := -1.0
+var _rng := RandomNumberGenerator.new()
+var _forced := {}   # shots: --map-event=altar@5[:offer_id] puts that event by the hero at 5 s
+
+
+func setup(p_run, p_cfg: Dictionary, seed_value: int) -> void:
+	run = p_run
+	cfg = p_cfg
+	_rng.seed = seed_value + 917
+	_next = float(cfg.get("first_after", 45.0))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--map-event="):
+			var v := a.get_slice("=", 1)
+			_forced = {"kind": v.get_slice("@", 0), "t": float(v.get_slice("@", 1).get_slice(":", 0)),
+				"offer": v.get_slice(":", 1) if v.contains(":") else ""}
+
+
+## Spawns on its timer, ages the events, and fills the hold while the hero stands by one with the key down.
+func step(dt: float) -> void:
+	if cfg.is_empty() or run.stage_number < int(cfg.get("min_stage", 1)):
+		return
+	if not _forced.is_empty() and run.clock >= float(_forced["t"]):
+		_spawn(String(_forced["kind"]), String(_forced["offer"]), 70.0)
+		_forced = {}
+	if run.clock >= _next and active.size() < int(cfg.get("max_on_field", 1)):
+		_spawn()
+		var ev: Array = cfg.get("every", [60.0, 90.0])
+		_next = run.clock + _rng.randf_range(float(ev[0]), float(ev[1]))
+	var hold_key := Input.is_physical_key_pressed(KEY_E) or Input.is_action_pressed("ui_accept")
+	var i := 0
+	while i < active.size():
+		var e: Dictionary = active[i]
+		e["life"] = float(e["life"]) - dt
+		if float(e["life"]) <= 0.0:
+			active.remove_at(i)
+			continue
+		if not bool(e["used"]):
+			var near := (e["pos"] as Vector2).distance_to(run.player_pos + run._hit_center) <= float(cfg.get("radius", 46.0))
+			if near and hold_key and can_take(e["offer"]):
+				e["hold"] = float(e["hold"]) + dt
+				if float(e["hold"]) >= float(cfg.get("hold", 1.0)):
+					take(e)
+			else:
+				e["hold"] = maxf(0.0, float(e["hold"]) - dt * 2.0)
+		i += 1
+
+
+func _spawn(kind := "", offer_id := "", dist := -1.0) -> void:
+	var kinds: Dictionary = cfg.get("kinds", {})
+	if kinds.is_empty():
+		return
+	if not kinds.has(kind):
+		kind = String(kinds.keys()[_rng.randi() % kinds.size()])
+	var offers: Array = kinds[kind].get("offers", [])
+	if offers.is_empty():
+		return
+	var ring: Array = cfg.get("ring", [240.0, 360.0])
+	var r := dist if dist > 0.0 else _rng.randf_range(float(ring[0]), float(ring[1]))
+	var p: Vector2 = run.player_pos + Vector2.from_angle(_rng.randf() * TAU) * r
+	var lim: float = run._arena_half - 60.0
+	p = p.clamp(Vector2(-lim, -lim), Vector2(lim, lim))
+	var offer: Dictionary = offers[_rng.randi() % offers.size()]
+	for o: Dictionary in offers:
+		if String(o.get("id", "")) == offer_id:
+			offer = o
+	active.append({"kind": kind, "pos": p, "offer": offer,
+		"life": float(cfg.get("life", 40.0)), "hold": 0.0, "used": false})
+	run.wave_call = String(kinds[kind].get("call", "Có sự kiện trên bản đồ!"))
+	run.wave_call_t = 2.5
+
+
+## True when the hero can pay [param offer] (gold in hand for a gold trade; any hp for an hp trade).
+func can_take(offer: Dictionary) -> bool:
+	if offer.has("cost_gold") and int(run.gold) < int(offer["cost_gold"]):
+		return false
+	return true
+
+
+## Pays the offer's cost and gives its reward: a buff for some seconds, levels to a random owned skill, Đổi
+## charges, or healing.
+func take(e: Dictionary) -> void:
+	var o: Dictionary = e["offer"]
+	if o.has("cost_gold"):
+		run.gold -= int(o["cost_gold"])
+	if o.has("cost_hp"):   # a share of the current hp, never below 1
+		run.hp = maxf(1.0, float(run.hp) * (1.0 - float(o["cost_hp"])))
+	if o.has("buff"):
+		run.buffs.activate(String(o["buff"]), float(o.get("time", 20.0)))
+		run._recompute_stats()
+	if o.has("skill_levels"):
+		var owned: Array = []
+		for sid: String in run.levels:
+			var u: Dictionary = run.upgrade(sid)
+			if String(u.get("kind", "")) == "skill" and int(run.levels[sid]) > 0 and int(run.levels[sid]) < int(u.get("max_level", 5)):
+				owned.append(sid)
+		if not owned.is_empty():
+			var sid := String(owned[_rng.randi() % owned.size()])
+			run.levels[sid] = mini(int(run.upgrade(sid).get("max_level", 5)), int(run.levels[sid]) + int(o["skill_levels"]))
+			run._recompute_stats()
+			run.wave_call = "%s lên cấp %d!" % [String(run.upgrade(sid).get("name", sid)), int(run.levels[sid])]
+			run.wave_call_t = 2.5
+	if o.has("rerolls"):
+		run.rerolls += int(o["rerolls"])
+	if o.has("heal"):
+		run.hp = minf(float(run.stats["max_hp"]), float(run.hp) + float(run.stats["max_hp"]) * float(o["heal"]))
+	e["used"] = true
+	e["life"] = minf(float(e["life"]), 2.0)   # it fades soon after
+	Sfx.play("chest")
+
+
+## The events on the field: the sprite ("spent" once used), and by the hero the offer slip and the hold bar.
+func draw() -> void:
+	var font := ThemeDB.fallback_font
+	for e: Dictionary in active:
+		var kd: Dictionary = cfg.get("kinds", {}).get(String(e["kind"]), {})
+		var sh: SpriteSheet = run.sheets.get(String(kd.get("sprite", "")))
+		var p: Vector2 = e["pos"]
+		if sh != null:
+			var anim := "spent" if bool(e["used"]) and sh.has_animation("spent") else "idle"
+			var a := 1.0 if float(e["life"]) > 3.0 or int(float(e["life"]) * 8.0) % 2 == 0 else 0.35
+			sh.draw(run, anim, run.clock, p, run._sprite_scale * float(sh.meta.get("px_scale", 1.0)) * float(kd.get("scale", 1.5)), false, Color(1, 1, 1, a))
+		if bool(e["used"]):
+			continue
+		var near := p.distance_to(run.player_pos + run._hit_center) <= float(cfg.get("radius", 46.0)) * 2.2
+		if not near:
+			continue
+		var o: Dictionary = e["offer"]
+		var lines := [String(kd.get("name", "")), String(o.get("text", ""))]
+		var ok := can_take(o)
+		lines.append("Giữ E để nhận" if ok else "Không đủ vàng (%d / %d)" % [int(run.gold), int(o.get("cost_gold", 0))])
+		var w := 0.0
+		for k in lines.size():
+			w = maxf(w, font.get_string_size(lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 15 if k > 0 else 17).x)
+		var pad := 14.0
+		var box := Rect2((p + Vector2(56, -112)).round(), Vector2(w + pad * 2.0, 22.0 + 3 * 21.0 + 22.0))
+		run.draw_rect(box, Color(0.13, 0.11, 0.18, 0.94))
+		run.draw_rect(box, Color(kd.get("color", "#c9a65a")), false, 2.0)
+		for k in lines.size():
+			var col := Color(kd.get("color", "#ffd36b")) if k == 0 else (Color("f2ecd8") if k == 1 else (Color("b9b2a0") if ok else Color("ff7a6a")))
+			run.draw_string(font, box.position + Vector2(pad, 26 + k * 21), lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 17 if k == 0 else 15, col)
+		var bar := Rect2(box.position + Vector2(pad, box.size.y - 16), Vector2(box.size.x - pad * 2.0, 6))
+		run.draw_rect(bar, Color(0, 0, 0, 0.6))
+		run.draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(e["hold"]) / float(cfg.get("hold", 1.0)), 0.0, 1.0), bar.size.y)), Color(kd.get("color", "#ffd36b")))
+
+
+## Where the events are (for the HUD's edge arrows).
+func points() -> Array:
+	var out := []
+	for e: Dictionary in active:
+		if not bool(e["used"]):
+			out.append(e["pos"])
+	return out

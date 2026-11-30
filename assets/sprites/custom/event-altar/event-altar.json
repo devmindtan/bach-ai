@@ -1,0 +1,32 @@
+{
+  "frames": 9,
+  "frame_size": [
+    112,
+    132
+  ],
+  "fps": 8.0,
+  "loop": true,
+  "anchor": [
+    56.0,
+    122.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "idle",
+      "start": 0,
+      "frames": 8,
+      "fps": 8.0,
+      "loop": true
+    },
+    {
+      "name": "spent",
+      "start": 8,
+      "frames": 1,
+      "fps": 1.0,
+      "loop": true
+    }
+  ],
+  "px_scale": 0.5,
+  "source": "sprite-lab/sprites/event-altar"
+}

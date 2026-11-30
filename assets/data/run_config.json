@@ -249,5 +249,77 @@
     "_doc": "MoveFeel.follow: exponential ease per second toward the hero, at most max_lag px behind; follow_rate 0 = locked on",
     "follow_rate": 9.0,
     "max_lag": 40.0
+  },
+  "map_events": {
+    "_doc": "Random map events (MapEvents, user 2026-11-30): from first_after s, every [min,max] s one event of a random kind on a ring [min,max] px from the hero, at most max_on_field; it stays life s. Stand within radius px and hold E for hold s to take its offer. An offer is free (a buff for time s) or a trade: cost_hp (share of current hp) or cost_gold (gold picked up this run) for buff / skill_levels (to a random owned skill) / rerolls (Đổi charges) / heal (share of max hp).",
+    "min_stage": 1,
+    "first_after": 45.0,
+    "every": [
+      60.0,
+      90.0
+    ],
+    "ring": [
+      240.0,
+      360.0
+    ],
+    "max_on_field": 1,
+    "life": 40.0,
+    "radius": 46.0,
+    "hold": 1.0,
+    "kinds": {
+      "altar": {
+        "name": "Tế đàn",
+        "sprite": "event-altar",
+        "color": "#ff5a6a",
+        "call": "Một tế đàn hiện ra trên bản đồ!",
+        "offers": [
+          {
+            "id": "blood_levels",
+            "text": "Hiến 20% máu hiện tại: +2 cấp cho 1 chiêu ngẫu nhiên",
+            "cost_hp": 0.2,
+            "skill_levels": 2
+          },
+          {
+            "id": "blood_power",
+            "text": "Hiến 15% máu hiện tại: Ngọc sức mạnh 40 giây",
+            "cost_hp": 0.15,
+            "buff": "power_orb",
+            "time": 40.0
+          },
+          {
+            "id": "blessing",
+            "text": "Ban phước (miễn phí): Rune tốc độ 20 giây",
+            "buff": "haste_rune",
+            "time": 20.0
+          }
+        ]
+      },
+      "cart": {
+        "name": "Xe hàng rong",
+        "sprite": "event-cart",
+        "color": "#ffd36b",
+        "call": "Một xe hàng rong ghé qua!",
+        "offers": [
+          {
+            "id": "rerolls",
+            "text": "30 vàng: +2 lượt Đổi thẻ",
+            "cost_gold": 30,
+            "rerolls": 2
+          },
+          {
+            "id": "heal",
+            "text": "40 vàng: hồi 50% máu",
+            "cost_gold": 40,
+            "heal": 0.5
+          },
+          {
+            "id": "gift",
+            "text": "Quà tặng (miễn phí): Khiên từ 20 giây",
+            "buff": "magnetic_shield",
+            "time": 20.0
+          }
+        ]
+      }
+    }
   }
 }
