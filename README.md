@@ -36,6 +36,22 @@ gamekit export       # build Linux + Windows + Web → builds/dist/
 
 Mở AI agent (Claude Code, OpenCode, Codex…) **trong thư mục này** để dùng các skill của framework (`/prototype`, `/dev-story`, `/next-step`…); agent nào cũng bắt đầu từ `AGENTS.md`.
 
+## Build cho Android
+
+Bản chơi thử (debug, ký bằng debug keystore của Godot; bản phát hành cần keystore riêng):
+
+```sh
+mkdir -p builds/android
+limited godot --headless --path . --export-debug "Android" builds/android/bach-ai.apk
+# chạy thử trên emulator trước khi đưa điện thoại (phải -gpu host)
+~/Android/Sdk/emulator/emulator -avd tta35 -no-window -no-audio -no-boot-anim -gpu host &
+~/Android/Sdk/platform-tools/adb install -r builds/android/bach-ai.apk
+~/Android/Sdk/platform-tools/adb shell monkey -p com.devmindtan.bachai -c android.intent.category.LAUNCHER 1
+~/Android/Sdk/platform-tools/adb exec-out screencap -p > production/qa/evidence/android/shot.png
+```
+
+Trên điện thoại khung 1280×720 được phóng vừa màn (viền đen nếu tỉ lệ khác); chạm để hiện cần điều khiển ảo.
+
 ## Thư mục nào của ai
 
 | Phần | Thuộc về | Ghi chú |

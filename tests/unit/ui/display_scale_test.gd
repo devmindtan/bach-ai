@@ -34,3 +34,10 @@ func test_a_smaller_window_shrinks_the_finished_frame_not_the_canvas() -> void:
 	_check(Prefs.fit_mode(Vector2(1278, 690)) == Window.CONTENT_SCALE_MODE_VIEWPORT, "1278x690: viewport mode (whole frame shrunk)")
 	_check(Prefs.fit_mode(Vector2(1280, 720)) == Window.CONTENT_SCALE_MODE_DISABLED, "1280x720: 1:1, no shrink")
 	_check(Prefs.fit_mode(Vector2(2560, 1440)) == Window.CONTENT_SCALE_MODE_DISABLED, "2560x1440: whole-number canvas scale")
+
+
+## A phone (user 2026-11-30, APK on a 2208x1014 screen): the whole-number rule drew the 1280x720 frame 1:1 in one
+## corner and left the rest empty; on mobile the frame is scaled to fill the screen (letterboxed).
+func test_a_phone_screen_scales_the_frame_to_fill() -> void:
+	_check(Prefs.fit_mode(Vector2(2208, 1014), true) == Window.CONTENT_SCALE_MODE_VIEWPORT, "phone: viewport mode, frame fills the screen")
+	_check(Prefs.fit_mode(Vector2(2560, 1440), false) == Window.CONTENT_SCALE_MODE_DISABLED, "desktop keeps whole-number scale")

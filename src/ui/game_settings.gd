@@ -345,8 +345,12 @@ static func fit_scale(window: Vector2, chosen: int) -> float:
 ## How the window shows the 1280x720 design: whole-number canvas scale while it fits; below that, the frame is
 ## drawn 1:1 at 1280x720 and the finished picture is shrunk (user 2026-11-26: a canvas scaled by 0.96 with nearest
 ## filtering dropped pixel rows, so heroes drew with broken lines on a 1366x768 laptop).
-static func fit_mode(window: Vector2) -> Window.ContentScaleMode:
+## On a phone ([param mobile]) the frame always scales to fill the screen, letterboxed: the whole-number rule drew
+## it 1:1 in a corner of a 2208x1014 screen (user 2026-11-30, first APK).
+static func fit_mode(window: Vector2, mobile := false) -> Window.ContentScaleMode:
 	var fit := minf(window.x / float(BASE.x), window.y / float(BASE.y))
+	if mobile:
+		return Window.CONTENT_SCALE_MODE_VIEWPORT
 	return Window.CONTENT_SCALE_MODE_VIEWPORT if fit < 1.0 else Window.CONTENT_SCALE_MODE_DISABLED
 
 
@@ -357,7 +361,7 @@ func _fit_scale() -> void:
 		if a.begins_with("--gk-size="):
 			var wh := a.get_slice("=", 1).split("x")
 			w = Vector2(float(wh[0]), float(wh[1]))
-	var mode := fit_mode(w)
+	var mode := fit_mode(w, OS.has_feature("mobile"))
 	if mode == Window.CONTENT_SCALE_MODE_VIEWPORT:
 		root.content_scale_mode = mode
 		root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP

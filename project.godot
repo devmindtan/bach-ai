@@ -5,7 +5,8 @@ config_version=5
 [application]
 
 config/name="Bách Ải"
-config/version="0.6.27"
+config/icon="res://icon.png"
+config/version="0.6.28"
 run/main_scene="res://src/front/title.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
@@ -20,6 +21,8 @@ BossFX="*res://src/run/boss_fx.gd"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="disabled"
+window/stretch/mode.mobile="canvas_items"
+window/stretch/aspect.mobile="keep"
 
 [gui]
 
@@ -28,6 +31,7 @@ common/show_focus_state_on_pointer_event=2
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
