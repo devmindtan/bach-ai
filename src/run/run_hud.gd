@@ -82,8 +82,8 @@ func _draw() -> void:
 	# the xp as a ring around it; beside it the name and a thick hp bar. Nothing across the top edge.
 	_draw_level_badge(font, BADGE_C)
 	var who := String(run.playing_slot.name) if run.get("playing_slot") != null else String(run.class_data.get("name", ""))
-	var hb := Rect2(BADGE_C.x + BADGE_R + 14, 34, 240, 24)
-	_ol(font, Vector2(hb.position.x, _mid_baseline(font, 20, 17)), who, 17)
+	var hb := Rect2(BADGE_C.x + BADGE_R + 14, HP_TOP, 240, 24)
+	_ol(font, Vector2(hb.position.x, name_baseline(font)), who, NAME_SZ)
 	var max_hp := float(run.stats["max_hp"])
 	# low hp (under 30%): the bar's frame pulses red
 	var low: bool = run.hp < max_hp * 0.3
@@ -140,6 +140,23 @@ func _draw() -> void:
 
 
 const BADGE_C := Vector2(46, 46)
+const HP_TOP := 38.0       # the hp bar's top; the name sits above it with air (user 2026-11-30: the name touched it)
+const NAME_SZ := 17
+const LV_SZ := 24
+const CAP_SZ := 10
+
+
+## Baselines from the font's metrics (tests/unit/run/hud_layout_test.gd keeps the inked parts apart).
+static func name_baseline(font: Font) -> float:
+	return roundf(HP_TOP - 5.0 - font.get_descent(NAME_SZ))
+
+
+static func level_baseline(font: Font, cy: float) -> float:
+	return _mid_baseline(font, cy - 6.0, LV_SZ)
+
+
+static func cap_baseline(font: Font, cy: float) -> float:
+	return _mid_baseline(font, cy + 16.0, CAP_SZ)
 const BADGE_R := 32.0
 const POP_S := 0.42        # level-up pop length (web .badge.pop 420ms)
 
@@ -164,12 +181,12 @@ func _draw_level_badge(font: Font, c: Vector2) -> void:
 	draw_circle(c, r - 7.0, Color.BLACK)
 	draw_circle(c, r - 9.0, Color("2c2440"))
 	var lv := str(run.level)
-	var sz := 26
+	var sz := LV_SZ
 	var lw := font.get_string_size(lv, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
-	_ol(font, Vector2(roundf(c.x - lw * 0.5), _mid_baseline(font, c.y - 4, sz)), lv, sz, Color("ffd36b"))
+	_ol(font, Vector2(roundf(c.x - lw * 0.5), level_baseline(font, c.y)), lv, sz, Color("ffd36b"))
 	var cap := "CẤP"
 	var cw := font.get_string_size(cap, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-	draw_string(font, Vector2(roundf(c.x - cw * 0.5), _mid_baseline(font, c.y + 15, 10)), cap, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("c8c0d8"))
+	draw_string(font, Vector2(roundf(c.x - cw * 0.5), cap_baseline(font, c.y)), cap, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("c8c0d8"))
 
 
 ## A paper slip (web .slip): paper with an edge, a drop shadow and a red pin on top. Kept straight ([param tilt]

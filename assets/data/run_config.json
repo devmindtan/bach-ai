@@ -293,7 +293,8 @@
             "time": 20.0
           }
         ],
-        "tall": 164.0
+        "tall": 92.0,
+        "scale": 0.8
       },
       "cart": {
         "name": "Thương nhân lang thang",
@@ -320,7 +321,8 @@
             "time": 20.0
           }
         ],
-        "tall": 150.0
+        "tall": 84.0,
+        "scale": 0.8
       }
     }
   }
