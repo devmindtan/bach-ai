@@ -427,8 +427,8 @@ func _chapter(ch: Array) -> Button:
 	var pg := Journal.ink(String(ch[2]), 22, Journal.EDGE)
 	pg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(pg)
-	if not _open(String(ch[4])):
-		nm.modulate = Color(1, 1, 1, 0.45)
+	if not _open(String(ch[4])):   # the whole row greys (icon, leader, numeral too: user 2026-11-30)
+		row.modulate = Color(1, 1, 1, 0.45)
 	b.pressed.connect(func() -> void:
 		if _open(String(ch[4])):
 			(ch[5] as Callable).call())

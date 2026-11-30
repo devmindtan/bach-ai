@@ -60,6 +60,16 @@
       "args": []
     },
     {
+      "name": "01l-lobby-locked",
+      "spec": "design/ux/front-end.md",
+      "title": "Sảnh của sổ mới: chương chưa mở mờ cả dòng (icon, chấm, số)",
+      "scene": "res://src/lobby/lobby.tscn",
+      "frames": 90,
+      "args": [
+        "--preview-best=1"
+      ]
+    },
+    {
       "name": "01a-lobby-stats",
       "spec": "design/ux/front-end.md",
       "title": "Sảnh: phụ lục chỉ số (C)",
