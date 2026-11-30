@@ -16,7 +16,16 @@
     "mana_shield": "magic-shield",
     "extra_strike": "crossed-swords",
     "multicast": "double-ringed-orb",
-    "back_slash": "sword-clash"
+    "back_slash": "sword-clash",
+    "steady_hand": "bullseye",
+    "sharp_arrows": "arrowhead",
+    "extra_arrow": "quiver",
+    "shadow_clone": "two-shadows",
+    "combo": "punch-blast",
+    "execute": "guillotine",
+    "quick_hands": "juggler",
+    "keen_blades": "knife-thrust",
+    "extra_knife": "thrown-knife"
   },
   "skills": {
     "blade_arc": "saber-slash",

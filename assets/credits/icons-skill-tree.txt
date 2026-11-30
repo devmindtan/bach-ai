@@ -134,3 +134,12 @@ flame.svg  (sp_star_pants)  by Carl-olsen  https://game-icons.net/1x1/carl-olsen
 frozen-orb.svg  (sp_star_bracer)  by Lorc  https://game-icons.net/1x1/lorc/frozen-orb.html
 comet-spark.svg  (sp_star_shoes)  by Lorc  https://game-icons.net/1x1/lorc/comet-spark.html
 hourglass.svg  (sp_star_staff)  by Lorc  https://game-icons.net/1x1/lorc/hourglass.html
+bullseye.svg  (steady_hand)  by Skoll  https://game-icons.net/1x1/skoll/bullseye.html
+arrowhead.svg  (sharp_arrows)  by Lorc  https://game-icons.net/1x1/lorc/arrowhead.html
+quiver.svg  (extra_arrow)  by Delapouite  https://game-icons.net/1x1/delapouite/quiver.html
+two-shadows.svg  (shadow_clone)  by Lorc  https://game-icons.net/1x1/lorc/two-shadows.html
+punch-blast.svg  (combo)  by Lorc  https://game-icons.net/1x1/lorc/punch-blast.html
+guillotine.svg  (execute)  by Lorc  https://game-icons.net/1x1/lorc/guillotine.html
+juggler.svg  (quick_hands)  by Lorc  https://game-icons.net/1x1/lorc/juggler.html
+knife-thrust.svg  (keen_blades)  by Lorc  https://game-icons.net/1x1/lorc/knife-thrust.html
+thrown-knife.svg  (extra_knife)  by Lorc  https://game-icons.net/1x1/lorc/thrown-knife.html
