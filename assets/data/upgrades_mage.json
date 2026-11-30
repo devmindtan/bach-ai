@@ -187,7 +187,7 @@
     {
       "id": "arcane_orbs",
       "kind": "skill",
-      "name": "Cầu phép xoay",
+      "name": "Cầu phép rơi",
       "desc": "Cầu phép giáng xuống quái ngẫu nhiên quanh bạn, xoáy đốt tại chỗ. Mỗi cấp: +20% sát thương. Cấp 2: 2 cầu; cấp 4: 3; cấp 5: 4.",
       "max_level": 5,
       "weight": 2,

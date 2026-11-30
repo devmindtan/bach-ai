@@ -59,6 +59,8 @@ var poison_t := 0.0
 var root_t := 0.0     # the hero is rooted (Rễ trói): seconds left
 var bleed_t := 0.0     # the hero bleeds (a Thú bite, design/species.md): seconds left
 var bleed_dps := 0.0
+var _crowd := 0              # --crowd=N (skill clips): N monsters in a ring round the hero at the start
+var special_every := 0.0     # --special-every=S (skill clips): timed specials fire every S s
 var _pool_here := false      # --pool-here          # > 0: the hero stands in poison (pool look)
 var _outro_t := -1.0          # the boss outro: seconds left (-1 not started, 0 over)
 var _last_boss_name := "Boss"   # a wave of this stage spawns a boss: won only by killing it
@@ -461,6 +463,9 @@ func _ready() -> void:
 	if challenge_id == "" and bench == 0:   # the region's props, seeded by the stage (same map every time)
 		obstacles = Obstacles.new(stages.region(stage_number).get("obstacles", {}), _arena_half, stage_number * 7919 + 13)
 		enemies.obstacles = obstacles
+	for k in _crowd:   # skill clips: a ring of monsters so every special has targets
+		var ring_r := 80.0 + 30.0 * (k % 5)
+		enemies.spawn(String(cfg.get("clip_monster", "slime")), player_pos + Vector2.from_angle(TAU * k / maxf(1.0, _crowd) + k * 0.37) * ring_r)
 	if _pool_here and obstacles != null:
 		obstacles.pools.append({"p": player_pos, "r": 60.0})
 		obstacles.pool_dps = maxf(obstacles.pool_dps, 1.0)
@@ -870,7 +875,7 @@ func _move_player(dt: float) -> void:
 		return
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if demo:
-		dir = forced_walk if forced_walk != Vector2.ZERO else _autopilot()
+		dir = forced_walk if forced_walk != Vector2.ZERO else (Vector2.ZERO if _crowd > 0 else _autopilot())   # skill clips: the hero stands
 	if root_t > 0.0:   # Rễ trói: rooted, cannot walk (attacks go on; the dash still breaks free)
 		root_t = maxf(0.0, root_t - dt)
 		dir = Vector2.ZERO
@@ -1370,7 +1375,7 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 			for k in _skill_count(sid, ts):
 				_delayed.append({"t": 0.25 * k, "sid": sid, "sprite": sprite, "sc": sc, "dmg": dmg, "kb": kb,
 					"anim": String(ts.get("anim", "burst")), "under": bool(ts.get("under_hero", false)),
-					"life": float(ts.get("duration", -1.0))})   # a looping spin (Khiên xoay) needs its own time
+					"life": float(ts.get("duration", -1.0))})   # a looping spin (Khiên chấn) needs its own time
 		"random":
 			var pool_i := enemies.living_within(center, float(ts.get("cast_range", 300.0)))
 			# a ranged skill (min_range) skips monsters close to the hero while farther ones exist
@@ -2054,7 +2059,7 @@ func step_specials(dt: float) -> void:
 			continue
 		if not sp.has("every") or _special_t[k] > 0.0:
 			continue
-		_special_t[k] += float(sp["every"])
+		_special_t[k] += special_every if special_every > 0.0 else float(sp["every"])
 		trigger_special(sp)
 
 
@@ -2269,6 +2274,8 @@ func milestone_rows() -> Array:
 # --- progression -------------------------------------------------------------
 
 func _gain_xp(amount: float) -> void:
+	if _crowd > 0:   # skill clips: no level-up panel, no extra skills in the clip
+		return
 	var before := level
 	var r := xp_curve.add(level, xp, amount)
 	level = r[0]

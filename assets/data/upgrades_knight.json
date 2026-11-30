@@ -299,7 +299,7 @@
     {
       "id": "shield_orbit",
       "kind": "skill",
-      "name": "Khiên xoay",
+      "name": "Khiên chấn",
       "desc": "Đập khiên xuống đất: vòng khiên bung quanh người, đẩy lùi mạnh. Mỗi cấp: +20% sát thương. Cấp 3: gây choáng ngắn.",
       "max_level": 5,
       "weight": 2,

@@ -98,6 +98,10 @@ static func apply(run) -> void:
 		elif a.begins_with("--event="):   # shots: --event=hunt@3
 			var spec := a.get_slice("=", 1)
 			run._forced_events.append([float(spec.get_slice("@", 1)), spec.get_slice("@", 0)])
+		elif a.begins_with("--crowd="):   # skill clips (tools/skill_clips.py)
+			run._crowd = int(a.get_slice("=", 1))
+		elif a.begins_with("--special-every="):
+			run.special_every = float(a.get_slice("=", 1))
 		elif a == "--pool-here":   # shots: a poison pool under the hero's start (poison look)
 			run._pool_here = true
 		elif a.begins_with("--vfx="):   # shots: the Cài đặt "Hiệu ứng" level 0..2
