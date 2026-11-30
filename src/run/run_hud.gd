@@ -241,6 +241,12 @@ static func edge_point(from: Vector2, dir: Vector2, area: Rect2) -> Vector2:
 ## One step of the boss bar's recent-damage trail: [trail, hold]. A drop starts a TRAIL_HOLD wait
 ## (hold > 0), then the trail shrinks at TRAIL_SPEED (hold < 0) until it meets the bar; a rising bar
 ## lifts it at once.
+## The big bar of monster [param i]: (hp now, hp it spawned with). A late elite spawns above its kind's base hp
+## (spawn_hp_mul); the bar against the base sat full until it was nearly dead (user 2026-11-30).
+static func big_bar(enemies: Enemies, i: int) -> Vector2:
+	return Vector2(enemies.hp[i], maxf(1.0, enemies.hp_cap[i]))
+
+
 static func trail_step(trail: float, frac: float, hold: float, dt: float) -> Array:
 	if frac >= trail:
 		return [frac, 0.0]
@@ -339,7 +345,8 @@ func _draw_boss_bar(font: Font) -> void:
 	_ink(font, Vector2(-(nw + tw) * 0.5, o.y + 28), name, 26, Journal.INK_RED)
 	_ink(font, Vector2(-(nw + tw) * 0.5 + nw, o.y + 28), tail, 18, Journal.INK_RED if enraged else Journal.INK_SOFT)
 	var bar := Rect2(o + Vector2(14, 36), Vector2(slip.size.x - 28, 24))   # tall enough for 16 px numbers
-	var frac := clampf(run.enemies.hp[i] / run.enemies.k_hp[k], 0.0, 1.0)
+	var bb := big_bar(run.enemies, i)
+	var frac := clampf(bb.x / maxf(1.0, bb.y), 0.0, 1.0)
 	if i != _trail_boss:   # a new boss: the trail starts full (bosses spawn full; a shot's --boss-hp shows the trail)
 		_trail_boss = i
 		_trail = 1.0
@@ -356,8 +363,8 @@ func _draw_boss_bar(font: Font) -> void:
 		draw_rect(Rect2(rx - 2, bar.position.y - 5, 4, 8), Color("c0801a"))   # ticks on the edges only: the numbers
 		draw_rect(Rect2(rx - 2, bar.end.y - 3, 4, 8), Color("c0801a"))        # in the middle stay clear
 	draw_rect(bar, Journal.INK, false, 3.0)
-	var bmax := roundi(run.enemies.k_hp[k])
-	_centered(font, Vector2(0, _mid_baseline(font, bar.get_center().y, 16)), "%d / %d" % [mini(ceili(run.enemies.hp[i]), bmax), bmax], 16)
+	var bmax := roundi(bb.y)
+	_centered(font, Vector2(0, _mid_baseline(font, bar.get_center().y, 16)), "%d / %d" % [mini(ceili(bb.x), bmax), bmax], 16)
 	draw_set_transform(Vector2.ZERO, 0.0)
 
 
