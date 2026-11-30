@@ -54,6 +54,10 @@ func _ensure_decks() -> void:
 	while _slot.decks.size() < int(_cfg.get("slots", 3)):
 		_slot.decks.append({"name": "Bộ %d" % (_slot.decks.size() + 1), "cards": Deck.default_cards(_ups, _start, _cfg)})
 	_slot.deck_active = clampi(_slot.deck_active, 0, _slot.decks.size() - 1)
+	if Prefs.current().is_fixed():   # shots: --deck-name=Săn trùm ải 20 names the open deck
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--deck-name="):
+				_slot.decks[_slot.deck_active]["name"] = a.get_slice("=", 1).left(16)
 
 
 func _cards() -> Array:
@@ -83,6 +87,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_default_deck()
 		elif k == KEY_O:
 			_show_odds()
+		elif k == KEY_N and _name_edit != null:
+			_name_edit.grab_focus.call_deferred()
+			_name_edit.select_all.call_deferred()
+		elif k == KEY_C:
+			_copy_deck()
 
 
 func _save() -> void:
@@ -114,7 +123,7 @@ func _build() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(root)
 	Journal.back_tab(root, func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE))   # "Trở lại" (web .back-tab)
-	var hint := Journal.ink("←↑↓→ chọn thẻ · Q / E chiêu / chỉ số · Enter thêm / bỏ · T cây thẻ · Esc về sổ", 15, Journal.PAPER)
+	var hint := Journal.ink("←↑↓→ chọn thẻ · Q / E chiêu / chỉ số · Enter thêm / bỏ · T cây thẻ · N đặt tên · C chép bộ · Esc về sổ", 15, Journal.PAPER)
 	hint.position = Vector2(Journal.BOOK.position.x, Journal.BOOK.end.y + 14)
 	root.add_child(hint)
 	# the decks are bookmark ribbons (web screen-deck-journal)
@@ -245,13 +254,30 @@ func _deck_page(root: Control) -> void:
 	v.custom_minimum_size = Vector2(RIGHT_PAGE.size.x, 0)
 	v.add_theme_constant_override("separation", 4)
 	root.add_child(v)
-	var h2 := Journal.ink("Bộ đang dùng", 32)
+	# the deck's own name, typed (design-web deck-name B, chosen 2026-11-30): N or a click edits, Enter keeps it
 	var under := StyleBoxFlat.new()
 	under.bg_color = Color(0, 0, 0, 0)
 	under.border_color = Journal.INK
 	under.border_width_bottom = 3
-	h2.add_theme_stylebox_override("normal", under)
-	v.add_child(h2)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	v.add_child(head)
+	head.add_child(Journal.ink("Tên:", 28, Journal.INK_SOFT))
+	_name_edit = LineEdit.new()
+	_name_edit.text = String(_slot.decks[_slot.deck_active].get("name", ""))
+	_name_edit.max_length = NAME_MAX
+	_name_edit.placeholder_text = "Bộ %d" % (_slot.deck_active + 1)
+	_name_edit.add_theme_font_size_override("font_size", 28)
+	_name_edit.add_theme_color_override("font_color", Journal.INK)
+	_name_edit.add_theme_color_override("font_placeholder_color", Journal.DOTS)
+	_name_edit.add_theme_color_override("caret_color", Journal.INK)
+	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for st in ["normal", "focus", "read_only"]:
+		_name_edit.add_theme_stylebox_override(st, under)
+	_name_edit.text_submitted.connect(func(_t: String) -> void: _keep_name())
+	_name_edit.focus_exited.connect(_keep_name)
+	head.add_child(_name_edit)
+	v.add_child(Journal.ink("N đặt tên (tối đa %d chữ) · Enter lưu" % NAME_MAX, 15, Journal.INK_SOFT))
 	for kind in ["skill", "stat"]:
 		var ids := []
 		for u: Dictionary in _ups:
@@ -322,6 +348,9 @@ func _deck_page(root: Control) -> void:
 	var odds := Journal.link("Tỉ lệ thẻ ▸ (O)", 18)
 	odds.pressed.connect(_show_odds)
 	links.add_child(odds)
+	var copy := Journal.link("Chép sang %s ▸ (C)" % _deck_name(_next_deck()), 18)
+	copy.pressed.connect(_copy_deck)
+	links.add_child(copy)
 	var use := Journal.seal("Dùng bộ này ▶", Vector2(260, 62), 26)
 	use.position = RIGHT_PAGE.end - Vector2(260, 62)
 	use.focus_mode = Control.FOCUS_NONE   # the cards own the arrows; Enter on the seal is the mouse's
@@ -329,6 +358,41 @@ func _deck_page(root: Control) -> void:
 		_save()   # the open deck is the one the runs use (deck_active); back to the journal
 		get_tree().change_scene_to_file(LOBBY_SCENE))
 	root.add_child(use)
+
+
+const NAME_MAX := 16
+var _name_edit: LineEdit
+
+
+func _deck_name(i: int) -> String:
+	var n := String(_slot.decks[i].get("name", "")).strip_edges()
+	return n if n != "" else "Bộ %d" % (i + 1)
+
+
+func _next_deck() -> int:
+	return (_slot.deck_active + 1) % _slot.decks.size()
+
+
+## Keeps the typed name (an empty one falls back to "Bộ N"), saves, and redraws the ribbons.
+func _keep_name() -> void:
+	if _name_edit == null or not is_instance_valid(_name_edit):
+		return
+	var n := _name_edit.text.strip_edges().left(NAME_MAX)
+	if n == String(_slot.decks[_slot.deck_active].get("name", "")):
+		return
+	_slot.decks[_slot.deck_active]["name"] = n if n != "" else "Bộ %d" % (_slot.deck_active + 1)
+	_save()
+	_rebuild.call_deferred()
+
+
+## "Chép sang …" (Neverwinter-like): the open deck's cards go to the next deck, which opens.
+func _copy_deck() -> void:
+	var to := _next_deck()
+	_slot.decks[to]["cards"] = _cards().duplicate()
+	_slot.deck_active = to
+	_save()
+	Notice.note("Đã chép bộ thẻ", "sang " + _deck_name(to))
+	_rebuild()
 
 
 func _default_deck() -> void:

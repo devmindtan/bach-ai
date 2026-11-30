@@ -255,6 +255,16 @@
       ]
     },
     {
+      "name": "01i7-deck-named",
+      "spec": "design/ux/deck.md",
+      "title": "Bộ thẻ có tên tự đặt dài (16 chữ) trên dải và ô Tên",
+      "scene": "res://src/front/deck.tscn",
+      "frames": 30,
+      "args": [
+        "--deck-name=Săn trùm ải mười"
+      ]
+    },
+    {
       "name": "01i3-card-tree",
       "spec": "design/ux/card-tree.md",
       "title": "Cây thẻ Chém kiếm (nút có icon + ký hiệu, Mảnh thẻ)",
