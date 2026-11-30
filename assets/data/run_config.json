@@ -251,7 +251,7 @@
     "max_lag": 40.0
   },
   "map_events": {
-    "_doc": "Random map events (MapEvents, user 2026-11-30): from first_after s, every [min,max] s one event of a random kind on a ring [min,max] px from the hero, at most max_on_field; it stays life s. Stand within radius px and hold E for hold s to take its offer. An offer is free (a buff for time s) or a trade: cost_hp (share of current hp) or cost_gold (gold picked up this run) for buff / skill_levels (to a random owned skill) / rerolls (Đổi charges) / heal (share of max hp).",
+    "_doc": "Random map events (MapEvents, user 2026-11-30): from first_after s, every [min,max] s one event of a random kind on a ring [min,max] px from the hero, at most max_on_field; it stays life s. Stand within radius px and hold E for hold s to take its offer. An offer is free (a buff for time s) or a trade: cost_hp (share of current hp) or cost_gold (gold picked up this run) for buff / skill_levels (to a random owned skill) / rerolls (Đổi charges) / heal (share of max hp). kinds.<k>.tall: px from the object's ground point to the bottom of its offer slip (above the art); scale: draw scale.",
     "min_stage": 1,
     "first_after": 45.0,
     "every": [
@@ -292,13 +292,14 @@
             "buff": "haste_rune",
             "time": 20.0
           }
-        ]
+        ],
+        "tall": 164.0
       },
       "cart": {
-        "name": "Xe hàng rong",
+        "name": "Thương nhân lang thang",
         "sprite": "event-cart",
         "color": "#ffd36b",
-        "call": "Một xe hàng rong ghé qua!",
+        "call": "Một thương nhân lang thang ghé qua!",
         "offers": [
           {
             "id": "rerolls",
@@ -318,7 +319,8 @@
             "buff": "magnetic_shield",
             "time": 20.0
           }
-        ]
+        ],
+        "tall": 150.0
       }
     }
   }

@@ -146,7 +146,8 @@ func draw() -> void:
 		for k in lines.size():
 			w = maxf(w, font.get_string_size(lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 15 if k > 0 else 17).x)
 		var pad := 14.0
-		var box := Rect2((p + Vector2(56, -112)).round(), Vector2(w + pad * 2.0, 22.0 + 3 * 21.0 + 22.0))
+		var bh := 22.0 + 3 * 21.0 + 22.0   # above the object, centred: at its side it hid the trader
+		var box := Rect2((p + Vector2(-(w + pad * 2.0) * 0.5, -float(kd.get("tall", 120.0)) - bh)).round(), Vector2(w + pad * 2.0, bh))
 		run.draw_rect(box, Color(0.13, 0.11, 0.18, 0.94))
 		run.draw_rect(box, Color(kd.get("color", "#c9a65a")), false, 2.0)
 		for k in lines.size():
