@@ -135,7 +135,9 @@ func upgrade_preview(id: String) -> Dictionary:
 			text = (text + " · " if text != "" else "") + "Thêm: " + String(run.status_defs.get(String(e.get("status", "")), {}).get("name", e.get("status", "")))
 	if nxt == max_lv:
 		text = (text + " · " if text != "" else "") + "Cấp tối đa"
-	return {"lines": lines, "milestones": milestones, "milestone": text, "level": lv, "max": max_lv}
+	# what the player put into this card's tree (Mảnh thẻ), so a pick reminds them of it (upgrade plan C3, 2026-11-30)
+	var tree_text := tree_line(run._card_tree(), run.playing_slot, id)
+	return {"lines": lines, "milestones": milestones, "milestone": text, "level": lv, "max": max_lv, "tree": tree_text}
 
 
 func stat_breakdown() -> Dictionary:
@@ -161,3 +163,17 @@ func stat_breakdown() -> Dictionary:
 		e["final"] = float(e["final"]) + float(pair[1])
 		bd[k] = e
 	return bd
+
+
+## "Cây thẻ 5/12 điểm · Kiếm lửa": what [param slot] put into [param id]'s card tree (keystones named), or "".
+static func tree_line(ct: CardTree, slot: Slot, id: String) -> String:
+	if slot == null or ct == null or ct.tree(id).is_empty():
+		return ""
+	var spent := ct.points(slot, id)
+	if spent <= 0:
+		return ""
+	var keys := PackedStringArray()
+	for n: Dictionary in ct.tree(id).get("nodes", []):
+		if bool(n.get("keystone", false)) and ct.rank(slot, id, String(n["id"])) > 0:
+			keys.append(String(n.get("name", "")))
+	return "Cây thẻ %d/%d điểm" % [spent, int(ct.tree(id).get("max_points", 12))] + ((" · " + ", ".join(keys)) if not keys.is_empty() else "")

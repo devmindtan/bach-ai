@@ -437,6 +437,8 @@ func _upgrade_card(i: int, id: String) -> Button:
 	v.add_child(pips)
 	if String(pv["milestone"]) != "":
 		v.add_child(_label("★ " + String(pv["milestone"]), 14, MILESTONE))
+	if String(pv.get("tree", "")) != "":
+		v.add_child(_label("♣ " + String(pv["tree"]), 14, GAIN))
 	# real numbers: before -> after; one row per stat, a long change on its own row under the name
 	# ("-40% (tối đa) → -40% (tối đa)" ran past the card, 2026-11-28)
 	var grid := VBoxContainer.new()
