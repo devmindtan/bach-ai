@@ -172,6 +172,8 @@ var _sil_cache := {}       # sprite name -> white silhouette SpriteSheet (outlin
 var _num_tag := PackedByteArray()    # 1 = weak element (red), 2 = resisted (grey): design/species.md
 var _num_crit := PackedByteArray()   # 1 = that number is a crit (bigger, orange; the flash marks it)
 var shake := ScreenShake.new()       # camera shake (6C.2); Cài đặt can turn it off
+const REACT_S := 0.6   # s a reaction ring and its name stay up
+var _react_fx: Array = []          # Tan chảy / Dẫn điện rings being drawn {id, pos, r, t}
 var _hitstop := 0.0                  # s the sim stays frozen after a crit on an elite / boss
 var _crit_cfg: Dictionary = {}
 var _num_t := PackedFloat32Array()   # age in seconds, -1 = free
@@ -445,6 +447,7 @@ func _ready() -> void:
 		if u.has("element"):
 			elems[String(u["id"])] = String(u["element"])
 	enemies.status_defs = status_defs
+	enemies.reactions = status_file.get("reactions", {})
 	_marks_cfg = cfg.get("marks", {})
 	if mark_style == "ring":
 		mark_style = String(_marks_cfg.get("style", "ring"))
@@ -2707,6 +2710,7 @@ func _win() -> void:
 	print("Run over: won, level %d, kills %d, gold %d, hp_min %.0f/%.0f, taken %.0f" % [level, enemies.total_kills, gold, _hp_min, float(stats["max_hp"]), damage_taken])
 	if demo:   # balance runs: each source's share of the damage dealt (cleave-wave-redesign.md step 5)
 		print("GK: damage " + damage_shares())
+		print("GK: reactions %s" % enemies.reactions_by)   # Tan chảy / Dẫn điện set off this run (plan A2)
 	_panels.show_end(true)
 
 
@@ -3359,6 +3363,17 @@ func _drain_shocks(dt: float) -> void:
 			_shock_fx.remove_at(i)
 		else:
 			i += 1
+	var j := 0   # Tan chảy / Dẫn điện rings fade over REACT_S (upgrade plan A2)
+	while j < _react_fx.size():
+		_react_fx[j]["t"] = float(_react_fx[j]["t"]) + dt
+		if float(_react_fx[j]["t"]) > REACT_S:
+			_react_fx.remove_at(j)
+		else:
+			j += 1
+	for e: Dictionary in enemies.reaction_events:
+		if _react_fx.size() < 12:
+			_react_fx.append({"id": e["id"], "pos": e["pos"], "r": e["r"], "t": 0.0})
+	enemies.reaction_events.clear()
 	var l := enemies.shock_lines
 	for k in range(0, l.size() - 1, 2):
 		_shock_fx.append({"a": l[k], "b": l[k + 1], "t": 0.0})
@@ -3369,6 +3384,18 @@ func _drain_shocks(dt: float) -> void:
 ## shock arcs. Drawn over the monsters, under the skill effects.
 func _draw_statuses(view: Rect2) -> void:
 	_status_view().draw_on_monsters(self, enemies, sheets, clock, view, _vfx_alpha)
+	var font := ThemeDB.fallback_font
+	for e: Dictionary in _react_fx:   # a reaction: an expanding ring in its colour and its name above
+		var k := float(e["t"]) / REACT_S
+		var rd: Dictionary = enemies.reactions.get(String(e["id"]), {})
+		var col := Color(String(rd.get("color", "#ffffff")))
+		var p: Vector2 = e["pos"]
+		draw_arc(p, float(e["r"]) * (0.4 + 0.6 * k), 0.0, TAU, 40, Color(col, 0.9 * (1.0 - k)), 3.0)
+		var nm := String(rd.get("name", ""))
+		var w := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+		var tp := (p + Vector2(-w * 0.5, -40.0 - 16.0 * k)).round()   # above the damage numbers
+		draw_string_outline(font, tp, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 5, Color(0, 0, 0, 1.0 - k))
+		draw_string(font, tp, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(col, 1.0 - k))
 	for s in _shock_fx:
 		var a: Vector2 = s["a"]
 		var b: Vector2 = s["b"]

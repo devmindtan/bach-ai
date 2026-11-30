@@ -85,5 +85,31 @@
       "burst_sprite": "shadow-burst"
     }
   },
-  "max_shown": 2
+  "max_shown": 2,
+  "reactions": {
+    "_doc": "Status reactions (upgrade plan A2, 2026-11-30): a hit that puts status 'on' onto a monster already under one of 'needs' sets off the reaction (Enemies.apply_status). melt: area damage mul x the hit around the monster (radius px), the freeze ends. conduct: arcs to the chain nearest monsters within radius for mul x the hit. Damage is credited to the hitting skill. conduct also needs freeze (ice conducts): bleed / corrode never meet shock inside one class.",
+    "melt": {
+      "name": "Tan chảy",
+      "on": "burn",
+      "needs": [
+        "freeze"
+      ],
+      "mul": 1.5,
+      "radius": 64.0,
+      "color": "#ff9a2a"
+    },
+    "conduct": {
+      "name": "Dẫn điện",
+      "on": "shock",
+      "needs": [
+        "bleed",
+        "corrode",
+        "freeze"
+      ],
+      "mul": 0.6,
+      "chain": 3,
+      "radius": 140.0,
+      "color": "#9ee0ff"
+    }
+  }
 }

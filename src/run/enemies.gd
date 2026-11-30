@@ -63,6 +63,9 @@ var corrode_t := PackedFloat32Array()
 var corrode_n := PackedByteArray()     # stacks
 var corrode_src := PackedStringArray()
 var status_defs := {}                  # statuses.json "statuses" (set by the run): numbers of holy_mark / corrode
+var reactions := {}                    # statuses.json "reactions" (set by the run): Tan chảy, Dẫn điện
+var reaction_events: Array = []        # [{"id", "pos", "r"}] since the run last drew them (rings + names)
+var reactions_by := {}                 # reaction id -> times set off this run (end report, tests)
 var status_fx: Array = []              # [sprite, world pos] bursts this step; the run draws and clears them
 var burn_src := PackedStringArray()
 const DOT_TICK := 0.5
@@ -1435,6 +1438,7 @@ func apply_status(i: int, status: String, p: Dictionary, hit_damage: float, sour
 	if immune(kind[i], status):   # loài: e.g. Nhầy / Linh hồn never bleed (design/species.md)
 		return
 	var t := float(p.get("time", 1.0))
+	_react(i, status, hit_damage, source)
 	match status:
 		"slow":
 			slow_t[i] = maxf(slow_t[i], t)
@@ -1468,6 +1472,42 @@ func apply_status(i: int, status: String, p: Dictionary, hit_damage: float, sour
 			else:
 				_shock_spread(i, hit_damage * minf(float(p.get("mul", 0.4)), SHOCK_SPREAD_MAX), source)
 				shock_t[i] = maxf(shock_t[i], float(p.get("time", 3.0)))
+
+
+## Status reactions (statuses.json "reactions", upgrade plan A2): [param status] landing on monster [param i]
+## while it is under one of a reaction's "needs" sets it off.
+func _react(i: int, status: String, hit_damage: float, source: String) -> void:
+	for rid: String in reactions:
+		if rid.begins_with("_"):
+			continue
+		var r: Dictionary = reactions[rid]
+		if String(r.get("on", "")) != status or not _has_any_status(i, r.get("needs", [])):
+			continue
+		var at := center_of(i)
+		var dmg := hit_damage * float(r.get("mul", 1.0))
+		var radius := float(r.get("radius", 64.0))
+		match rid:
+			"melt":
+				freeze_t[i] = 0.0
+				for j in living_within(at, radius):
+					_damage(j, dmg, Vector2.ZERO, source)
+			"conduct":
+				_shock(i, dmg, int(r.get("chain", 3)), radius, source)
+		reactions_by[rid] = int(reactions_by.get(rid, 0)) + 1
+		reaction_events.append({"id": rid, "pos": at, "r": radius})
+
+
+func _has_any_status(i: int, names: Array) -> bool:
+	for n: String in names:
+		match n:
+			"freeze": if freeze_t[i] > 0.0: return true
+			"bleed": if bleed_t[i] > 0.0: return true
+			"corrode": if corrode_t[i] > 0.0: return true
+			"burn": if burn_t[i] > 0.0: return true
+			"slow": if slow_t[i] > 0.0: return true
+			"stun": if stun_t[i] > 0.0: return true
+			"shock": if shock_t[i] > 0.0: return true
+	return false
 
 
 ## Status timers and damage over time for one living monster.
