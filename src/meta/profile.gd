@@ -216,6 +216,26 @@ func from_dict(d: Dictionary, cls := "") -> void:
 	for id: String in old_plus:   # Cường hoá carries over to the renamed item
 		var nid := _current(id, cls, renamed)
 		plus[nid] = maxi(int(plus.get(nid, 0)), int(old_plus[id]))
+	_fill_new_slots(cls)
+
+
+## A class that gained a slot after this save (the mage's Sách, 2026-11-30): its starter item for each empty new
+## slot joins the bag and is worn, so old characters are not a slot short.
+func _fill_new_slots(cls: String) -> void:
+	if cls == "" or not given_starter:
+		return
+	var w: Dictionary = worn.get(cls, {})
+	for id: String in defs:
+		var d: Variant = defs[id]
+		if not (d is Dictionary) or not bool(d.get("starter", false)) or String(d.get("class", cls)) != cls:
+			continue
+		var slot := String(d.get("slot", ""))
+		if w.has(slot) or bag.has(id):
+			continue
+		bag.append(id)
+		seen.append(id)
+		w[slot] = id
+	worn[cls] = w
 
 
 ## [param id] itself while the data still has it, else its renamed id.

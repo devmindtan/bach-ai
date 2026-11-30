@@ -12,7 +12,7 @@ func _check(cond: bool, msg: String) -> void:
 
 func test_knight_and_mage_slots() -> void:
 	_check(Profile.slots_for("knight") == ["head", "chest", "feet", "weapon", "shield"], "knight slots: %s" % [Profile.slots_for("knight")])
-	_check(Profile.slots_for("mage") == ["head", "chest", "feet", "weapon"], "mage slots (no shield): %s" % [Profile.slots_for("mage")])
+	_check(Profile.slots_for("mage") == ["head", "chest", "feet", "weapon", "tome"], "mage slots (no shield, a Sách since 2026-11-30): %s" % [Profile.slots_for("mage")])
 
 
 func test_old_gauntlets_and_greaves_become_shields() -> void:

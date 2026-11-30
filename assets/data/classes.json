@@ -69,7 +69,8 @@
       "head",
       "chest",
       "feet",
-      "weapon"
+      "weapon",
+      "tome"
     ]
   },
   "archer": {

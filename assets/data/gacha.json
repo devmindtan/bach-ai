@@ -26,14 +26,15 @@
     {
       "id": "armor",
       "name": "Giáp",
-      "desc": "Mũ, áo, giày, khiên, bao tay, bao tên.",
+      "desc": "Mũ, áo, giày, khiên, bao tay, bao tên, sách phép.",
       "slots": [
         "head",
         "chest",
         "feet",
         "shield",
         "arms",
-        "quiver"
+        "quiver",
+        "tome"
       ]
     }
   ],

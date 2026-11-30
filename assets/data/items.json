@@ -2408,6 +2408,125 @@
           "desc": "Tầm hút +16%."
         }
       ]
+    },
+    "worn_tome": {
+      "name": "Sách cũ",
+      "slot": "tome",
+      "class": "mage",
+      "rarity": "common",
+      "icon": "worn_tome",
+      "effects": {
+        "damage": {
+          "mul": 0.03
+        },
+        "max_hp": {
+          "add": 5
+        }
+      },
+      "desc": "Sát thương +3%, Máu tối đa +5.",
+      "starter": true
+    },
+    "rune_tome": {
+      "name": "Sách cổ ngữ",
+      "slot": "tome",
+      "class": "mage",
+      "rarity": "rare",
+      "icon": "rune_tome",
+      "effects": {
+        "damage": {
+          "mul": 0.048
+        },
+        "max_hp": {
+          "add": 8
+        }
+      },
+      "desc": "Sát thương +5%, Máu tối đa +8.",
+      "subs": [
+        {
+          "effects": {
+            "magnet": {
+              "mul": 0.1
+            }
+          },
+          "desc": "Tầm hút +10%."
+        }
+      ]
+    },
+    "void_tome": {
+      "name": "Sách hư không",
+      "slot": "tome",
+      "class": "mage",
+      "rarity": "epic",
+      "icon": "void_tome",
+      "effects": {
+        "damage": {
+          "mul": 0.069
+        },
+        "max_hp": {
+          "add": 12
+        }
+      },
+      "desc": "Sát thương +7%, Máu tối đa +12.",
+      "subs": [
+        {
+          "effects": {
+            "magnet": {
+              "mul": 0.15
+            }
+          },
+          "desc": "Tầm hút +15%."
+        },
+        {
+          "effects": {
+            "regen": {
+              "add": 0.52
+            }
+          },
+          "desc": "Hồi máu +0,5/giây."
+        }
+      ]
+    },
+    "star_tome": {
+      "name": "Sách Tinh Tú",
+      "slot": "tome",
+      "class": "mage",
+      "rarity": "legendary",
+      "icon": "star_tome",
+      "effects": {
+        "damage": {
+          "mul": 0.096
+        },
+        "max_hp": {
+          "add": 16
+        }
+      },
+      "desc": "Sát thương +10%, Máu tối đa +16.",
+      "subs": [
+        {
+          "effects": {
+            "magnet": {
+              "mul": 0.225
+            }
+          },
+          "desc": "Tầm hút +22%."
+        },
+        {
+          "effects": {
+            "regen": {
+              "add": 0.64
+            }
+          },
+          "desc": "Hồi máu +0,6/giây."
+        },
+        {
+          "effects": {
+            "move_speed": {
+              "mul": 0.08
+            }
+          },
+          "desc": "Tốc độ chạy +8%."
+        }
+      ]
     }
   },
   "equipment_renamed": {
