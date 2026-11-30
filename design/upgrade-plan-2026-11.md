@@ -38,3 +38,15 @@ Nguồn: đề xuất người dùng dán 2026-11-30 (3 mảng: buildcraft, nh�
 - A4: ô thứ 5 của Pháp sư là "Sách phép" hay "Nhẫn"?
 - A1: đồng ý làm mẫu 6 chiêu trước rồi mới nhân ra không?
 - Thứ tự G1 → G7 có cần đổi không?
+
+## Trạng thái (2026-11-30): xong
+
+- G1 xong: tiến độ cây thẻ trên thẻ lên cấp, khựng hình khi kết liễu tinh anh / trùm, chí mạng cho đồ Sát thủ;
+  C2 đã có sẵn từ trước (Cài đặt › Hiệu ứng).
+- G2 xong: Tan chảy, Dẫn điện (`statuses.json` reactions).
+- G3 xong cho cả 57 cây (không chỉ 6 mẫu): keystone có `mods` (count_set, zone, bounce, still_cd, leech).
+- G4 đổi theo người dùng: không có ô Sách; sức mạnh của Sách dồn vào trượng Pháp sư.
+- G5 xong: đặt tên bộ thẻ (hướng B), đổi bộ ở chi tiết ải (hướng A).
+- G6 xong: Tế đàn và Thương nhân lang thang (có người bán), 5% mỗi 30 giây, bấm E mở bảng và dừng trận.
+- B1 (rút ngắn màn) bỏ theo người dùng.
+- Thêm ngoài kế hoạch: phần thưởng mốc cấp theo lớp + icon vector, bảng tổng kết sắp xếp lại.
