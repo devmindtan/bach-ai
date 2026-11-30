@@ -93,7 +93,66 @@ func _input(event: InputEvent) -> void:
 		_rebuild()
 
 
+## The deck the run takes, left of the seal (design-web stage-deck A, chosen 2026-11-30): ◂ name ▸ and the deck's
+## skill icons; Tab or the arrows switch, kept as the slot's active deck.
+func _deck_switch(root: Control) -> void:
+	if _slot == null:
+		return
+	var cls0: Dictionary = GameData.load_json("res://assets/data/classes.json").get(_slot.cls, {})
+	var ups: Array = GameData.load_json("res://assets/data/" + String(cls0.get("upgrades", ""))).get("upgrades", [])
+	var dcfg: Dictionary = CardTree.load_default().data.get("deck", {})
+	while _slot.decks.size() < int(dcfg.get("slots", 3)):   # like the deck screen: missing decks start as the default
+		_slot.decks.append({"name": "Bộ %d" % (_slot.decks.size() + 1),
+			"cards": Deck.default_cards(ups, (cls0.get("start_skills", {}) as Dictionary).keys(), dcfg)})
+	_slot.deck_active = clampi(_slot.deck_active, 0, _slot.decks.size() - 1)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	col.position = Vector2(RIGHT_PAGE.position.x, RIGHT_PAGE.end.y - 64)
+	root.add_child(col)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	col.add_child(row)
+	var prev := Journal.link("◂", 20)
+	prev.pressed.connect(func() -> void: _cycle_deck(-1))
+	row.add_child(prev)
+	var d: Dictionary = _slot.decks[_slot.deck_active]
+	var nm := String(d.get("name", "")).strip_edges()
+	row.add_child(Journal.ink(nm if nm != "" else "Bộ %d" % (_slot.deck_active + 1), 18))
+	var nxt := Journal.link("▸", 20)
+	nxt.pressed.connect(func() -> void: _cycle_deck(1))
+	row.add_child(nxt)
+	row.add_child(Journal.ink("(Tab)", 14, Journal.INK_SOFT))
+	var icons := HBoxContainer.new()
+	icons.add_theme_constant_override("separation", 3)
+	col.add_child(icons)
+	var cls: Dictionary = GameData.load_json("res://assets/data/classes.json").get(_slot.cls, {})
+	var skills := {}
+	for u: Dictionary in GameData.load_json("res://assets/data/" + String(cls.get("upgrades", ""))).get("upgrades", []):
+		if String(u.get("kind", "")) == "skill":
+			skills[String(u["id"])] = true
+	for id: Variant in d.get("cards", []):
+		if not skills.has(String(id)):
+			continue
+		var t := TextureRect.new()
+		t.texture = UiIcons.texture(String(id))
+		t.custom_minimum_size = Vector2(24, 24)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icons.add_child(t)
+
+
+func _cycle_deck(step: int) -> void:
+	_slot.deck_active = posmod(_slot.deck_active + step, _slot.decks.size())
+	if not Prefs.current().is_fixed():
+		Prefs.current().slot_store().save(_slot)
+	_rebuild()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB and _slot != null and _slot.decks.size() > 1:
+		_cycle_deck(1)
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_D and _mode == "campaign":
 		if _detail_layer != null:   # D opens and closes the Chi tiết sheet (web proposal)
 			_close_detail()
@@ -134,8 +193,8 @@ func _build() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(root)
 	Journal.back_tab(root, func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE))   # "Trở lại" (web .back-tab)
-	var hint := Journal.ink({"campaign": "← → chọn ải · Q / E đổi vùng · ↑ ↓ chế độ · Enter vào trận · Esc về sổ",
-		"trials": "↑ ↓ chọn thử thách · Enter vào trận · Esc về sổ", "endless": "Enter vào trận · Esc về sổ"}.get(_mode, ""), 15, Journal.PAPER)
+	var hint := Journal.ink({"campaign": "← → chọn ải · Q / E đổi vùng · ↑ ↓ chế độ · Tab đổi bộ thẻ · Enter vào trận · Esc về sổ",
+		"trials": "↑ ↓ chọn thử thách · Tab đổi bộ thẻ · Enter vào trận · Esc về sổ", "endless": "Tab đổi bộ thẻ · Enter vào trận · Esc về sổ"}.get(_mode, ""), 15, Journal.PAPER)
 	hint.position = Vector2(Journal.BOOK.position.x, Journal.BOOK.end.y + 14)
 	root.add_child(hint)
 	# right page top: the three modes as ink pills (locked ones faded, with what opens them)
@@ -255,6 +314,7 @@ func _build() -> void:
 	start.disabled = _n > unlocked
 	start.pressed.connect(_start)
 	root.add_child(start)
+	_deck_switch(root)
 	if not start.disabled:
 		start.call_deferred("grab_focus")
 	elif chosen_tile != null:
@@ -619,6 +679,7 @@ func _build_endless(root: Control) -> void:
 		Sfx.play("ui_start")
 		get_tree().change_scene_to_file(RUN_SCENE))
 	root.add_child(start)
+	_deck_switch(root)
 	start.call_deferred("grab_focus")
 
 
@@ -660,6 +721,7 @@ func _build_trials(root: Control) -> void:
 		Sfx.play("ui_start")
 		get_tree().change_scene_to_file(RUN_SCENE))
 	root.add_child(start)
+	_deck_switch(root)
 	if not start.disabled:
 		start.call_deferred("grab_focus")
 	elif chosen != null:
