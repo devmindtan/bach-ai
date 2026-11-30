@@ -65,6 +65,7 @@ var corrode_src := PackedStringArray()
 var status_defs := {}                  # statuses.json "statuses" (set by the run): numbers of holy_mark / corrode
 var reactions := {}                    # statuses.json "reactions" (set by the run): Tan chảy, Dẫn điện
 var reaction_events: Array = []        # [{"id", "pos", "r"}] since the run last drew them (rings + names)
+var reaction_mul := 1.0              # Lưu tinh: a special card's boost to reaction damage
 var reactions_by := {}                 # reaction id -> times set off this run (end report, tests)
 var status_fx: Array = []              # [sprite, world pos] bursts this step; the run draws and clears them
 var burn_src := PackedStringArray()
@@ -1484,7 +1485,7 @@ func _react(i: int, status: String, hit_damage: float, source: String) -> void:
 		if String(r.get("on", "")) != status or not _has_any_status(i, r.get("needs", [])):
 			continue
 		var at := center_of(i)
-		var dmg := hit_damage * float(r.get("mul", 1.0))
+		var dmg := hit_damage * float(r.get("mul", 1.0)) * reaction_mul
 		var radius := float(r.get("radius", 64.0))
 		match rid:
 			"melt":

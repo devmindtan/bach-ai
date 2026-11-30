@@ -470,21 +470,21 @@
     },
     {
       "id": "sp_aegis_boots",
-      "name": "Phong hành",
+      "name": "Chiến hống",
       "kind": "stat",
       "rarity": "epic",
       "max_level": 1,
       "weight": 4,
       "from_item": "aegis_boots",
-      "desc": "Khi bị đánh: Rune tốc độ 3 giây (6 giây một lần).",
+      "desc": "Mỗi 9 giây: tiếng hét làm choáng quái quanh người 1 giây.",
       "special": {
-        "kind": "hit_buff",
-        "name": "Phong hành",
-        "fx": "ward-wind",
-        "buff": "haste_rune",
-        "time": 3.0,
-        "cooldown": 6.08,
-        "desc": "Khi bị đánh: Rune tốc độ 3 giây (6 giây một lần)."
+        "kind": "stun_nova",
+        "fx": "stomp-i",
+        "every": 9.12,
+        "radius": 140.0,
+        "time": 1.0,
+        "name": "Chiến hống",
+        "desc": "Mỗi 9 giây: tiếng hét làm choáng quái quanh người 1 giây."
       },
       "effects": {},
       "unique": true

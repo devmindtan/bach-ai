@@ -390,15 +390,14 @@
       "rarity": "epic",
       "max_level": 1,
       "weight": 4,
-      "desc": "Khi bị đánh: Rune tốc độ 3 giây (6 giây một lần).",
+      "desc": "Mỗi lần lướt: Rune tốc độ 2 giây.",
       "special": {
-        "kind": "hit_buff",
-        "name": "Bước ảnh",
+        "kind": "dash_proc",
         "fx": "ward-wind",
         "buff": "haste_rune",
-        "time": 3.0,
-        "cooldown": 6.08,
-        "desc": "Khi bị đánh: Rune tốc độ 3 giây (6 giây một lần)."
+        "time": 2.0,
+        "name": "Bước ảnh",
+        "desc": "Mỗi lần lướt: Rune tốc độ 2 giây."
       },
       "effects": {},
       "unique": true
@@ -410,14 +409,15 @@
       "rarity": "epic",
       "max_level": 1,
       "weight": 4,
-      "desc": "Mỗi 21 quái hạ được: hồi 10% máu tối đa.",
+      "desc": "Mỗi 18 quái hạ được: giáp ảo +12 trong 3 giây.",
       "special": {
         "kind": "kill_proc",
+        "fx": "ward-wind",
+        "every_kills": 18,
+        "buff": "phantom_ward",
+        "time": 3.0,
         "name": "Săn mồi",
-        "fx": "ward-heal",
-        "every_kills": 21,
-        "heal_frac": 0.1,
-        "desc": "Mỗi 21 quái hạ được: hồi 10% máu tối đa."
+        "desc": "Mỗi 18 quái hạ được: giáp ảo +12 trong 3 giây."
       },
       "effects": {},
       "unique": true
@@ -429,14 +429,16 @@
       "rarity": "epic",
       "max_level": 1,
       "weight": 4,
-      "desc": "Mỗi 11,4 giây: giáp ảo +12 trong 3 giây (giảm 44% sát thương mỗi đòn).",
+      "desc": "Quái quanh người liên tục bị ăn mòn (60% sát thương mỗi giây).",
       "special": {
-        "kind": "shield",
+        "kind": "burn_aura",
+        "status": "corrode",
+        "every": 0.76,
+        "radius": 100.0,
+        "damage_mul": 0.6,
+        "time": 2.0,
         "name": "Màn đêm",
-        "every": 11.4,
-        "buff": "phantom_ward",
-        "time": 3.0,
-        "desc": "Mỗi 11,4 giây: giáp ảo +12 trong 3 giây (giảm 44% sát thương mỗi đòn)."
+        "desc": "Quái quanh người liên tục bị ăn mòn (60% sát thương mỗi giây)."
       },
       "effects": {},
       "unique": true
@@ -448,39 +450,35 @@
       "rarity": "legendary",
       "max_level": 1,
       "weight": 4,
-      "desc": "Mỗi 4,6 giây: một vòng dao bay tung quanh người gây 300% sát thương.",
+      "desc": "Đòn chí mạng nổ một vòng dao quanh mục tiêu (100% sát thương, 0,8 giây một lần).",
       "special": {
-        "kind": "pulse",
+        "kind": "crit_burst",
+        "strike_fx": "ward-pulse",
+        "cooldown": 0.8,
+        "radius": 56.0,
+        "damage_mul": 1.0,
         "name": "Vòng dao",
-        "fx": "ward-pulse",
-        "every": 4.56,
-        "radius": 150.0,
-        "damage_mul": 3.0,
-        "knockback": 160.0,
-        "desc": "Mỗi 4,6 giây: một vòng dao bay tung quanh người gây 300% sát thương."
+        "desc": "Đòn chí mạng nổ một vòng dao quanh mục tiêu (100% sát thương, 0,8 giây một lần)."
       },
       "effects": {},
       "unique": true
     },
     {
       "id": "sp_shade_hood",
-      "name": "Dao sấm",
+      "name": "Ám sát",
       "kind": "stat",
       "rarity": "legendary",
       "max_level": 1,
       "weight": 4,
-      "desc": "Mỗi 6 giây: sét đánh 6 quái gần nhất (170% sát thương), lan sang 2 quái bên cạnh.",
+      "desc": "Mỗi 7,6 giây: chém bóng vào quái nhiều máu nhất gần đó (600% sát thương).",
       "special": {
-        "kind": "chain_shock",
-        "name": "Dao sấm",
-        "fx": "ward-shock",
+        "kind": "assassinate",
         "strike_fx": "ward-shock-strike",
-        "every": 6.08,
-        "count": 6,
-        "damage_mul": 1.7,
-        "chain": 2,
-        "radius": 120.0,
-        "desc": "Mỗi 6 giây: sét đánh 6 quái gần nhất (170% sát thương), lan sang 2 quái bên cạnh."
+        "every": 7.6,
+        "range": 260.0,
+        "damage_mul": 6.0,
+        "name": "Ám sát",
+        "desc": "Mỗi 7,6 giây: chém bóng vào quái nhiều máu nhất gần đó (600% sát thương)."
       },
       "effects": {},
       "unique": true
@@ -492,13 +490,13 @@
       "rarity": "legendary",
       "max_level": 1,
       "weight": 4,
-      "desc": "Mỗi 9 giây: mọi chiêu hồi chiêu xong ngay.",
+      "desc": "Mỗi lần lướt: mọi chiêu hồi chiêu xong ngay.",
       "special": {
-        "kind": "reset_cd",
-        "name": "Ảnh tốc",
+        "kind": "dash_proc",
         "fx": "ward-reset",
-        "every": 9.12,
-        "desc": "Mỗi 9 giây: mọi chiêu hồi chiêu xong ngay."
+        "reset_cd": true,
+        "name": "Ảnh tốc",
+        "desc": "Mỗi lần lướt: mọi chiêu hồi chiêu xong ngay."
       },
       "effects": {},
       "unique": true

@@ -464,15 +464,12 @@
       "max_level": 1,
       "weight": 4,
       "from_item": "star_shoes",
-      "desc": "Mỗi 28 quái hạ được: Rune tốc độ 4 giây.",
+      "desc": "Phản ứng trạng thái (Tan chảy, Dẫn điện…) gây thêm 60% sát thương.",
       "special": {
-        "kind": "kill_proc",
+        "kind": "reaction_boost",
+        "mul": 0.6,
         "name": "Lưu tinh",
-        "fx": "ward-haste",
-        "every_kills": 28,
-        "buff": "haste_rune",
-        "time": 4.0,
-        "desc": "Mỗi 28 quái hạ được: Rune tốc độ 4 giây."
+        "desc": "Phản ứng trạng thái (Tan chảy, Dẫn điện…) gây thêm 60% sát thương."
       },
       "effects": {},
       "unique": true

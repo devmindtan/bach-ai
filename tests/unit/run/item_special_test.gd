@@ -44,7 +44,7 @@ func _spawn(r: Node, points: Array) -> void:
 
 ## The special that item [param id] used to carry, now a card (user 2026-11-20; from_item marks it).
 func _special(id: String) -> Dictionary:
-	for cls in ["knight", "mage"]:
+	for cls in ["knight", "mage", "archer", "assassin"]:
 		for u: Dictionary in GameData.load_json("res://assets/data/upgrades_%s.json" % cls)["upgrades"]:
 			if String(u.get("from_item", "")) == id or String(u.get("id", "")) == id:   # item id, or the card id
 				var sp: Dictionary = u["special"].duplicate()
@@ -170,11 +170,33 @@ func test_kill_proc_heals_every_n_kills() -> void:
 	r.free()
 
 
-func test_hit_buff_starts_haste() -> void:
+func test_war_cry_stuns_near_monsters() -> void:
 	var r := _run()
-	r.set_specials([_special("sp_aegis_boots")])
-	r._take_hit(1.0)
-	_check(r.buffs.active.size() > 0, "Rune tốc độ active")
+	_spawn(r, [Vector2(40, 0), Vector2(600, 0)])
+	r.trigger_special(_special("sp_aegis_boots"))
+	_check(r.enemies.statuses_of(0).has("stun") and not r.enemies.statuses_of(1).has("stun"), "Chiến hống stuns only the near monster")
+	r.free()
+
+
+func test_snipe_hits_the_farthest_and_assassinate_the_toughest() -> void:
+	var r := _run()
+	_spawn(r, [Vector2(40, 0), Vector2(300, 0)])
+	var hp0: float = r.enemies.hp[0]
+	var hp1: float = r.enemies.hp[1]
+	var sp := _special("sp_ranger_hood")
+	sp["count"] = 1
+	r.trigger_special(sp)
+	_check(r.enemies.hp[1] < hp1 and is_equal_approx(r.enemies.hp[0], hp0), "Bắn tỉa hits the far monster only")
+	r.free()
+
+
+func test_corrode_aura_and_reaction_boost() -> void:
+	var r := _run()
+	_spawn(r, [Vector2(40, 0)])
+	r.trigger_special(_special("sp_shade_cloak"))
+	_check(r.enemies.statuses_of(0).has("corrode"), "Màn đêm corrodes")
+	r.set_specials([_special("sp_star_shoes")])
+	_check(r.enemies.reaction_mul > 1.5, "Lưu tinh boosts reactions")
 	r.free()
 
 

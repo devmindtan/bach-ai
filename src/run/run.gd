@@ -920,6 +920,15 @@ func try_dash() -> bool:
 		_update_body()
 	_play_action(String(sp.get("anim", "dash")))
 	Sfx.skill("dash")
+	for dp: Dictionary in specials:   # Bước ảnh / Ảnh tốc (assassin): what a dash sets off
+		if dp.get("kind") == "dash_proc":
+			if dp.has("buff"):
+				_special_buff(dp)
+			if bool(dp.get("reset_cd", false)):
+				for sid: String in _tier_cd:
+					_tier_cd[sid] = 0.0
+				_blade_cd = 0.0
+			_item_fx(dp)
 	return true
 
 
@@ -1990,6 +1999,11 @@ var show_special_fx_at := -1.0   # --show-special-fx=T (shots): draw every speci
 
 func set_specials(list: Array) -> void:
 	specials = list
+	if enemies != null:   # Lưu tinh (mage): status reactions hit harder
+		enemies.reaction_mul = 1.0
+		for sp: Dictionary in list:
+			if sp.get("kind") == "reaction_boost":
+				enemies.reaction_mul += float(sp.get("mul", 0.6))
 	_special_t.clear()
 	_special_kills.clear()
 	for sp: Dictionary in specials:
@@ -2012,6 +2026,23 @@ func step_specials(dt: float) -> void:
 	for k in specials.size():
 		var sp: Dictionary = specials[k]
 		_special_t[k] -= dt
+		if sp.get("kind") == "still_buff":   # Áo lá (archer): standing still for "still" s puts the buff on (own cooldown)
+			if _special_t[k] <= 0.0 and still_t >= float(sp.get("still", 1.2)):
+				_special_t[k] = float(sp.get("cooldown", 6.0))
+				_special_buff(sp)
+				_item_fx(sp)
+			continue
+		if sp.get("kind") == "crit_burst":   # Vòng dao (assassin): a crit bursts knives round its target (own cooldown)
+			if _special_t[k] <= 0.0:
+				for h in enemies.hit_crit.size():
+					if enemies.hit_crit[h] == 1 and h < enemies.hit_pos.size():
+						_special_t[k] = float(sp.get("cooldown", 0.8))
+						var p: Vector2 = enemies.hit_pos[h]
+						if String(sp.get("strike_fx", "")) != "":
+							_add_fx(String(sp["strike_fx"]), String(sp.get("strike_anim", "burst")), _sprite_scale, 0.0, -1.0, p)
+						enemies.hit_circle(p, float(sp.get("radius", 56.0)), float(stats.get("damage", 10.0)) * float(sp.get("damage_mul", 1.0)), 60.0, String(sp.get("item", "")))
+						break
+			continue
 		if sp.get("kind") == "low_hp_buff":   # Bàn thạch: low hp turns the shield on (own cooldown)
 			if _special_t[k] <= 0.0 and hp < float(stats.get("max_hp", 100.0)) * float(sp.get("threshold", 0.3)):
 				_special_t[k] = float(sp.get("cooldown", 30.0))
@@ -2046,9 +2077,9 @@ func trigger_special(sp: Dictionary) -> void:
 					"radius": float(sp.get("radius", 120.0))}, dmg, src)
 			_item_fx(sp)
 			Sfx.play("zap")
-		"burn_aura":
+		"burn_aura":   # Hoả y burns; Màn đêm (assassin) sets "status": corrode the same way
 			for i in enemies.living_within(center, float(sp.get("radius", 100.0))):
-				enemies.apply_status(i, "burn", {"time": float(sp.get("time", 2.0)), "dps_mul": float(sp.get("damage_mul", 0.3))},
+				enemies.apply_status(i, String(sp.get("status", "burn")), {"time": float(sp.get("time", 2.0)), "dps_mul": float(sp.get("damage_mul", 0.3))},
 					float(stats.get("damage", 10.0)), src)
 			# no ring round the hero (user 2026-11-25: it only sets monsters on fire; the spinning ring took too much
 			# room): the burning monsters show it. A card can still name an fx ring.
@@ -2061,6 +2092,33 @@ func trigger_special(sp: Dictionary) -> void:
 			var ring_sprite := String(sp.get("fx", "stomp-i"))
 			_ring_fx(reach, ring_sprite, "cast" if ring_sprite != "stomp-i" else "burst")
 			Sfx.play("frost")
+		"stun_nova":   # Chiến hống (knight): a war cry stuns the monsters round the hero
+			var reach := float(sp.get("radius", 140.0)) * float(stats.get("area", 1.0))
+			for i in enemies.living_within(center, reach):
+				enemies.apply_status(i, "stun", {"time": float(sp.get("time", 1.0))}, 0.0, src)
+			_ring_fx(reach, String(sp.get("fx", "stomp-i")), "burst")
+			Sfx.play("quake")
+		"volley", "snipe":   # Mưa tên (random monsters in range) / Bắn tỉa (the farthest ones): one strike each
+			var pool_i := enemies.living_within(center, float(sp.get("range", 360.0)))
+			if String(sp["kind"]) == "snipe":
+				pool_i.sort_custom(func(a: int, b: int) -> bool: return enemies.pos[a].distance_squared_to(center) > enemies.pos[b].distance_squared_to(center))
+			else:
+				pool_i.shuffle()
+			for i in pool_i.slice(0, int(sp.get("count", 5))):
+				if String(sp.get("strike_fx", "")) != "":
+					_add_fx(String(sp["strike_fx"]), String(sp.get("strike_anim", "burst")), _sprite_scale, 0.0, -1.0, enemies.pos[i])
+				enemies.hit_circle(enemies.center_of(i), float(sp.get("hit_radius", 24.0)), dmg, 40.0, src)
+			Sfx.play(String(sp.get("sfx", "slash")))
+		"assassinate":   # Ám sát (assassin): a shadow cut on the monster with the most hp in range
+			var best := -1
+			for i in enemies.living_within(center, float(sp.get("range", 260.0))):
+				if best < 0 or enemies.hp[i] > enemies.hp[best]:
+					best = i
+			if best >= 0:
+				if String(sp.get("strike_fx", "")) != "":
+					_add_fx(String(sp["strike_fx"]), String(sp.get("strike_anim", "burst")), _sprite_scale, 0.0, -1.0, enemies.pos[best])
+				enemies.hit_circle(enemies.center_of(best), 18.0, dmg, 60.0, src)
+				Sfx.play("dash")
 		"reset_cd":
 			_blade_cd = 0.0
 			if _whirl_left <= 0.0:

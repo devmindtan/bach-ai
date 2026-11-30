@@ -357,14 +357,15 @@
       "rarity": "epic",
       "max_level": 1,
       "weight": 4,
-      "desc": "Mỗi 21 quái hạ được: hồi 10% máu tối đa.",
+      "desc": "Mỗi 21 quái hạ được: Ngọc sức mạnh 5 giây.",
       "special": {
         "kind": "kill_proc",
-        "name": "Nhịp săn",
-        "fx": "ward-heal",
+        "fx": "ward-haste",
         "every_kills": 21,
-        "heal_frac": 0.1,
-        "desc": "Mỗi 21 quái hạ được: hồi 10% máu tối đa."
+        "buff": "power_orb",
+        "time": 5.0,
+        "name": "Nhịp săn",
+        "desc": "Mỗi 21 quái hạ được: Ngọc sức mạnh 5 giây."
       },
       "effects": {},
       "unique": true
@@ -376,58 +377,59 @@
       "rarity": "epic",
       "max_level": 1,
       "weight": 4,
-      "desc": "Mỗi 11,4 giây: giáp ảo +12 trong 3 giây (giảm 44% sát thương mỗi đòn).",
+      "desc": "Đứng yên 1,2 giây: giáp ảo +12 trong 3 giây (6 giây một lần).",
       "special": {
-        "kind": "shield",
-        "name": "Áo lá",
-        "every": 11.4,
+        "kind": "still_buff",
+        "still": 1.2,
         "buff": "phantom_ward",
         "time": 3.0,
-        "desc": "Mỗi 11,4 giây: giáp ảo +12 trong 3 giây (giảm 44% sát thương mỗi đòn)."
+        "cooldown": 6.0,
+        "name": "Áo lá",
+        "desc": "Đứng yên 1,2 giây: giáp ảo +12 trong 3 giây (6 giây một lần)."
       },
       "effects": {},
       "unique": true
     },
     {
       "id": "sp_ranger_ring",
-      "name": "Vòng tên",
+      "name": "Mưa tên",
       "kind": "stat",
       "rarity": "legendary",
       "max_level": 1,
       "weight": 4,
-      "desc": "Mỗi 4,6 giây: một vòng tên bắn tung quanh người gây 300% sát thương.",
+      "desc": "Mỗi 5,3 giây: 6 mũi tên rơi xuống 6 quái ngẫu nhiên trong tầm (200% sát thương).",
       "special": {
-        "kind": "pulse",
-        "name": "Vòng tên",
-        "fx": "ward-pulse",
-        "every": 4.56,
-        "radius": 150.0,
-        "damage_mul": 3.0,
-        "knockback": 160.0,
-        "desc": "Mỗi 4,6 giây: một vòng tên bắn tung quanh người gây 300% sát thương."
+        "kind": "volley",
+        "strike_fx": "ward-shock-strike",
+        "every": 5.32,
+        "count": 6,
+        "range": 360.0,
+        "damage_mul": 2.0,
+        "sfx": "slash",
+        "name": "Mưa tên",
+        "desc": "Mỗi 5,3 giây: 6 mũi tên rơi xuống 6 quái ngẫu nhiên trong tầm (200% sát thương)."
       },
       "effects": {},
       "unique": true
     },
     {
       "id": "sp_ranger_hood",
-      "name": "Tên sấm",
+      "name": "Bắn tỉa",
       "kind": "stat",
       "rarity": "legendary",
       "max_level": 1,
       "weight": 4,
-      "desc": "Mỗi 6 giây: sét đánh 6 quái gần nhất (170% sát thương), lan sang 2 quái bên cạnh.",
+      "desc": "Mỗi 6 giây: bắn 3 quái xa nhất trong tầm (400% sát thương).",
       "special": {
-        "kind": "chain_shock",
-        "name": "Tên sấm",
-        "fx": "ward-shock",
+        "kind": "snipe",
         "strike_fx": "ward-shock-strike",
         "every": 6.08,
-        "count": 6,
-        "damage_mul": 1.7,
-        "chain": 2,
-        "radius": 120.0,
-        "desc": "Mỗi 6 giây: sét đánh 6 quái gần nhất (170% sát thương), lan sang 2 quái bên cạnh."
+        "count": 3,
+        "range": 480.0,
+        "damage_mul": 4.0,
+        "sfx": "slash",
+        "name": "Bắn tỉa",
+        "desc": "Mỗi 6 giây: bắn 3 quái xa nhất trong tầm (400% sát thương)."
       },
       "effects": {},
       "unique": true
@@ -439,16 +441,17 @@
       "rarity": "legendary",
       "max_level": 1,
       "weight": 4,
-      "desc": "Mỗi 9 giây: mọi chiêu hồi chiêu xong ngay.",
-      "special": {
-        "kind": "reset_cd",
-        "name": "Mắt thần",
-        "fx": "ward-reset",
-        "every": 9.12,
-        "desc": "Mỗi 9 giây: mọi chiêu hồi chiêu xong ngay."
+      "desc": "Chí mạng +12%, sát thương chí mạng +40%.",
+      "effects": {
+        "crit_chance": 0.12,
+        "crit_mul": 0.4
       },
-      "effects": {},
-      "unique": true
+      "unique": true,
+      "special": {
+        "kind": "passive",
+        "name": "Mắt thần",
+        "desc": "Chí mạng +12%, sát thương chí mạng +40%."
+      }
     }
   ],
   "skills": {
