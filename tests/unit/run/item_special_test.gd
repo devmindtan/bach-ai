@@ -220,3 +220,52 @@ func test_special_card_is_one_level_at_its_full_strength() -> void:
 		"Thánh kiếm hits at 300%% every 4.56 s, got %s" % [one])
 	_check(String(one["item"]) == "sp_aegis_blade", "the card is the damage source")
 	r.free()
+
+
+func test_still_stance_puts_the_ward_on() -> void:
+	var r := _run()
+	r.set_specials([_special("sp_ranger_cloak")])
+	r.still_t = 0.5
+	r.step_specials(0.1)
+	_check(r.buffs.active.is_empty(), "Áo lá waits while the hero has not stood long")
+	r.still_t = 2.0
+	r.step_specials(0.1)
+	_check(not r.buffs.active.is_empty(), "Áo lá wards after standing still")
+	r.free()
+
+
+func test_crit_bursts_round_the_target() -> void:
+	var r := _run()
+	_spawn(r, [Vector2(40, 0), Vector2(60, 10)])
+	r.set_specials([_special("sp_shade_ring")])
+	var hp1: float = r.enemies.hp[1]
+	r.enemies.hit_pos.append(r.enemies.pos[0])
+	r.enemies.hit_crit.append(1)
+	r.step_specials(0.01)
+	_check(r.enemies.hp[1] < hp1, "Vòng dao: a crit bursts onto the monster beside its target")
+	r.free()
+
+
+func test_volley_and_assassinate_hit_monsters() -> void:
+	var r := _run()
+	_spawn(r, [Vector2(60, 0), Vector2(120, 40)])
+	var hp0: float = r.enemies.hp[0]
+	r.trigger_special(_special("sp_ranger_ring"))
+	_check(r.enemies.hp[0] < hp0, "Mưa tên hits the monsters in range")
+	r.enemies.hp[1] = r.enemies.hp[0] + 50.0
+	var hp1: float = r.enemies.hp[1]
+	hp0 = r.enemies.hp[0]
+	r.trigger_special(_special("sp_shade_hood"))
+	_check(r.enemies.hp[1] < hp1 and is_equal_approx(r.enemies.hp[0], hp0), "Ám sát cuts only the toughest monster")
+	r.free()
+
+
+func test_dash_procs_haste_and_cooldown_reset() -> void:
+	var r := _run()
+	r.levels["dash"] = 1
+	r._tier_cd["blade_arc"] = 5.0
+	r.set_specials([_special("sp_shade_boots"), _special("sp_shade_dagger")])
+	_check(r.try_dash(), "the dash goes")
+	_check(not r.buffs.active.is_empty(), "Bước ảnh: haste after a dash")
+	_check(float(r._tier_cd["blade_arc"]) <= 0.0, "Ảnh tốc: cooldowns reset after a dash")
+	r.free()
