@@ -3070,6 +3070,13 @@ func _hit_feel() -> void:
 		_hitstop = maxf(_hitstop, float(hf.get("hitstop", 0.025)))
 
 
+## Finishing an elite or a boss: the world holds a moment and the screen shakes (run_config crit.kill_*; upgrade plan
+## C1, 2026-11-30). Bosses hold longer.
+func kill_feel(boss: bool) -> void:
+	_hitstop = maxf(_hitstop, float(_crit_cfg.get("kill_hitstop_boss" if boss else "kill_hitstop", 0.05)))
+	shake.add(float(_crit_cfg.get("kill_shake_boss" if boss else "kill_shake", 3.0)))
+
+
 ## Turns this frame's hits into floating numbers (a fixed ring: the oldest is
 ## reused when full) and ages them.
 func _step_damage_numbers(dt: float) -> void:

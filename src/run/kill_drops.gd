@@ -28,6 +28,7 @@ func step() -> void:
 			run.pickups.drop(Pickups.GEM, run.enemies.kill_pos[i], run.enemies.kill_xp[i])
 		if run.enemies.kill_elite[i] == 1 or run.enemies.kill_boss[i] == 1:
 			run.elite_kills += 1
+			run.kill_feel(run.enemies.kill_boss[i] == 1)   # finishing an elite / boss lands with weight (plan C1)
 		if run.enemies.kill_elite[i] == 1:
 			run._drop_chest(run.enemies.kill_pos[i] + Vector2(-10, 0))
 		var ess = run.essence_drop(run.enemies.kill_elite[i] == 1, run.enemies.kill_boss[i] == 1)

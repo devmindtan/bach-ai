@@ -194,7 +194,7 @@
     }
   },
   "crit": {
-    "_doc": "Chí mạng (6C.2): chance and mul of direct hits (plus crit_chance / crit_mul effects); a crit on an elite or boss freezes the world hitstop s and shakes shake_crit px; the hero hurt shakes taken x shake_per_hurt px (2..7); each crit draws the sprite/anim flash (Gai nổ, user 2026-11-26) on the monster, at most max_per_frame per frame.",
+    "_doc": "Chí mạng (6C.2): chance and mul of direct hits (plus crit_chance / crit_mul effects); a crit on an elite or boss freezes the world hitstop s and shakes shake_crit px; the hero hurt shakes taken x shake_per_hurt px (2..7); each crit draws the sprite/anim flash (Gai nổ, user 2026-11-26) on the monster, at most max_per_frame per frame. Finishing an elite holds kill_hitstop s and shakes kill_shake px; a boss uses kill_hitstop_boss / kill_shake_boss (upgrade plan C1).",
     "chance": 0.05,
     "mul": 1.75,
     "hitstop": 0.035,
@@ -203,7 +203,11 @@
     "sprite": "crit-hit",
     "anim": "c",
     "scale": 1.0,
-    "max_per_frame": 3
+    "max_per_frame": 3,
+    "kill_hitstop": 0.05,
+    "kill_hitstop_boss": 0.12,
+    "kill_shake": 3.0,
+    "kill_shake_boss": 6.0
   },
   "level_actions": {
     "_doc": "Level-up actions per run (6C.3, after Vampire Survivors Reroll / Banish / Skip): reroll = Đổi (new hand), banish = Loại (card out of the deck for the run, then a new hand), skip = Bỏ qua (no card, skip_gold gold).",

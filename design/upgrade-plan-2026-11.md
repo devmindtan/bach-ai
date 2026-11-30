@@ -13,7 +13,7 @@ Nguồn: đề xuất người dùng dán 2026-11-30 (3 mảng: buildcraft, nh�
 | A4 | Pháp sư ô thứ 5 | Kiếm sĩ head/chest/feet/weapon/shield, Cung thủ arms/chest/feet/quiver/weapon, Sát thủ arms/chest/feet/head/weapon, **Pháp sư chỉ 4** | **Đúng**, cần ô mới (sách phép / nhẫn): item, sprite đồ, ô trên màn Trang bị |
 | B2 | Đài tế / thương nhân giữa trận | Đã có vòng thử thách (`challenge_ring.gd`), sự kiện vùng (`region_events/`: poison_tide, root_snare, tornado), sự kiện trận (`challenge_events.gd`) | **Hợp lý**, nối vào hệ sự kiện có sẵn; cần thiết kế UI trên web trước |
 | C1 | Hitstop 15–25 ms + rung nhẹ khi chí mạng / kết liễu | **Đã có**: hitstop khi chí mạng lên tinh anh / trùm (`run.gd` `_hitstop`, 6C.2) và `screen_shake.gd` | Phần lớn **đã làm**; chỉ còn thêm cho cú kết liễu tinh anh / trùm nếu chưa có |
-| C2 | Thanh trượt độ trong của hiệu ứng mình, giữ cảnh báo của quái | Có cài đặt "Hiệu ứng" 3 mức (số lượng hiệu ứng, `Prefs.vfx`), **không có độ trong** | **Đúng, nên làm**: thêm "Độ đậm hiệu ứng" 100/70/50 % cho hiệu ứng của người chơi; telegraph quái không đổi |
+| C2 | Thanh trượt độ trong của hiệu ứng mình, giữ cảnh báo của quái | **Đã có** (kiểm lại 2026-11-30): Cài đặt › Hiệu ứng Giảm ≈ 70 %, Tối thiểu ≈ 50 % độ đậm cho hiệu ứng chiêu / trạng thái; đạn, thân quái, cảnh báo giữ nguyên (`Prefs.vfx_alpha`, `vfx_setting_test.gd`) | Không cần làm; lần kiểm đầu đọc thiếu |
 | C3 | Thẻ lên cấp hiện tiến độ Cây thẻ | Thẻ lên cấp chưa hiện điểm cây thẻ | **Đúng**, nhỏ |
 | C4 | Đặt tên 3 bộ thẻ, đổi bộ ở màn chuẩn bị vào ải | 3 bộ tên cố định "Bộ 1–3"; chỉ đổi ở màn Bộ thẻ | **Đúng**, nhỏ–vừa; màn chi tiết ải cần thiết kế lại trên web |
 
