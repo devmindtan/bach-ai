@@ -20,3 +20,11 @@ static func install() -> void:
 		if f != null and not list.has(f):
 			list.append(f)
 	base.fallbacks = list
+	# no hinting: hinted glyphs snap to whole pixels at the rendered size, so in a window that scales the view by a
+	# fraction a line drew wider than its measured layout and ran into the next column (user 2026-11-30, the stats
+	# appendix at ~1280x692). Unhinted, the width scales with the view and layout and drawing agree.
+	for fnt: Font in [base] + list:
+		if fnt is FontFile:
+			(fnt as FontFile).hinting = TextServer.HINTING_NONE
+		elif fnt is SystemFont:
+			(fnt as SystemFont).hinting = TextServer.HINTING_NONE

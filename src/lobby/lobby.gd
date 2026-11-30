@@ -371,7 +371,7 @@ func _build_appendix(st: Dictionary, rx: float, page_w: float) -> Control:
 	box.add_child(head)
 	var grid := GridContainer.new()
 	grid.columns = 5
-	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("h_separation", 24)   # 12 left 2-3 px in a scaled window (user 2026-11-30)
 	grid.add_theme_constant_override("v_separation", 2)
 	grid.position = Vector2(rx, BOOK.position.y + 80)
 	box.add_child(grid)
