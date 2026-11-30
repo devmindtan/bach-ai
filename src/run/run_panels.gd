@@ -538,6 +538,38 @@ func _draw_pips(c: Control, owned: int, max_level: int, milestones: Array, accen
 ## icon grid (skills, then stats), so a build of dozens of cards still fits. Each
 ## tile shows its level as a badge and a bar; maxed cards get a gold frame. The
 ## line under the grid names the hovered / focused card with its level and text.
+## The trader's shop: the shelf's wares as cards (name, price, bought / short of gold), the gold in hand, Rời đi.
+## Buying applies the ware at once (MapEvents.apply) and keeps the shop open.
+func show_shop(e: Dictionary) -> void:
+	var root := _open("Thương nhân lang thang")
+	var me = run.map_events
+	var sub := _label("Trả bằng vàng nhặt trong trận · bạn có %d vàng" % int(run.gold), 17, MUTED)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	root.add_child(sub)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	root.add_child(grid)
+	var first: Button = null
+	for w: Dictionary in e.get("wares", []):
+		var sold := bool(w.get("sold", false))
+		var price := int(w.get("cost_gold", 0))
+		var tag := "Đã mua" if sold else ("Miễn phí" if price == 0 else "%d vàng" % price)
+		var b := _button("%s\n%s" % [String(w.get("text", "")), tag], func() -> void:
+			me.apply(w)
+			w["sold"] = true
+			show_shop(e))
+		b.custom_minimum_size = Vector2(320, 72)
+		b.disabled = sold or not me.can_take(w)
+		grid.add_child(b)
+		if first == null and not b.disabled:
+			first = b
+	var leave := _button("Rời đi" + UiKit.hint("Esc", "Start"), func() -> void: run.resume())
+	root.add_child(leave)
+	(first if first != null else leave).call_deferred("grab_focus")
+
+
 func show_pause() -> void:
 	var root := _open("Tạm dừng")
 	var body := HBoxContainer.new()
