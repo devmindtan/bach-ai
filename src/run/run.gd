@@ -173,6 +173,8 @@ var _num_tag := PackedByteArray()    # 1 = weak element (red), 2 = resisted (gre
 var _num_crit := PackedByteArray()   # 1 = that number is a crit (bigger, orange; the flash marks it)
 var shake := ScreenShake.new()       # camera shake (6C.2); Cài đặt can turn it off
 const REACT_S := 0.6   # s a reaction ring and its name stay up
+var _mods_cache := {}               # skill id -> CardTree.mods (tree_mods)
+var _leech_seen := {}               # skill id -> damage_by already turned into healing (leech mod)
 var _react_fx: Array = []          # Tan chảy / Dẫn điện rings being drawn {id, pos, r, t}
 var _hitstop := 0.0                  # s the sim stays frozen after a crit on an elite / boss
 var _crit_cfg: Dictionary = {}
@@ -433,6 +435,7 @@ func _ready() -> void:
 	var hf: Dictionary = cfg.get("hit_feel", {})   # cảm giác đánh: the hit spark
 	if not hf.is_empty():
 		names.append(hit_spark_sprite if hit_spark_sprite != "" else String(hf.get("sprite", "hit-spark-a")))
+	names.append("scorch")   # card-tree keystones may leave burning ground on any skill (CardTree.mods zone)
 	for n in names:
 		if not sheets.has(n):
 			sheets[n] = SpriteSheet.load_dir(SPRITES + n, n)
@@ -518,6 +521,19 @@ func _ready() -> void:
 	base_stats = class_data.get("stats", {})
 	profile = playing_slot.profile if playing_slot != null else prefs.profile()
 	tree_owner = prefs.active_slot
+	if prefs.is_fixed():   # shots: --tree=fireball:key_shock,blade_arc:fire buys card-tree nodes on the preview slot
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--tree="):
+				if tree_owner == null:
+					prefs.ensure_preview_slot()
+					tree_owner = prefs.active_slot
+				tree_owner.card_trees.clear()
+				for pair in a.get_slice("=", 1).split(","):
+					var kv := pair.split(":")
+					if kv.size() == 2:
+						var got: Dictionary = tree_owner.card_trees.get(kv[0], {})
+						got[kv[1]] = 1
+						tree_owner.card_trees[kv[0]] = got
 	for id in _gear:
 		profile.add(id)
 		profile.equip(class_id, id)
@@ -709,6 +725,7 @@ func _tick(dt: float) -> void:
 	hp = minf(float(stats["max_hp"]), hp + float(stats.get("regen", 0.0)) * dt)
 	healed += maxf(0.0, hp - before)
 	_add_to(heal_by, "regen", hp - before)
+	_step_leech(dt)
 	_skills(dt)
 	if not _status_all.is_empty():
 		_status_all_t -= dt
@@ -1145,7 +1162,41 @@ func _skill_sprite(sid: String, ts: Dictionary) -> String:
 
 
 ## How many casts at the current level (skills.<id>.count per level, default 1).
+## Leech keystones (card tree mods "leech"): a share of what the skill dealt since the last step heals the hero,
+## at most LEECH_CAP of max hp a second (the Kiếm sĩ's low-hp Bất khuất play, upgrade plan A1).
+const LEECH_CAP := 0.03
+
+
+func _step_leech(dt: float) -> void:
+	if tree_owner == null or enemies == null:
+		return
+	var room := float(stats["max_hp"]) * LEECH_CAP * dt
+	for sid: String in levels:
+		var share := float(tree_mods(sid).get("leech", 0.0))
+		if share <= 0.0 or int(levels.get(sid, 0)) <= 0:
+			continue
+		var dealt := float(enemies.damage_by.get(sid, 0.0))
+		var fresh := dealt - float(_leech_seen.get(sid, 0.0))
+		_leech_seen[sid] = dealt
+		var gain := minf(room, maxf(0.0, fresh) * share)
+		if gain > 0.0:
+			var before := hp
+			hp = minf(float(stats["max_hp"]), hp + gain)
+			healed += hp - before
+			_add_to(heal_by, sid, hp - before)
+			room -= gain
+
+
+## The card-tree mechanic changes of skill [param sid] (CardTree.mods): cached per skill, cleared on a pick.
+func tree_mods(sid: String) -> Dictionary:
+	if not _mods_cache.has(sid):
+		_mods_cache[sid] = _card_tree().mods(tree_owner, sid) if tree_owner != null else {}
+	return _mods_cache[sid]
+
+
 func _skill_count(sid: String, ts: Dictionary) -> int:
+	if tree_mods(sid).has("count_set"):   # a keystone that folds the casts into one big one
+		return int(tree_mods(sid)["count_set"])
 	var c: Array = ts.get("count", [])
 	var base := 1 if c.is_empty() else maxi(1, int(c[clampi(int(levels.get(sid, 1)) - 1, 0, c.size() - 1)]))
 	return base + amount_for(sid)
@@ -1349,7 +1400,7 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 					fx["boomerang"] = float(outs[clampi(int(levels.get(sid, 1)) - 1, 0, outs.size() - 1)])
 					fx["prefix"] = String(ts.get("anim_prefix", "fly_"))
 				var bounces: Array = ts.get("bounce", [0])   # Tên nảy (design/rogue-kits.md): bounces by level
-				fx["bounce"] = int(bounces[clampi(int(levels.get(sid, 1)) - 1, 0, bounces.size() - 1)])
+				fx["bounce"] = int(bounces[clampi(int(levels.get(sid, 1)) - 1, 0, bounces.size() - 1)]) + int(tree_mods(sid).get("bounce", 0))
 				fx["bounce_range"] = float(ts.get("bounce_range", 180.0))
 				fx["bounce_mul"] = float(ts.get("bounce_mul", 0.1))
 				fx["prefix"] = String(ts.get("anim_prefix", "fly_"))
@@ -1540,7 +1591,10 @@ func skill_cooldown(id: String, st: Dictionary = {}) -> float:
 	var floor_mul := float(cfg.get("player", {}).get("cooldown_floor", 0.0))
 	var bsum := buff_cooldown_sum()
 	var lasting := float(st.get("cooldown", 1.0)) - bsum
-	return float(sp.get("cooldown", 1.0)) * maxf(floor_mul, lasting * own) * maxf(0.2, 1.0 + bsum)
+	var still := 1.0   # a keystone: standing still for a second speeds this skill up (e.g. with Mắt ưng)
+	if tree_owner != null and still_t >= 1.0 and tree_mods(id).has("still_cd"):
+		still = float(tree_mods(id)["still_cd"])
+	return float(sp.get("cooldown", 1.0)) * maxf(floor_mul, lasting * own) * maxf(0.2, 1.0 + bsum) * still
 
 
 ## The cooldown "mul" of every active timed buff added up (e.g. Rune tốc độ -0.25): kept out of the cap.
@@ -1686,6 +1740,8 @@ func _add_fx(sprite: String, anim: String, sc: float, damage: float, life := -1.
 		fx["ground"] = true   # lies on the floor (frozen ground): drawn under the monsters
 	_fx.append(fx)
 	var zd: Dictionary = pool.get("skills", {}).get(source, {}).get("zone", {})
+	if tree_mods(source).has("zone"):   # a keystone that leaves a zone (e.g. Thiên thạch lớn: burning ground)
+		zd = tree_mods(source)["zone"]
 	if not zd.is_empty() and damage > 0.0 and world_pos != null:
 		spawn_zone(zd, sheet, anim, sc, world_pos, source, damage)
 	if source != "":   # a cast: its sound (audio.json "skills"; voices/gap keep it calm)
@@ -2683,6 +2739,8 @@ func _die() -> void:
 	Sfx.play("lose")
 	_finish(false)
 	print("Run over: lost at %.1fs, level %d, kills %d, hp_min %.0f, taken %.0f" % [clock, level, enemies.total_kills, _hp_min, damage_taken])
+	if demo:
+		print("GK: healed %s" % heal_by)
 	_panels.show_end(false)
 
 
@@ -2710,7 +2768,8 @@ func _win() -> void:
 	print("Run over: won, level %d, kills %d, gold %d, hp_min %.0f/%.0f, taken %.0f" % [level, enemies.total_kills, gold, _hp_min, float(stats["max_hp"]), damage_taken])
 	if demo:   # balance runs: each source's share of the damage dealt (cleave-wave-redesign.md step 5)
 		print("GK: damage " + damage_shares())
-		print("GK: reactions %s" % enemies.reactions_by)   # Tan chảy / Dẫn điện set off this run (plan A2)
+		print("GK: reactions %s" % enemies.reactions_by)
+		print("GK: healed %s" % heal_by)   # leech keystones show here by skill id   # Tan chảy / Dẫn điện set off this run (plan A2)
 	_panels.show_end(true)
 
 

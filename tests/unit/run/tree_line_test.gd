@@ -11,7 +11,8 @@ func test_tree_line_counts_points_and_names_keystones() -> void:
 		failures.append("an untouched tree gave a line")
 	s.card_trees["blade_arc"] = {"keen": 3, "wide": 2, "bleed": 1, "heavy": 2, "fire": 1}
 	var line := RunSheet.tree_line(ct, s, "blade_arc")
-	if not line.begins_with("Cây thẻ 9/12 điểm") or not line.contains("Kiếm lửa"):
+	var key_name := String(ct.node("blade_arc", "fire").get("name", "?"))   # the keystone bought above
+	if not line.begins_with("Cây thẻ 9/12 điểm") or not line.contains(key_name):
 		failures.append("line: %s" % line)
 	if RunSheet.tree_line(ct, null, "blade_arc") != "":
 		failures.append("no slot (a demo run) should give no line")

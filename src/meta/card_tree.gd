@@ -143,3 +143,22 @@ func on_hit(slot: Slot, card: String) -> Array:
 		if int(slot.card_trees[card][id]) > 0:
 			out.append_array(node(card, id).get("on_hit", []))
 	return out
+
+
+## The mechanic changes (node "mods") the bought nodes of [param card] make, merged: bounce (extra projectile
+## bounces, added), zone (a lasting zone the hits leave), still_cd (cooldown x while standing still),
+## leech (share of the card's damage healed), count_set (casts fixed to this many). Upgrade plan A1 (2026-11-30).
+func mods(slot: Slot, card: String) -> Dictionary:
+	var out := {}
+	if slot == null:
+		return out
+	for id: String in slot.card_trees.get(card, {}):
+		if int(slot.card_trees[card][id]) <= 0:
+			continue
+		var m: Dictionary = node(card, id).get("mods", {})
+		for k: String in m:
+			if k == "bounce" and out.has(k):
+				out[k] = int(out[k]) + int(m[k])
+			else:
+				out[k] = m[k]
+	return out
