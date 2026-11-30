@@ -2087,11 +2087,11 @@
       "subs": [
         {
           "effects": {
-            "cooldown": {
-              "mul": -0.04
+            "crit_chance": {
+              "add": 0.03
             }
           },
-          "desc": "Hồi chiêu −4%."
+          "desc": "Chí mạng +3%."
         }
       ]
     },
@@ -2121,11 +2121,11 @@
         },
         {
           "effects": {
-            "cooldown": {
-              "mul": -0.052
+            "crit_chance": {
+              "add": 0.04
             }
           },
-          "desc": "Hồi chiêu −5%."
+          "desc": "Chí mạng +4%."
         }
       ]
     },
@@ -2155,11 +2155,11 @@
         },
         {
           "effects": {
-            "cooldown": {
-              "mul": -0.064
+            "crit_chance": {
+              "add": 0.05
             }
           },
-          "desc": "Hồi chiêu −6%."
+          "desc": "Chí mạng +5%."
         },
         {
           "effects": {
@@ -2325,11 +2325,11 @@
       "subs": [
         {
           "effects": {
-            "max_hp": {
-              "mul": 0.05
+            "crit_mul": {
+              "add": 0.15
             }
           },
-          "desc": "Máu tối đa +5%."
+          "desc": "Sát thương chí mạng +15%."
         }
       ]
     },
@@ -2351,11 +2351,11 @@
       "subs": [
         {
           "effects": {
-            "cooldown": {
-              "mul": -0.04
+            "crit_mul": {
+              "add": 0.2
             }
           },
-          "desc": "Hồi chiêu −4%."
+          "desc": "Sát thương chí mạng +20%."
         },
         {
           "effects": {
@@ -2385,11 +2385,11 @@
       "subs": [
         {
           "effects": {
-            "cooldown": {
-              "mul": -0.06
+            "crit_mul": {
+              "add": 0.25
             }
           },
-          "desc": "Hồi chiêu −6%."
+          "desc": "Sát thương chí mạng +25%."
         },
         {
           "effects": {

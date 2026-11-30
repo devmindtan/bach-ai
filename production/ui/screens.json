@@ -159,6 +159,19 @@
       ]
     },
     {
+      "name": "01d4-equipment-assassin",
+      "spec": "design/ux/equipment.md",
+      "title": "Trang bị Sát thủ: dao huyền thoại có dòng phụ Chí mạng",
+      "scene": "res://src/front/equipment.tscn",
+      "frames": 30,
+      "args": [
+        "--class=assassin",
+        "--equip-slot=weapon",
+        "--equip-view=phantom_dagger",
+        "--equip-plus=10"
+      ]
+    },
+    {
       "name": "01j-trials",
       "spec": "design/ux/stage-select.md",
       "title": "Chế độ Thử thách (luật riêng, thưởng Tẩy Tủy Đan)",
