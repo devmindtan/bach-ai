@@ -148,7 +148,7 @@
         {
           "id": "storm",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -163,7 +163,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -306,7 +306,7 @@
         {
           "id": "key_freeze",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -321,7 +321,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -464,7 +464,7 @@
         {
           "id": "key_shock",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -479,7 +479,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -622,7 +622,7 @@
         {
           "id": "key_shock",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -637,7 +637,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -931,7 +931,7 @@
         {
           "id": "key_shock",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -946,7 +946,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -1577,7 +1577,7 @@
         {
           "id": "key_shock",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -1592,7 +1592,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -1734,7 +1734,7 @@
         {
           "id": "key_freeze",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -1749,7 +1749,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -2531,7 +2531,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -2546,7 +2546,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -2855,7 +2855,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -2870,7 +2870,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -2982,7 +2982,7 @@
         {
           "id": "ks_a",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 5% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 0,
           "row": 3,
           "max_rank": 1,
@@ -2997,7 +2997,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.05
+            "leech": 0.1
           }
         },
         {
@@ -3165,7 +3165,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -3180,7 +3180,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -3314,7 +3314,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 5% sát thương chiêu gây ra.",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -3329,7 +3329,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.05
+            "leech": 0.1
           }
         }
       ]
@@ -3592,7 +3592,7 @@
         {
           "id": "ks_a",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 5% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 0,
           "row": 3,
           "max_rank": 1,
@@ -3607,7 +3607,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.05
+            "leech": 0.1
           }
         },
         {
@@ -3775,7 +3775,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -3790,7 +3790,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -4084,7 +4084,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -4099,7 +4099,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -4363,7 +4363,7 @@
         {
           "id": "ks_a",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 5% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 0,
           "row": 3,
           "max_rank": 1,
@@ -4378,7 +4378,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.05
+            "leech": 0.1
           }
         },
         {
@@ -4708,7 +4708,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -4723,7 +4723,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -4866,7 +4866,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -4881,7 +4881,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -5645,7 +5645,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -5660,7 +5660,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -5802,7 +5802,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -5817,7 +5817,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -6111,7 +6111,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -6126,7 +6126,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -6421,7 +6421,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -6436,7 +6436,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -6578,7 +6578,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -6593,7 +6593,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -7036,7 +7036,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -7051,7 +7051,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -7351,7 +7351,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 5% sát thương chiêu gây ra.",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -7366,7 +7366,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.05
+            "leech": 0.1
           }
         }
       ]
@@ -8280,7 +8280,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -8295,7 +8295,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -8407,7 +8407,7 @@
         {
           "id": "ks_a",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 5% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 0,
           "row": 3,
           "max_rank": 1,
@@ -8422,7 +8422,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.05
+            "leech": 0.1
           }
         },
         {
@@ -8590,7 +8590,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -8605,7 +8605,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]
@@ -8900,7 +8900,7 @@
         {
           "id": "ks_b",
           "name": "Hút máu",
-          "desc": "Hồi máu bằng 4% sát thương chiêu gây ra (tối đa 3% máu mỗi giây).",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -8915,7 +8915,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.04
+            "leech": 0.1
           }
         }
       ]

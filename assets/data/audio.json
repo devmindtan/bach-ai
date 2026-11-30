@@ -213,7 +213,22 @@
     "fan_shot": "slash",
     "frost_arrow": "frost",
     "land_mine": "fire",
-    "thunder_arrow": "zap"
+    "thunder_arrow": "zap",
+    "quick_arrow": "slash",
+    "fire_arrow": "fire",
+    "arrow_rain": "wave",
+    "thorn_trap": "slash",
+    "hawk": "dash",
+    "ricochet": "slash",
+    "hunter_mark": "bolt",
+    "charged_shot": "wave",
+    "net_shot": "whirl",
+    "throw_knife": "slash",
+    "smoke_bomb": "whirl",
+    "blade_ring": "whirl",
+    "shadow_strike": "dash",
+    "boomerang": "slash",
+    "poison_cloud": "fire"
   },
   "music": {
     "menu": {

@@ -1169,7 +1169,7 @@ func _skill_sprite(sid: String, ts: Dictionary) -> String:
 ## How many casts at the current level (skills.<id>.count per level, default 1).
 ## Leech keystones (card tree mods "leech"): a share of what the skill dealt since the last step heals the hero,
 ## at most LEECH_CAP of max hp a second (the Kiếm sĩ's low-hp Bất khuất play, upgrade plan A1).
-const LEECH_CAP := 0.03
+const LEECH_CAP := 0.05
 
 
 func _step_leech(dt: float) -> void:

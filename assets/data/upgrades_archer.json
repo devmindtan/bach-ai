@@ -468,7 +468,14 @@
         2,
         3
       ],
-      "duration": 1.0
+      "duration": 1.0,
+      "tier_sprites": [
+        "arrow-a",
+        "arrow-a-ii",
+        "arrow-a-iii",
+        "arrow-a-iv",
+        "arrow-a-v"
+      ]
     },
     "dash": {
       "sprite": "ranger",
@@ -866,12 +873,12 @@
     "land_mine": {
       "sprite": "land-mine",
       "cast": "trap",
-      "damage_mul": 1.6,
+      "damage_mul": 2.4,
       "size_mul": 1.0,
       "cooldown": 3.5,
       "trap_life": 10.0,
       "trap_max": 5,
-      "trigger": 24.0,
+      "trigger": 34.0,
       "count": [
         1,
         1,
