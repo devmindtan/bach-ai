@@ -1120,53 +1120,30 @@ func show_end(won: bool) -> void:
 		if bool(rr.get("endless", false)):   # Vô tận: how long and how many Vòng (design/endless.md)
 			var et := int(rr.get("endless_time", 0.0))
 			title = "Vô tận · %02d:%02d · Vòng %d" % [et / 60, et % 60, int(rr.get("endless_cycle", 1))]
+	# design-web run-end "Bản cũ sắp xếp lại" (user 2026-11-30: keep the panel, rework the layout): the title and a
+	# subtitle; on the left the run's numbers and what was earned as icon tiles; on the right the tabbed skill table
 	var root := _open(title)
 	var t := int(run.clock)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 28)
-	row.add_child(_icon_value("clock", "%02d:%02d" % [t / 60, t % 60]))
-	row.add_child(_icon_value("star", str(run.level)))
-	row.add_child(_icon_value("skull", str(run.enemies.total_kills)))
-	row.add_child(_icon_value("coin", str(run.gold)))
-	root.add_child(row)
-	if not rr.is_empty():
-		var parts := PackedStringArray()
-		if won and String(rr.get("challenge", "")) != "":
-			parts.append("Vàng +%d +%d (nhặt)" % [int(rr.get("stage_gold", 0)), int(rr.get("collected", 0))])
-			parts.append("Tẩy Tủy Đan +%d%s" % [int(rr.get("pills", 0)), " (lần đầu)" if bool(rr.get("first", false)) else ""])
-		elif won:
-			parts.append("Vàng +%d (ải) +%d (nhặt)" % [int(rr.get("stage_gold", 0)), int(rr.get("collected", 0))])
-			parts.append("Đá +%d%s" % [int(rr.get("gems", 0)), " (lần đầu)" if bool(rr.get("first", false)) else ""])
-		else:
-			parts.append("Giữ lại vàng nhặt: +%d" % int(rr.get("collected", 0)))
-		if bool(rr.get("endless_record", false)):
-			parts.insert(0, "Kỷ lục mới!")
-		if int(rr.get("essence", 0)) > 0:
-			parts.append("Tinh hoa +%d" % int(rr["essence"]))
-		if int(rr.get("shards", 0)) > 0:   # design/skill-tree-v2.md §4
-			parts.append("Mảnh thẻ +%d" % int(rr["shards"]))
-		var reward_l := _label(" · ".join(parts), 17, BORDER if won else MUTED)
-		reward_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		root.add_child(reward_l)
+	var who := String(run.playing_slot.name) if run.get("playing_slot") != null else String(run.class_data.get("name", ""))
+	var sub := _label("%s · cấp %d · %02d:%02d" % [who, run.level, t / 60, t % 60], 16, MUTED)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var head := VBoxContainer.new()   # the subtitle right under the title, not a whole column gap below it
+	head.add_theme_constant_override("separation", 0)
+	var tl: Control = root.get_child(0)
+	root.remove_child(tl)
+	head.add_child(tl)
+	head.add_child(sub)
+	root.add_child(head)
+	root.move_child(head, 0)
 	var report: Array = run.damage_report()
-	root.add_child(_end_tabs(report))
 	var total := 0.0
 	for r: Dictionary in report:
 		total += float(r["damage"])
-	if not run.won_items.is_empty():
-		var got := HBoxContainer.new()
-		got.alignment = BoxContainer.ALIGNMENT_CENTER
-		got.add_theme_constant_override("separation", 14)
-		got.add_child(_label("Trang bị nhận được:", 16, BORDER))
-		for id: String in run.won_items:
-			var d: Dictionary = run.profile.defs.get(id, {})
-			got.add_child(_chip([String(d.get("icon", id))], String(d.get("name", id)), String(d.get("desc", "")), RARITY.get(String(d.get("rarity", "common")), TEXT), 16))
-		root.add_child(got)
-	var foot := _label("Tổng sát thương %d  ·  Sát thương nhận %d  ·  Máu đã hồi %d" % [
-		roundi(total), roundi(run.damage_taken), roundi(run.healed)], 14, MUTED)
-	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	root.add_child(foot)
+	var body := HBoxContainer.new()
+	body.add_theme_constant_override("separation", 26)
+	root.add_child(body)
+	body.add_child(_end_side(won, rr, total))
+	body.add_child(_end_tabs(report))
 
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1188,17 +1165,122 @@ func show_end(won: bool) -> void:
 		again.call_deferred("grab_focus")
 
 
+## The run-end panel's left column: "Trận này" (time, level, kills, damage dealt / taken, healed) and "Nhận được"
+## (gold, gems, essence, shards, pills as icon tiles; won gear framed in its rarity colour).
+func _end_side(won: bool, rr: Dictionary, total: float) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.custom_minimum_size = Vector2(300, 0)
+	v.add_child(_label("TRẬN NÀY", 15, BORDER))
+	var t := int(run.clock)
+	for st in [["clock", "Thời gian", "%02d:%02d" % [t / 60, t % 60]], ["star", "Cấp", str(run.level)],
+			["skull", "Quái hạ", str(run.enemies.total_kills)], ["sword", "Tổng sát thương", str(roundi(total))],
+			["heart", "Sát thương nhận", str(roundi(run.damage_taken))], ["regen", "Máu đã hồi", str(roundi(run.healed))]]:
+		var row := HBoxContainer.new()
+		row.custom_minimum_size = Vector2(0, 34)
+		row.add_theme_constant_override("separation", 10)
+		var ic := TextureRect.new()
+		ic.texture = UiIcons.texture(String(st[0]))
+		ic.custom_minimum_size = Vector2(22, 22)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(ic)
+		var nm := _label(String(st[1]), 17, MUTED)
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(nm)
+		var val := _label(String(st[2]), 19, TEXT)
+		val.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(val)
+		v.add_child(row)
+		var rule := ColorRect.new()
+		rule.color = PIP_LOCKED
+		rule.custom_minimum_size = Vector2(0, 1)
+		v.add_child(rule)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 14)
+	v.add_child(gap)
+	v.add_child(_label("NHẬN ĐƯỢC", 15, BORDER))
+	var tiles := []
+	if not rr.is_empty():
+		if won:
+			tiles.append(["coin", "+%d" % (int(rr.get("stage_gold", 0)) + int(rr.get("collected", 0))), "Vàng"])
+			if String(rr.get("challenge", "")) != "":
+				tiles.append(["pill", "+%d" % int(rr.get("pills", 0)), "Tẩy Tủy Đan"])
+			else:
+				tiles.append(["gem", "+%d" % int(rr.get("gems", 0)), "Đá"])
+		else:
+			tiles.append(["coin", "+%d" % int(rr.get("collected", 0)), "Vàng giữ lại"])
+		if int(rr.get("essence", 0)) > 0:
+			tiles.append(["essence", "+%d" % int(rr["essence"]), "Tinh hoa"])
+		if int(rr.get("shards", 0)) > 0:
+			tiles.append(["shard", "+%d" % int(rr["shards"]), "Mảnh thẻ"])
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	v.add_child(grid)
+	for tl in tiles:
+		grid.add_child(_end_tile(String(tl[0]), String(tl[1]), String(tl[2]), PIP_EDGE))
+	if bool(rr.get("endless_record", false)):
+		v.add_child(_label("Kỷ lục mới!", 16, BORDER))
+	var gear := VBoxContainer.new()   # won gear: its own column of tiles, 6 px apart and below the reward grid
+	gear.add_theme_constant_override("separation", 6)
+	v.add_child(gear)
+	if not run.won_items.is_empty():
+		gear.add_child(Control.new())
+	for id: String in run.won_items:
+		var d: Dictionary = run.profile.defs.get(id, {})
+		var gt := _end_tile(String(d.get("icon", id)), String(d.get("name", id)), "trang bị", RARITY.get(String(d.get("rarity", "common")), TEXT))
+		gt.custom_minimum_size = Vector2(300, 34)
+		Tip.attach(gt, String(d.get("name", id)), String(d.get("desc", "")))
+		gear.add_child(gt)
+	return v
+
+
+## One "Nhận được" tile: icon, value, a small caption on the right, framed in [param edge].
+func _end_tile(icon: String, value: String, caption: String, edge: Color) -> PanelContainer:
+	var p := PanelContainer.new()
+	var sb := _style(CARD, edge)
+	sb.set_border_width_all(1)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 5
+	sb.content_margin_bottom = 5
+	p.add_theme_stylebox_override("panel", sb)
+	p.custom_minimum_size = Vector2(147, 34)
+	p.mouse_filter = Control.MOUSE_FILTER_PASS
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	p.add_child(h)
+	var ic := TextureRect.new()
+	ic.texture = UiIcons.texture(icon)
+	ic.custom_minimum_size = Vector2(22, 22)
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(ic)
+	var val := _label(value, 16, TEXT)
+	val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	val.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(val)
+	var cap := _label(caption, 12, MUTED)
+	cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(cap)
+	return p
+
+
 ## The end report's three views (user 2026-11-22, roadmap B): Gây ra (the skill table + the passive's indirect
 ## damage), Nhận vào (taken / prevented by source), Hồi máu (healed by source). Tabs keep the panel one size.
 func _end_tabs(report: Array) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	var tabs := HBoxContainer.new()
-	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
 	tabs.add_theme_constant_override("separation", 10)
 	box.add_child(tabs)
 	var holder := VBoxContainer.new()
-	holder.custom_minimum_size = Vector2(760, 210)
+	holder.custom_minimum_size = Vector2(620, 300)
 	box.add_child(holder)
 	var views := {"dealt": "Gây ra", "taken": "Nhận vào", "heal": "Hồi máu"}
 	var show := func(which: String) -> void:
@@ -1332,7 +1414,7 @@ func _damage_table(report: Array) -> GridContainer:
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		name.add_child(icon)
-		var nl := _label(String(r["name"]), 15, TEXT)
+		var nl := _label(String(r["name"]), 15, BORDER if r == report[0] else TEXT)   # the top skill in gold (web)
 		nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		name.add_child(nl)
 		g.add_child(name)
