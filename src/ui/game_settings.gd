@@ -85,12 +85,42 @@ func _process(_delta: float) -> void:
 				PageTurn.play(get_tree(), n)
 				break
 	var cur := get_tree().current_scene
+	_center_menus(cur)
 	if cur == _last_scene or cur == null:
 		return
 	var first := _last_scene == null
 	_last_scene = cur
 	if not first and not _fixed and PageTurn.SCENES.has(cur.scene_file_path):
 		PageTurn.play(get_tree())
+
+
+## How far a menu screen moves right on a phone: the screens are laid out on 1280 x 720 and the long phone screen
+## widens the frame (aspect expand), so the book sits in the middle and the desk / sky fill both sides (user
+## 2026-11-30: "sao trên điện thoại nó không scale full"). The run fills the whole width itself: 0 there.
+static func menu_offset(view_w: float, in_run: bool, mobile: bool) -> float:
+	if not mobile or in_run:
+		return 0.0
+	return maxf(0.0, roundf((view_w - float(BASE.x)) * 0.5))
+
+
+var menu_off := 0.0   # the current menu_offset (backgrounds draw from -menu_off)
+var _centred_scene: Node = null
+
+
+func _center_menus(cur: Node) -> void:
+	if cur == null or not OS.has_feature("mobile"):
+		return
+	var off := menu_offset(get_viewport().get_visible_rect().size.x, cur.scene_file_path == "res://src/run/run.tscn", true)
+	get_viewport().canvas_transform = Transform2D(0.0, Vector2(off, 0.0))
+	if off != menu_off or cur != _centred_scene:   # backgrounds were drawn for the old offset
+		_centred_scene = cur
+		menu_off = off
+		cur.propagate_call("queue_redraw")
+	for n in cur.find_children("*", "CanvasLayer", true, false):   # layers ignore the canvas transform
+		var l := n as CanvasLayer
+		if not l.has_meta("menu_base_x"):
+			l.set_meta("menu_base_x", l.offset.x)
+		l.offset.x = float(l.get_meta("menu_base_x")) + off
 
 
 func _start_warm() -> void:
@@ -364,7 +394,8 @@ func _fit_scale() -> void:
 	var mode := fit_mode(w, OS.has_feature("mobile"))
 	if mode == Window.CONTENT_SCALE_MODE_VIEWPORT:
 		root.content_scale_mode = mode
-		root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+		# a phone fills its long screen: the frame widens past 1280 (user 2026-11-30: "sao trên điện thoại nó không scale full")
+		root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND if OS.has_feature("mobile") else Window.CONTENT_SCALE_ASPECT_KEEP
 		root.content_scale_size = BASE
 		root.content_scale_factor = 1.0
 	else:

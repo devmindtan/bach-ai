@@ -4,16 +4,16 @@
 > biển quái. Trong trận, chiêu tự đánh; mỗi lần lên cấp chọn 1 trong 3 thẻ. Ngoài trận, nhân vật mạnh dần nhờ trang
 > bị, cây thẻ và quay đồ.
 >
-> **Trạng thái:** bản demo đầu tiên **v0.7.0** (2026-11-30). Ghi chú phát hành: [docs/releases/v0.7.0-demo.md](docs/releases/v0.7.0-demo.md).
+> **Trạng thái:** bản demo đầu tiên **v0.7.1** (2026-11-30). Ghi chú phát hành: [docs/releases/v0.7.1-demo.md](docs/releases/v0.7.1-demo.md).
 > Thiết kế: [design/game-brief.md](design/game-brief.md).
 
 ## Tải và chơi
 
 | Nền tảng | Cách chạy |
 |---|---|
-| Android (7.0 trở lên, arm64) | cài `bach-ai-0.7.0.apk` (bản chơi thử, cần cho phép "cài ứng dụng không rõ nguồn") |
-| Web | mở `index.html` trong `bach-ai-0.7.0-web.zip` qua một máy chủ web (trình duyệt chặn mở file trực tiếp) |
-| Linux / Windows | chạy file trong `bach-ai-0.7.0-linux.zip` / `-windows.zip` |
+| Android (7.0 trở lên, arm64) | cài `bach-ai-0.7.1.apk` (bản chơi thử, cần cho phép "cài ứng dụng không rõ nguồn") |
+| Web | mở `index.html` trong `bach-ai-0.7.1-web.zip` qua một máy chủ web (trình duyệt chặn mở file trực tiếp) |
+| Linux / Windows | chạy file trong `bach-ai-0.7.1-linux.zip` / `-windows.zip` |
 
 Mỗi máy có tối đa 4 **cuốn sổ** (nhân vật), mỗi sổ giữ túi đồ, vàng, đá và tiến độ riêng.
 
@@ -76,7 +76,7 @@ limited godot --headless --path . --export-debug "Android" builds/android/bach-a
 ~/Android/Sdk/platform-tools/adb exec-out screencap -p > production/qa/evidence/android/shot.png
 ```
 
-Trên điện thoại khung 1280×720 được phóng vừa màn (viền đen nếu tỉ lệ khác); chạm để hiện cần điều khiển ảo.
+Trên điện thoại khung hình phủ kín màn: trong trận bản đồ giãn hết chiều ngang, các màn sổ nằm giữa; chạm để hiện cần điều khiển ảo.
 
 ## Thư mục nào của ai
 

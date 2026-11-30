@@ -39,9 +39,10 @@ func _ridge(row: int, x: float) -> float:
 
 func _draw() -> void:
 	var size := get_viewport_rect().size
+	var ox := Prefs.current().menu_off   # a phone: the scene moved right; the sky and ridges fill the left too
 	for i in SKY.size():   # the sky in bands
-		draw_rect(Rect2(0, i * 52.0, size.x, 52.0), Color(SKY[i]))
-	draw_rect(Rect2(0, SKY.size() * 52.0, size.x, size.y), Color(SKY[-1]))
+		draw_rect(Rect2(-ox, i * 52.0, size.x, 52.0), Color(SKY[i]))
+	draw_rect(Rect2(-ox, SKY.size() * 52.0, size.x, size.y), Color(SKY[-1]))
 	draw_circle(Vector2(1040, 330), 74.0, Color("ffd890"))
 	draw_circle(Vector2(1040, 330), 56.0, Color("fff0c0"))
 	for row in RIDGES.size():   # far to near: the gates first, legs sunk deep, then the ridge over their feet
@@ -55,12 +56,12 @@ func _draw() -> void:
 			draw_rect(Rect2(gx + gw * 2.0, gy - gh, gw, gh + 40.0), col)
 			draw_rect(Rect2(gx - 2.0, gy - gh - 5.0, gw * 3.0 + 4.0, 6.0), col)
 		var pts := PackedVector2Array()
-		var x := 0.0
-		while x <= size.x:
+		var x := -ox
+		while x <= size.x - ox:
 			pts.append(Vector2(x, _ridge(row, x)))
 			x += 8.0
-		pts.append(Vector2(size.x, size.y))
-		pts.append(Vector2(0, size.y))
+		pts.append(Vector2(size.x - ox, size.y))
+		pts.append(Vector2(-ox, size.y))
 		draw_colored_polygon(pts, col)
 	# the great gate on the near hill: two pillars, a beam, a roof with upturned eaves, a red plaque
 	var x0 := 930.0
@@ -79,6 +80,9 @@ func _draw() -> void:
 		var u := k / 32.0
 		var p := Vector2(560, 720).lerp(Vector2(900, 560), u).lerp(Vector2(900, 560).lerp(Vector2(1280, 590), u), u)
 		hill.append(p)
+	hill.append(Vector2(1280, 590))   # a phone's wider frame: the hill runs on to the right edge
+	hill.append(Vector2(get_viewport_rect().size.x - ox, 600))
+	hill.append(Vector2(get_viewport_rect().size.x - ox, 720))
 	hill.append(Vector2(1280, 720))
 	draw_colored_polygon(hill, NIGHT)
 	for k in 30:   # an oval wash behind the name and the menu, fading out smoothly
@@ -141,7 +145,7 @@ func _build() -> void:
 
 	var version := UiKit.label("Phiên bản " + String(ProjectSettings.get_setting("application/config/version", "")), 15, Color("a07868"))
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	version.position = Vector2(root.size.x - 330, root.size.y - 34)
+	version.position = Vector2(minf(root.size.x, 1280.0) - 330, root.size.y - 34)
 	version.size = Vector2(300, 22)
 	_menu.add_child(version)
 	var hint := UiKit.label("← → chọn  ·  Enter xác nhận", 15, Color("a07868"))

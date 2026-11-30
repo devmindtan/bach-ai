@@ -24,7 +24,8 @@ const SEAL := Color("a0281c")
 ## The desk: planks in two browns.
 static func draw_desk(ci: CanvasItem, size: Vector2) -> void:
 	for k in int(size.y / 6.0) + 1:
-		ci.draw_rect(Rect2(0, k * 6.0, size.x, 6.0), Color("3a2414") if k % 2 == 0 else Color("42291a"))
+		var ox := Prefs.current().menu_off   # a phone: the screen moved right, the desk still fills the left
+		ci.draw_rect(Rect2(-ox, k * 6.0, size.x, 6.0), Color("3a2414") if k % 2 == 0 else Color("42291a"))
 
 
 ## The open book: leather cover, two paper pages with a shaded gutter and a dashed inner frame.

@@ -41,3 +41,10 @@ func test_a_smaller_window_shrinks_the_finished_frame_not_the_canvas() -> void:
 func test_a_phone_screen_scales_the_frame_to_fill() -> void:
 	_check(Prefs.fit_mode(Vector2(2208, 1014), true) == Window.CONTENT_SCALE_MODE_VIEWPORT, "phone: viewport mode, frame fills the screen")
 	_check(Prefs.fit_mode(Vector2(2560, 1440), false) == Window.CONTENT_SCALE_MODE_DISABLED, "desktop keeps whole-number scale")
+
+
+## A phone widens the frame: menu screens (laid out on 1280) move to the middle, the run fills it all.
+func test_menus_centre_on_a_wide_phone_frame() -> void:
+	_check(is_equal_approx(Prefs.menu_offset(1560.0, false, true), 140.0), "menu moves by half the extra width")
+	_check(Prefs.menu_offset(1560.0, true, true) == 0.0, "the run fills the width itself")
+	_check(Prefs.menu_offset(1920.0, false, false) == 0.0, "desktop never moves")

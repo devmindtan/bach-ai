@@ -6,7 +6,7 @@ config_version=5
 
 config/name="Bách Ải"
 config/icon="res://icon.png"
-config/version="0.7.0"
+config/version="0.7.1"
 run/main_scene="res://src/front/title.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
@@ -21,8 +21,8 @@ BossFX="*res://src/run/boss_fx.gd"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="disabled"
-window/stretch/mode.mobile="canvas_items"
-window/stretch/aspect.mobile="keep"
+window/stretch/mode.mobile="viewport"
+window/stretch/aspect.mobile="expand"
 
 [gui]
 
