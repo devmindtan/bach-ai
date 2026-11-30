@@ -79,29 +79,29 @@
   {
    "id": "sp_shade_boots",
    "class": "assassin",
-   "start": 30,
+   "start": 6,
    "frames": 50,
-   "step": 3,
+   "step": 2,
    "args": [
     "--skills=sp_shade_boots:1,dash:1",
-    "--dash-at=1.0",
     "--crowd=24",
     "--monster-hp=8",
-    "--walk=1,0"
+    "--walk=1,0",
+    "--dash-at=0.3"
    ]
   },
   {
    "id": "sp_shade_dagger",
    "class": "assassin",
-   "start": 30,
+   "start": 6,
    "frames": 50,
-   "step": 3,
+   "step": 2,
    "args": [
     "--skills=sp_shade_dagger:1,dash:1,bomb:3",
-    "--dash-at=1.0",
     "--crowd=24",
     "--monster-hp=8",
-    "--walk=1,0"
+    "--walk=1,0",
+    "--dash-at=0.3"
    ]
   },
   {
