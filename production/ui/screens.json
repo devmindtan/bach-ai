@@ -464,7 +464,7 @@
     },
     {
       "name": "04e-level-up-long",
-      "spec": null,
+      "spec": "design/ux/level-up.md",
       "title": "Lên cấp: thẻ có dòng mốc dài (Lưới cấp 4 → 5) và thẻ chỉ số",
       "scene": "res://src/run/run.tscn",
       "frames": 40,

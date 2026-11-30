@@ -1,5 +1,5 @@
 {
-  "_doc": "Level milestone rewards (design/progression.md, user 2026-11-17): reaching level 7, 14 or 21 in a run (user 2026-11-27: 30 was out of reach in a 5-minute run, which ends near level 21) lets the player pick one of the rewards listed for that level that fit the class, for that run only (like Vampire Survivors' Arcanas, found mid-run and gone when the run ends). kind card = a special card of the class (upgrades_<class>.json, unique, one level: the former item specials, user 2026-11-20); kind skill = a unique class skill, starting at level 1 and levelled by cards; passive = an always-on effect with its own numbers; rule = changes a run rule. effects (like a card's) are added to the stats; picks_now = card picks given at once. owned_skill_count (Đa phép, user 2026-11-20): +N count to each skill the hero owns when the reward is picked, not to skills learnt later.",
+  "_doc": "Level milestone rewards (design/progression.md, user 2026-11-17): reaching level 7, 14 or 21 in a run (user 2026-11-27: 30 was out of reach in a 5-minute run, which ends near level 21) lets the player pick one of the rewards listed for that level that fit the class, for that run only (like Vampire Survivors' Arcanas, found mid-run and gone when the run ends). kind card = a special card of the class (upgrades_<class>.json, unique, one level: the former item specials, user 2026-11-20); kind skill = a unique class skill, starting at level 1 and levelled by cards; passive = an always-on effect with its own numbers; rule = changes a run rule. effects (like a card's) are added to the stats; picks_now = card picks given at once. owned_skill_count (Đa phép, user 2026-11-20): +N count to each skill the hero owns when the reward is picked, not to skills learnt later. Class passives (kind passive with class + effects, user 2026-11-30: more varied, by character): four per class.",
   "offer_count": 4,
   "_offer_doc": "User 2026-11-22: at every milestone, offer_count rewards are drawn at random from all the levels' lists below (that fit the class, not already owned); the per-level lists are only the pool.",
   "levels": {
@@ -13,7 +13,12 @@
       "sp_ranger_boots",
       "sp_ranger_gloves",
       "sp_shade_boots",
-      "sp_shade_gloves"
+      "sp_shade_gloves",
+      "kn_iron_will",
+      "mg_arcane_flow",
+      "ar_eagle_eye",
+      "ar_swift",
+      "as_shadow_step"
     ],
     "14": [
       "sp_aegis_helm",
@@ -25,7 +30,14 @@
       "sp_ranger_cloak",
       "sp_ranger_ring",
       "sp_shade_cloak",
-      "sp_shade_ring"
+      "sp_shade_ring",
+      "kn_war_lust",
+      "kn_bulwark",
+      "mg_overcharge",
+      "mg_wide_mind",
+      "ar_volley",
+      "as_lethal",
+      "as_poison_soul"
     ],
     "21": [
       "sp_aegis_chest",
@@ -37,7 +49,11 @@
       "sp_ranger_hood",
       "sp_ranger_bow",
       "sp_shade_hood",
-      "sp_shade_dagger"
+      "sp_shade_dagger",
+      "kn_second_wind",
+      "mg_mana_skin",
+      "ar_hunter",
+      "as_evasion"
     ]
   },
   "rewards": {
@@ -199,6 +215,209 @@
       "kind": "card",
       "class": "assassin",
       "card": "sp_shade_dagger"
+    },
+    "kn_iron_will": {
+      "kind": "passive",
+      "class": "knight",
+      "name": "Ý chí thép",
+      "desc": "Giáp +4, Máu tối đa +10%.",
+      "effects": {
+        "armor": {
+          "add": 4
+        },
+        "max_hp": {
+          "mul": 0.1
+        }
+      }
+    },
+    "kn_war_lust": {
+      "kind": "passive",
+      "class": "knight",
+      "name": "Chiến ý",
+      "desc": "Sát thương +12%, vùng đánh +10%.",
+      "effects": {
+        "damage": {
+          "mul": 0.12
+        },
+        "area": {
+          "mul": 0.1
+        }
+      }
+    },
+    "kn_bulwark": {
+      "kind": "passive",
+      "class": "knight",
+      "name": "Thành luỹ",
+      "desc": "Giáp +8, tốc độ chạy −5%.",
+      "effects": {
+        "armor": {
+          "add": 8
+        },
+        "move_speed": {
+          "mul": -0.05
+        }
+      }
+    },
+    "kn_second_wind": {
+      "kind": "passive",
+      "class": "knight",
+      "name": "Hồi sức",
+      "desc": "Hồi máu +1,5 mỗi giây.",
+      "effects": {
+        "regen": {
+          "add": 1.5
+        }
+      }
+    },
+    "mg_arcane_flow": {
+      "kind": "passive",
+      "class": "mage",
+      "name": "Linh lưu",
+      "desc": "Hồi chiêu −10%.",
+      "effects": {
+        "cooldown": {
+          "mul": -0.1
+        }
+      }
+    },
+    "mg_overcharge": {
+      "kind": "passive",
+      "class": "mage",
+      "name": "Quá tải",
+      "desc": "Sát thương +20%, máu tối đa −10%.",
+      "effects": {
+        "damage": {
+          "mul": 0.2
+        },
+        "max_hp": {
+          "mul": -0.1
+        }
+      }
+    },
+    "mg_wide_mind": {
+      "kind": "passive",
+      "class": "mage",
+      "name": "Trường lực",
+      "desc": "Vùng phép +20%.",
+      "effects": {
+        "area": {
+          "mul": 0.2
+        }
+      }
+    },
+    "mg_mana_skin": {
+      "kind": "passive",
+      "class": "mage",
+      "name": "Da phép",
+      "desc": "Giáp +3, Máu tối đa +8%.",
+      "effects": {
+        "armor": {
+          "add": 3
+        },
+        "max_hp": {
+          "mul": 0.08
+        }
+      }
+    },
+    "ar_eagle_eye": {
+      "kind": "passive",
+      "class": "archer",
+      "name": "Mắt đại bàng",
+      "desc": "Chí mạng +8%.",
+      "effects": {
+        "crit_chance": {
+          "add": 0.08
+        }
+      }
+    },
+    "ar_swift": {
+      "kind": "passive",
+      "class": "archer",
+      "name": "Bước gió",
+      "desc": "Tốc độ chạy +12%.",
+      "effects": {
+        "move_speed": {
+          "mul": 0.12
+        }
+      }
+    },
+    "ar_volley": {
+      "kind": "passive",
+      "class": "archer",
+      "name": "Loạt tên",
+      "desc": "Hồi chiêu −8%, vùng +8%.",
+      "effects": {
+        "cooldown": {
+          "mul": -0.08
+        },
+        "area": {
+          "mul": 0.08
+        }
+      }
+    },
+    "ar_hunter": {
+      "kind": "passive",
+      "class": "archer",
+      "name": "Thợ săn",
+      "desc": "Sát thương chí mạng +40%.",
+      "effects": {
+        "crit_mul": {
+          "add": 0.4
+        }
+      }
+    },
+    "as_shadow_step": {
+      "kind": "passive",
+      "class": "assassin",
+      "name": "Bóng bước",
+      "desc": "Tốc độ chạy +15%, tầm hút +20%.",
+      "effects": {
+        "move_speed": {
+          "mul": 0.15
+        },
+        "magnet": {
+          "mul": 0.2
+        }
+      }
+    },
+    "as_lethal": {
+      "kind": "passive",
+      "class": "assassin",
+      "name": "Đòn chí tử",
+      "desc": "Sát thương chí mạng +50%.",
+      "effects": {
+        "crit_mul": {
+          "add": 0.5
+        }
+      }
+    },
+    "as_poison_soul": {
+      "kind": "passive",
+      "class": "assassin",
+      "name": "Độc tâm",
+      "desc": "Sát thương +10%, chí mạng +5%.",
+      "effects": {
+        "damage": {
+          "mul": 0.1
+        },
+        "crit_chance": {
+          "add": 0.05
+        }
+      }
+    },
+    "as_evasion": {
+      "kind": "passive",
+      "class": "assassin",
+      "name": "Né tránh",
+      "desc": "Giáp +3, hồi máu +1 mỗi giây.",
+      "effects": {
+        "armor": {
+          "add": 3
+        },
+        "regen": {
+          "add": 1.0
+        }
+      }
     }
   }
 }

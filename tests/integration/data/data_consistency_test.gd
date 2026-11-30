@@ -182,7 +182,8 @@ func test_milestones_offer_four_real_rewards_per_class() -> void:
 			if cid.begins_with("_"):
 				continue
 			var ids: Array[String] = Milestones.new(m).offers(n, cid)
-			_check(ids.size() == 4, "level %d offers %s %d rewards, want 1 of 4 (2 special cards, a passive, a rule)" % [n, cid, ids.size()])
+			# at least 4 in each level's pool (user 2026-11-30: more varied, by character; offers draw from all levels)
+			_check(ids.size() >= 4, "level %d offers %s %d rewards, want at least 4" % [n, cid, ids.size()])
 			for id in ids:
 				var r: Dictionary = m.get("rewards", {}).get(id, {})
 				_check(not r.is_empty(), "level %d offers unknown reward %s" % [n, id])
@@ -223,7 +224,8 @@ func test_milestones_offer_four_real_rewards_per_class() -> void:
 					_check(not offered.has(sc), "%s is already a reward of level %s" % [sc, offered.get(sc)])
 					offered[sc] = n
 				else:
-					_check(not r.has("class"), "%s: only skill / card rewards belong to one class" % id)
+					# a class passive is fine when it carries effects (stat changes the run applies), 2026-11-30
+					_check(not r.has("class") or r.has("effects"), "%s: only skill / card / stat-passive rewards belong to one class" % id)
 					var has_key := false
 					for k: String in r:
 						has_key = has_key or (k != "kind" and k != "name" and k != "desc" and k != "icon")

@@ -2798,11 +2798,18 @@ func owned_upgrades() -> Array:
 
 
 ## The trader's shop (MapEvents, user 2026-11-30: "sao không có nút tương tác để mở bảng bán đồ"): the run pauses.
-func open_shop(e: Dictionary) -> void:
+func open_event(e: Dictionary) -> void:
 	if state != State.PLAYING:
 		return
 	state = State.PAUSED
-	_panels.show_shop(e)
+	if map_events.is_shop(e):
+		_panels.show_shop(e)
+	else:
+		_panels.show_altar(e)
+
+
+func open_shop(e: Dictionary) -> void:
+	open_event(e)
 
 
 func resume() -> void:

@@ -3,7 +3,7 @@ extends RefCounted
 ## Random map events (design-web run-shrine, user 2026-11-30: "cả 2 đều là sự kiện ngẫu nhiên xuất hiện trên bản đồ có
 ## thể cho bạn buff free, hoặc là 1 đánh đổi"): a Tế đàn (altar) or a Xe hàng rong (trader's cart) appears on the
 ## field for a while, carrying one offer from run_config "map_events" (a free buff, or a trade of hp or run gold).
-## Stand by it and hold E (or the accept button) for hold s to take it. Like ChallengeEvents it reaches the run's
+## Stand by it and press E: its panel opens and the run pauses (the shop, or the altar's offer). Like ChallengeEvents it reaches the run's
 ## helpers by name.
 ##
 ## Example:
@@ -37,8 +37,8 @@ func step(dt: float) -> void:
 	if not _forced.is_empty() and run.clock >= float(_forced["t"]):
 		_spawn(String(_forced["kind"]), String(_forced["offer"]), 70.0)
 		_forced = {}
-		if OS.get_cmdline_user_args().has("--shop-open") and is_shop(active[-1]):   # shots: the shop panel
-			run.open_shop(active[-1])
+		if OS.get_cmdline_user_args().has("--shop-open"):   # shots: the event's panel
+			run.open_event(active[-1])
 	if run.clock >= _next:   # a chance roll every check_every s (user 2026-11-30: "tỉ lệ chỉ có 5% thôi")
 		_next = run.clock + float(cfg.get("check_every", 30.0))
 		if active.size() < int(cfg.get("max_on_field", 1)) and _rng.randf() < float(cfg.get("chance", 0.05)):
@@ -52,17 +52,10 @@ func step(dt: float) -> void:
 			active.remove_at(i)
 			continue
 		var near := (e["pos"] as Vector2).distance_to(run.player_pos + run._hit_center) <= float(cfg.get("radius", 46.0))
-		if is_shop(e):   # the trader: a tap of E by the cart opens the shop
-			var tap := hold_key and not _held
-			if near and tap:
-				run.open_shop(e)
-		elif not bool(e["used"]):
-			if near and hold_key and can_take(e["offer"]):
-				e["hold"] = float(e["hold"]) + dt
-				if float(e["hold"]) >= float(cfg.get("hold", 1.0)):
-					take(e)
-			else:
-				e["hold"] = maxf(0.0, float(e["hold"]) - dt * 2.0)
+		# a tap of E by an event opens its panel and the run pauses (user 2026-11-30: "khi mở bảng tương tác phải
+		# dừng trận đấu lại"): the trader's shop, or the altar's offer to take or leave
+		if near and hold_key and not _held and not bool(e["used"]):
+			run.open_event(e)
 		i += 1
 	_held = hold_key
 
@@ -172,7 +165,7 @@ func draw() -> void:
 		var o: Dictionary = e["offer"]
 		var lines := [String(kd.get("name", "")), String(o.get("text", ""))]
 		var ok := can_take(o)
-		lines.append("Giữ E để nhận" if ok else "Không đủ vàng (%d / %d)" % [int(run.gold), int(o.get("cost_gold", 0))])
+		lines.append("Bấm E để xem" if ok else "Không đủ vàng (%d / %d)" % [int(run.gold), int(o.get("cost_gold", 0))])
 		if is_shop(e):
 			lines = [String(kd.get("name", "")), "%d món hàng · bạn có %d vàng" % [(e["wares"] as Array).size(), int(run.gold)], "Bấm E để xem hàng"]
 			ok = true
@@ -180,16 +173,13 @@ func draw() -> void:
 		for k in lines.size():
 			w = maxf(w, font.get_string_size(lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 15 if k > 0 else 17).x)
 		var pad := 14.0
-		var bh := 22.0 + 3 * 21.0 + 22.0   # above the object, centred: at its side it hid the trader
+		var bh := 22.0 + 3 * 21.0 + 6.0   # above the object, centred: at its side it hid the trader
 		var box := Rect2((p + Vector2(-(w + pad * 2.0) * 0.5, -float(kd.get("tall", 120.0)) - bh)).round(), Vector2(w + pad * 2.0, bh))
 		run.draw_rect(box, Color(0.13, 0.11, 0.18, 0.94))
 		run.draw_rect(box, Color(kd.get("color", "#c9a65a")), false, 2.0)
 		for k in lines.size():
 			var col := Color(kd.get("color", "#ffd36b")) if k == 0 else (Color("f2ecd8") if k == 1 else (Color("b9b2a0") if ok else Color("ff7a6a")))
 			run.draw_string(font, box.position + Vector2(pad, 26 + k * 21), lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 17 if k == 0 else 15, col)
-		var bar := Rect2(box.position + Vector2(pad, box.size.y - 16), Vector2(box.size.x - pad * 2.0, 6))
-		run.draw_rect(bar, Color(0, 0, 0, 0.6))
-		run.draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(e["hold"]) / float(cfg.get("hold", 1.0)), 0.0, 1.0), bar.size.y)), Color(kd.get("color", "#ffd36b")))
 
 
 ## Where the events are (for the HUD's edge arrows).

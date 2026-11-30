@@ -576,6 +576,35 @@ func show_shop(e: Dictionary) -> void:
 	(first if first != null else leave).call_deferred("grab_focus")
 
 
+## The altar's panel (the run paused): its one offer, Nhận (pays and takes it) or Bỏ qua.
+func show_altar(e: Dictionary) -> void:
+	var root := _open("Tế đàn")
+	var me = run.map_events
+	var o: Dictionary = e["offer"]
+	var t := _label(String(o.get("text", "")), 20, TEXT)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size = Vector2(520, 0)
+	root.add_child(t)
+	var ok: bool = me.can_take(o)
+	if not ok:
+		var short := _label("Không đủ vàng (%d / %d)" % [int(run.gold), int(o.get("cost_gold", 0))], 16, Color("ff7a6a"))
+		short.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		root.add_child(short)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 14)
+	root.add_child(row)
+	var take := _button("Nhận" + UiKit.hint("Enter", "A"), func() -> void:
+		me.take(e)
+		run.resume())
+	take.disabled = not ok
+	row.add_child(take)
+	var leave := _button("Bỏ qua" + UiKit.hint("Esc", "B"), func() -> void: run.resume())
+	row.add_child(leave)
+	(take if ok else leave).call_deferred("grab_focus")
+
+
 func show_pause() -> void:
 	var root := _open("Tạm dừng")
 	var body := HBoxContainer.new()
