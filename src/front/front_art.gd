@@ -16,8 +16,8 @@ static func backdrop(canvas: CanvasItem, scroll: Vector2, size: Vector2, ground 
 	canvas.draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.05, 0.55))
 	for k in 6:   # darker bands top and bottom frame the screen
 		var a := 0.08 * (6 - k)
-		canvas.draw_rect(Rect2(0, k * 14, size.x, 14), Color(0, 0, 0, a))
-		canvas.draw_rect(Rect2(0, size.y - (k + 1) * 14, size.x, 14), Color(0, 0, 0, a))
+		canvas.draw_rect(Rect2(-Prefs.current().menu_off, k * 14, size.x, 14), Color(0, 0, 0, a))
+		canvas.draw_rect(Rect2(-Prefs.current().menu_off, size.y - (k + 1) * 14, size.x, 14), Color(0, 0, 0, a))
 
 
 ## A pedestal centred on [param feet]; [param k] scales it (1 = the lobby's).

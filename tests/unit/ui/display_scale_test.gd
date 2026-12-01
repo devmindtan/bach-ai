@@ -48,3 +48,17 @@ func test_menus_centre_on_a_wide_phone_frame() -> void:
 	_check(is_equal_approx(Prefs.menu_offset(1560.0, false, true), 140.0), "menu moves by half the extra width")
 	_check(Prefs.menu_offset(1560.0, true, true) == 0.0, "the run fills the width itself")
 	_check(Prefs.menu_offset(1920.0, false, false) == 0.0, "desktop never moves")
+
+
+## Guard (2026-12-01, the loading screen on a phone): a menu screen moved to the middle of a wide phone frame must
+## draw its full-width background from -menu_off, or a strip on the left stays empty.
+func test_menu_backgrounds_fill_the_left_on_phones() -> void:
+	var bad := []
+	for dir in ["res://src/front", "res://src/lobby"]:
+		for f in DirAccess.get_files_at(dir):
+			if not f.ends_with(".gd"):
+				continue
+			var src := FileAccess.get_file_as_string(dir + "/" + f)
+			if src.contains("size.x") and RegEx.create_from_string("draw_rect\\(Rect2\\(0(\\.0)?, [^)]*size\\.x").search(src) != null:
+				bad.append(f)
+	_check(bad.is_empty(), "full-width background drawn from x=0 (use -Prefs.current().menu_off): %s" % [bad])

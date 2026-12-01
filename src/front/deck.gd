@@ -433,7 +433,8 @@ func _show_odds() -> void:
 	paper.set_content_margin_all(22)
 	p.add_theme_stylebox_override("panel", paper)
 	_layer.add_child(p)
-	p.position = (get_viewport_rect().size - p.get_combined_minimum_size()) / 2.0
+	var vs := get_viewport_rect().size
+	p.position = (Vector2(minf(vs.x, 1280.0), vs.y) - p.get_combined_minimum_size()) / 2.0   # the 1280 frame (phones widen it)
 	close.call_deferred("grab_focus")
 
 

@@ -78,7 +78,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var size := get_viewport_rect().size
 	for k in 18:   # flat dusk: a few bands, no images
-		draw_rect(Rect2(0, size.y * k / 18.0, size.x, size.y / 18.0 + 1), Color("1a1030").lerp(Color("140a14"), minf(1.0, k / 11.0)))
+		var ox := Prefs.current().menu_off   # a phone: the screen moved right, the bands fill the left too
+		draw_rect(Rect2(-ox, size.y * k / 18.0, size.x, size.y / 18.0 + 1), Color("1a1030").lerp(Color("140a14"), minf(1.0, k / 11.0)))
 	var x := TRACK.position.x
 	while x < TRACK.end.x:   # the dashed ink track
 		draw_rect(Rect2(x, TRACK.position.y, 10, 4), Color("8a6a4a"))
