@@ -1,0 +1,39 @@
+{
+  "frames": 15,
+  "frame_size": [
+    72,
+    160
+  ],
+  "fps": 14.0,
+  "loop": false,
+  "anchor": [
+    36.0,
+    138.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "burst",
+      "start": 0,
+      "frames": 15,
+      "fps": 14.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "circle",
+        "center": [
+          36.0,
+          138.0
+        ],
+        "active": [
+          7,
+          9
+        ],
+        "radius": 28.0,
+        "inner": 0.0
+      },
+      "hit_mask": true
+    }
+  ],
+  "px_scale": 0.5,
+  "source": "sprite-lab/sprites/arcane-drop-ii"
+}

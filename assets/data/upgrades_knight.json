@@ -905,9 +905,9 @@
       ]
     },
     "shield_orbit": {
-      "sprite": "shield-orbit",
+      "sprite": "shield-slam",
       "cast": "self",
-      "anim": "spin",
+      "anim": "burst",
       "damage_mul": 2.4,
       "size_mul": 1.0,
       "cooldown": 6.0,
@@ -920,20 +920,20 @@
         }
       ],
       "tier_sprites": [
-        "shield-orbit",
-        "shield-orbit-ii",
-        "shield-orbit-iii",
-        "shield-orbit-iv",
-        "shield-orbit-v"
+        "shield-slam",
+        "shield-slam-ii",
+        "shield-slam-iii",
+        "shield-slam-iv",
+        "shield-slam-v"
       ],
-      "duration": 0.8,
       "count": [
         1,
         1,
         2,
         2,
         3
-      ]
+      ],
+      "under_hero": true
     },
     "war_cry": {
       "sprite": "war-cry",

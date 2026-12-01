@@ -931,19 +931,19 @@
       ]
     },
     "arcane_orbs": {
-      "sprite": "arcane-orbs",
+      "sprite": "arcane-drop",
       "cast": "random",
-      "anim": "spin",
+      "anim": "burst",
       "damage_mul": 2.4,
       "size_mul": 1.0,
       "cooldown": 6.0,
       "knockback": 60.0,
       "tier_sprites": [
-        "arcane-orbs",
-        "arcane-orbs-ii",
-        "arcane-orbs-iii",
-        "arcane-orbs-iv",
-        "arcane-orbs-v"
+        "arcane-drop",
+        "arcane-drop-ii",
+        "arcane-drop-iii",
+        "arcane-drop-iv",
+        "arcane-drop-v"
       ],
       "cast_range": 300.0,
       "count": [
@@ -953,7 +953,7 @@
         3,
         4
       ],
-      "duration": 0.8
+      "telegraph": true
     },
     "chain_lightning": {
       "sprite": "chain-bolt",

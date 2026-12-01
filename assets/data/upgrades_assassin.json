@@ -929,9 +929,9 @@
       "crowd_radius": 60.0
     },
     "shadow_crow": {
-      "sprite": "shadow-crow",
+      "sprite": "crow-dive",
       "cast": "nearest",
-      "anim": "strike",
+      "anim": "burst",
       "damage_mul": 1.6,
       "size_mul": 1.0,
       "cooldown": 2.2,
@@ -945,13 +945,12 @@
           "time": 3.0
         }
       ],
-      "duration": 1.0,
       "tier_sprites": [
-        "shadow-crow",
-        "shadow-crow-ii",
-        "shadow-crow-iii",
-        "shadow-crow-iv",
-        "shadow-crow-v"
+        "crow-dive",
+        "crow-dive-ii",
+        "crow-dive-iii",
+        "crow-dive-iv",
+        "crow-dive-v"
       ],
       "at_target": true
     }
