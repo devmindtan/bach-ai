@@ -133,12 +133,18 @@ func _deck_switch(root: Control) -> void:
 	for id: Variant in d.get("cards", []):
 		if not skills.has(String(id)):
 			continue
+		# the icons are cream (#f2e6c8): on the cream page they vanished (user 2026-12-01), so each sits on an ink chip
+		var chip := PanelContainer.new()
+		var sb := Journal._flat(Journal.INK, Journal.INK_SOFT, 1)
+		sb.set_content_margin_all(2)
+		chip.add_theme_stylebox_override("panel", sb)
 		var t := TextureRect.new()
 		t.texture = UiIcons.texture(String(id))
-		t.custom_minimum_size = Vector2(24, 24)
+		t.custom_minimum_size = Vector2(18, 18)
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icons.add_child(t)
+		chip.add_child(t)
+		icons.add_child(chip)
 
 
 func _cycle_deck(step: int) -> void:
