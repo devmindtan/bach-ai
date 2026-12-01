@@ -1306,6 +1306,13 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 				center = player_pos + _hit_center
 				face_left = through.x > 0.0   # turn back toward the monster just passed
 				_update_body()
+			elif ts.has("lunge"):   # Liên trảm: a short step toward the nearest monster, stopping short of it
+				var tc := enemies.center_of(targets[0])
+				var step := maxf(0.0, minf(float(ts["lunge"]), center.distance_to(tc) - 28.0))
+				player_pos += (tc - center).normalized() * step
+				center = player_pos + _hit_center
+				face_left = tc.x < center.x
+				_update_body()
 			var prefix := String(ts.get("anim_prefix", ""))
 			var on_target := bool(ts.get("at_target", false))
 			for k in mini(n, targets.size()):
@@ -1324,7 +1331,9 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 					var probe := SpriteHitbox.of(sheets.get(sprite), anim, Vector2.ZERO, sc)
 					if probe != null:
 						aim -= probe.center
-				_add_fx(sprite, anim, sc, dmg, -1.0, aim, sid, kb)
+				var nfx := _add_fx(sprite, anim, sc, dmg, -1.0, aim, sid, kb)
+				if ts.has("rehit") and not nfx.is_empty():   # Liên trảm: each cut of the combo hits once
+					nfx["rehit"] = float(ts["rehit"])
 		"mark":
 			# Đánh dấu: keep the mark on a living monster in reach; else move it to the one with the most hp
 			var lv := clampi(int(levels.get(sid, 1)) - 1, 0, 4)

@@ -330,14 +330,14 @@
       "element": "physical"
     },
     {
-      "id": "flying_swords",
+      "id": "combo_slash",
       "kind": "skill",
-      "name": "Kiếm bay",
-      "desc": "Phóng các thanh kiếm bay, mỗi thanh tự tìm một quái gần nhất khác nhau, xuyên 2 quái. Mỗi cấp: +20% sát thương. Cấp 1: 3 thanh; cấp 3: 4 thanh; cấp 5: 5 thanh.",
+      "name": "Liên trảm",
+      "desc": "Lao ngắn tới quái gần nhất rồi chém liền 3 nhát hình chữ Z, mỗi nhát trúng một lần. Mỗi cấp: +20% sát thương. Cấp 3: 2 quái; cấp 5: 3 quái.",
       "max_level": 5,
       "weight": 2,
       "effects": {
-        "skill_damage.flying_swords": {
+        "skill_damage.combo_slash": {
           "mul": 0.2
         }
       },
@@ -972,32 +972,6 @@
         "war-cry-v"
       ]
     },
-    "flying_swords": {
-      "sprite": "flying-sword",
-      "cast": "projectile",
-      "anim_prefix": "fly_",
-      "damage_mul": 0.55,
-      "size_mul": 1.0,
-      "cooldown": 2.4,
-      "speed": 520.0,
-      "pierce": 2,
-      "count": [
-        3,
-        3,
-        4,
-        4,
-        5
-      ],
-      "duration": 0.8,
-      "tier_sprites": [
-        "flying-sword",
-        "flying-sword-ii",
-        "flying-sword-iii",
-        "flying-sword-iv",
-        "flying-sword-v"
-      ],
-      "seek": true
-    },
     "judgement": {
       "sprite": "judgement",
       "cast": "crowd",
@@ -1029,6 +1003,32 @@
         "judgement-iv",
         "judgement-v"
       ]
+    },
+    "combo_slash": {
+      "sprite": "combo-slash",
+      "tier_sprites": [
+        "combo-slash",
+        "combo-slash-ii",
+        "combo-slash-iii",
+        "combo-slash-iv",
+        "combo-slash-v"
+      ],
+      "cast": "nearest",
+      "at_target": true,
+      "damage_mul": 0.6,
+      "size_mul": 1.0,
+      "cooldown": 2.4,
+      "cast_range": 90.0,
+      "knockback": 60.0,
+      "count": [
+        1,
+        1,
+        2,
+        2,
+        3
+      ],
+      "rehit": 0.14,
+      "lunge": 56.0
     }
   }
 }

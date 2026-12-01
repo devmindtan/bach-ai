@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4u42ekcrs8bm"
-path="res://.godot/imported/sword-array.svg-1fef98a56f3ef2073696e7d0d7e69c0d.ctex"
+uid="uid://spcgu1h80yqu"
+path="res://.godot/imported/combo-slash-iv_strip.png-94d59990b3415b116f09022c7709abc3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/skill/sword-array.svg"
-dest_files=["res://.godot/imported/sword-array.svg-1fef98a56f3ef2073696e7d0d7e69c0d.ctex"]
+source_file="res://assets/sprites/custom/combo-slash-iv/combo-slash-iv_strip.png"
+dest_files=["res://.godot/imported/combo-slash-iv_strip.png-94d59990b3415b116f09022c7709abc3.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

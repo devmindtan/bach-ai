@@ -180,13 +180,13 @@
    ]
   },
   {
-   "id": "flying_swords",
+   "id": "combo_slash",
    "class": "knight",
    "start": 60,
    "frames": 50,
    "step": 3,
    "args": [
-    "--skills=flying_swords:3",
+    "--skills=combo_slash:3",
     "--crowd=24",
     "--monster-hp=15"
    ]

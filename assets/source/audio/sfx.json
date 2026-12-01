@@ -1194,5 +1194,20 @@
         "gain": 0.4
       }
     ]
+  },
+  "combo_slash": {
+    "wave": "noise",
+    "freq": 3500,
+    "freq_end": 9500,
+    "attack": 0.005,
+    "sustain": 0.22,
+    "decay": 0.12,
+    "highpass": 1400,
+    "vibrato": [
+      0.8,
+      7.5
+    ],
+    "volume": 0.4,
+    "seed": 77
   }
 }

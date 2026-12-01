@@ -44,6 +44,7 @@ sfx/leaf_ward	0.3s	peak 0.4	rms 0.085
 sfx/hunt_pulse	0.31s	peak 0.5	rms 0.176
 sfx/shade_step	0.18s	peak 0.45	rms 0.091
 sfx/shade_reset	0.25s	peak 0.45	rms 0.171
+sfx/combo_slash	0.345s	peak 0.4	rms 0.089
 music/menu	22.857s	peak 0.6	rms 0.116
 music/run	14.545s	peak 0.6	rms 0.109
 music/boss	12.8s	peak 0.62	rms 0.13
