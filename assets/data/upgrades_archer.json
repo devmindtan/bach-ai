@@ -400,12 +400,12 @@
       "desc": "Mỗi 5,3 giây: 6 mũi tên rơi xuống 6 quái ngẫu nhiên trong tầm (200% sát thương).",
       "special": {
         "kind": "volley",
-        "strike_fx": "ward-shock-strike",
+        "strike_fx": "arrow-drop",
         "every": 5.32,
         "count": 6,
         "range": 360.0,
         "damage_mul": 2.0,
-        "sfx": "slash",
+        "sfx": "arrow_rain",
         "name": "Mưa tên",
         "desc": "Mỗi 5,3 giây: 6 mũi tên rơi xuống 6 quái ngẫu nhiên trong tầm (200% sát thương)."
       },
@@ -422,12 +422,12 @@
       "desc": "Mỗi 6 giây: bắn 3 quái xa nhất trong tầm (400% sát thương).",
       "special": {
         "kind": "snipe",
-        "strike_fx": "ward-shock-strike",
+        "strike_fx": "snipe-mark",
         "every": 6.08,
         "count": 3,
         "range": 480.0,
         "damage_mul": 4.0,
-        "sfx": "slash",
+        "sfx": "snipe",
         "name": "Bắn tỉa",
         "desc": "Mỗi 6 giây: bắn 3 quái xa nhất trong tầm (400% sát thương)."
       },

@@ -1,0 +1,38 @@
+{
+  "frames": 12,
+  "frame_size": [
+    48,
+    140
+  ],
+  "fps": 14.0,
+  "loop": false,
+  "anchor": [
+    24.0,
+    126.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "burst",
+      "start": 0,
+      "frames": 12,
+      "fps": 14.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "circle",
+        "center": [
+          24.0,
+          120.0
+        ],
+        "active": [
+          4,
+          6
+        ],
+        "radius": 51.0,
+        "inner": 0.0
+      }
+    }
+  ],
+  "px_scale": 0.5,
+  "source": "sprite-lab/sprites/arrow-drop"
+}

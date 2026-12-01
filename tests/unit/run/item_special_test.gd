@@ -234,18 +234,6 @@ func test_still_stance_puts_the_ward_on() -> void:
 	r.free()
 
 
-func test_crit_bursts_round_the_target() -> void:
-	var r := _run()
-	_spawn(r, [Vector2(40, 0), Vector2(60, 10)])
-	r.set_specials([_special("sp_shade_ring")])
-	var hp1: float = r.enemies.hp[1]
-	r.enemies.hit_pos.append(r.enemies.pos[0])
-	r.enemies.hit_crit.append(1)
-	r.step_specials(0.01)
-	_check(r.enemies.hp[1] < hp1, "Vòng dao: a crit bursts onto the monster beside its target")
-	r.free()
-
-
 func test_volley_and_assassinate_hit_monsters() -> void:
 	var r := _run()
 	_spawn(r, [Vector2(60, 0), Vector2(120, 40)])
@@ -268,4 +256,21 @@ func test_dash_procs_haste_and_cooldown_reset() -> void:
 	_check(r.try_dash(), "the dash goes")
 	_check(not r.buffs.active.is_empty(), "Bước ảnh: haste after a dash")
 	_check(float(r._tier_cd["blade_arc"]) <= 0.0, "Ảnh tốc: cooldowns reset after a dash")
+	r.free()
+
+
+## Regression (2026-12-01): in a real run the step reads the crit list before the skills land their hits, and the
+## damage numbers drain it at the end of the step, so Vòng dao never fired. The crits are read where they drain.
+func test_crit_burst_fires_where_the_hits_drain() -> void:
+	var r := _run()
+	_spawn(r, [Vector2(40, 0), Vector2(60, 10)])
+	r.set_specials([_special("sp_shade_ring")])
+	var hp1: float = r.enemies.hp[1]
+	r.enemies.hit_pos.append(r.enemies.pos[0])
+	r.enemies.hit_val.append(10.0)
+	r.enemies.hit_crit.append(1)
+	r.enemies.hit_tag.append(0)
+	r.enemies.hit_src.append("throw_knife")
+	r._step_damage_numbers(0.016)
+	_check(r.enemies.hp[1] < hp1, "Vòng dao bursts from a crit that drains with the damage numbers")
 	r.free()

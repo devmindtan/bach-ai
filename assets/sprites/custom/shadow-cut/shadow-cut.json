@@ -1,0 +1,38 @@
+{
+  "frames": 13,
+  "frame_size": [
+    80,
+    80
+  ],
+  "fps": 14.0,
+  "loop": false,
+  "anchor": [
+    40.0,
+    40.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "burst",
+      "start": 0,
+      "frames": 13,
+      "fps": 14.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "circle",
+        "center": [
+          40.0,
+          40.0
+        ],
+        "active": [
+          2,
+          5
+        ],
+        "radius": 44.0,
+        "inner": 0.0
+      }
+    }
+  ],
+  "px_scale": 0.5,
+  "source": "sprite-lab/sprites/shadow-cut"
+}

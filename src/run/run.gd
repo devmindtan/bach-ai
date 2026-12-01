@@ -2016,7 +2016,7 @@ func set_specials(list: Array) -> void:
 	_special_t.clear()
 	_special_kills.clear()
 	for sp: Dictionary in specials:
-		_special_t.append(float(sp.get("every", 0.0)))
+		_special_t.append(special_every if special_every > 0.0 and sp.has("every") else float(sp.get("every", 0.0)))   # clips: the first one comes soon too
 		_special_kills.append(0)
 
 
@@ -2041,16 +2041,7 @@ func step_specials(dt: float) -> void:
 				_special_buff(sp)
 				_item_fx(sp)
 			continue
-		if sp.get("kind") == "crit_burst":   # Vòng dao (assassin): a crit bursts knives round its target (own cooldown)
-			if _special_t[k] <= 0.0:
-				for h in enemies.hit_crit.size():
-					if enemies.hit_crit[h] == 1 and h < enemies.hit_pos.size():
-						_special_t[k] = float(sp.get("cooldown", 0.8))
-						var p: Vector2 = enemies.hit_pos[h]
-						if String(sp.get("strike_fx", "")) != "":
-							_add_fx(String(sp["strike_fx"]), String(sp.get("strike_anim", "burst")), _sprite_scale, 0.0, -1.0, p)
-						enemies.hit_circle(p, float(sp.get("radius", 56.0)), float(stats.get("damage", 10.0)) * float(sp.get("damage_mul", 1.0)), 60.0, String(sp.get("item", "")))
-						break
+		if sp.get("kind") == "crit_burst":   # Vòng dao: fired by _crit_bursts, where the hits drain
 			continue
 		if sp.get("kind") == "low_hp_buff":   # Bàn thạch: low hp turns the shield on (own cooldown)
 			if _special_t[k] <= 0.0 and hp < float(stats.get("max_hp", 100.0)) * float(sp.get("threshold", 0.3)):
@@ -2061,6 +2052,25 @@ func step_specials(dt: float) -> void:
 			continue
 		_special_t[k] += special_every if special_every > 0.0 else float(sp["every"])
 		trigger_special(sp)
+
+
+## Vòng dao (assassin): a crit this step bursts knives round its target (own cooldown). Read here, where the hits
+## drain at the end of the step: step_specials runs before the skills land their hits (2026-12-01, it never fired).
+func _crit_bursts() -> void:
+	for k in specials.size():
+		var sp: Dictionary = specials[k]
+		if sp.get("kind") != "crit_burst" or _special_t[k] > 0.0:
+			continue
+		for h in enemies.hit_crit.size():
+			if enemies.hit_crit[h] == 1 and h < enemies.hit_pos.size():
+				_special_t[k] = float(sp.get("cooldown", 0.8))
+				var p: Vector2 = enemies.hit_pos[h]
+				if String(sp.get("strike_fx", "")) != "":
+					_add_fx(String(sp["strike_fx"]), String(sp.get("strike_anim", "burst")), _sprite_scale, 0.0, -1.0, p)
+				enemies.hit_circle(p, float(sp.get("radius", 56.0)), float(stats.get("damage", 10.0)) * float(sp.get("damage_mul", 1.0)), 60.0, String(sp.get("item", "")))
+				if String(sp.get("sfx", "")) != "":
+					Sfx.play(String(sp["sfx"]))
+				break
 
 
 ## Fires one timed special now.
@@ -2106,7 +2116,7 @@ func trigger_special(sp: Dictionary) -> void:
 			for i in enemies.living_within(center, reach):
 				enemies.apply_status(i, "stun", {"time": float(sp.get("time", 1.0))}, 0.0, src)
 			_ring_fx(reach, String(sp.get("fx", "stomp-i")), "burst")
-			Sfx.play("quake")
+			Sfx.play(String(sp.get("sfx", "quake")))
 		"volley", "snipe":   # Mưa tên (random monsters in range) / Bắn tỉa (the farthest ones): one strike each
 			var pool_i := enemies.living_within(center, float(sp.get("range", 360.0)))
 			if String(sp["kind"]) == "snipe":
@@ -2114,8 +2124,9 @@ func trigger_special(sp: Dictionary) -> void:
 			else:
 				pool_i.shuffle()
 			for i in pool_i.slice(0, int(sp.get("count", 5))):
-				if String(sp.get("strike_fx", "")) != "":
-					_add_fx(String(sp["strike_fx"]), String(sp.get("strike_anim", "burst")), _sprite_scale, 0.0, -1.0, enemies.pos[i])
+				if String(sp.get("strike_fx", "")) != "":   # Mưa tên lands on the ground; Bắn tỉa's crosshair on the body
+					var at: Vector2 = enemies.center_of(i) if String(sp["kind"]) == "snipe" else enemies.pos[i]
+					_add_fx(String(sp["strike_fx"]), String(sp.get("strike_anim", "burst")), _sprite_scale, 0.0, -1.0, at)
 				enemies.hit_circle(enemies.center_of(i), float(sp.get("hit_radius", 24.0)), dmg, 40.0, src)
 			Sfx.play(String(sp.get("sfx", "slash")))
 		"assassinate":   # Ám sát (assassin): a shadow cut on the monster with the most hp in range
@@ -2125,9 +2136,9 @@ func trigger_special(sp: Dictionary) -> void:
 					best = i
 			if best >= 0:
 				if String(sp.get("strike_fx", "")) != "":
-					_add_fx(String(sp["strike_fx"]), String(sp.get("strike_anim", "burst")), _sprite_scale, 0.0, -1.0, enemies.pos[best])
+					_add_fx(String(sp["strike_fx"]), String(sp.get("strike_anim", "burst")), _sprite_scale, 0.0, -1.0, enemies.center_of(best))
 				enemies.hit_circle(enemies.center_of(best), 18.0, dmg, 60.0, src)
-				Sfx.play("dash")
+				Sfx.play(String(sp.get("sfx", "dash")))
 		"reset_cd":
 			_blade_cd = 0.0
 			if _whirl_left <= 0.0:
@@ -3242,6 +3253,7 @@ func _step_damage_numbers(dt: float) -> void:
 	if enemies.crit_heavy > 0:   # a crit landed on an elite / boss: hitstop and a small shake
 		_hitstop = float(_crit_cfg.get("hitstop", 0.035))
 		shake.add(float(_crit_cfg.get("shake_crit", 2.0)))
+	_crit_bursts()
 	var flashes := 0   # Chí mạng: the gai nổ flash on the struck monster, a few per frame
 	var flash_cap := int(_crit_cfg.get("max_per_frame", 3)) if Prefs.current().vfx < 2 else 0
 	for k in enemies.hit_pos.size():
@@ -3249,6 +3261,8 @@ func _step_damage_numbers(dt: float) -> void:
 			flashes += 1
 			_add_fx(String(_crit_cfg.sprite), String(_crit_cfg.get("anim", "c")), _sprite_scale * float(_crit_cfg.get("scale", 1.0)),
 				0.0, -1.0, enemies.hit_pos[k] + Vector2(0, 6))
+		if _num_t.is_empty():   # no number slots (a headless test run)
+			continue
 		_num_pos[_num_next] = enemies.hit_pos[k] + Vector2(rng.randf_range(-6.0, 6.0), 0.0)
 		_num_val[_num_next] = enemies.hit_val[k]
 		_num_crit[_num_next] = enemies.hit_crit[k] if k < enemies.hit_crit.size() else 0

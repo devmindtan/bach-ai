@@ -479,12 +479,13 @@
       "desc": "Mỗi 9 giây: tiếng hét làm choáng quái quanh người 1 giây.",
       "special": {
         "kind": "stun_nova",
-        "fx": "stomp-i",
+        "fx": "war-roar",
         "every": 9.12,
         "radius": 140.0,
         "time": 1.0,
         "name": "Chiến hống",
-        "desc": "Mỗi 9 giây: tiếng hét làm choáng quái quanh người 1 giây."
+        "desc": "Mỗi 9 giây: tiếng hét làm choáng quái quanh người 1 giây.",
+        "sfx": "war_roar"
       },
       "effects": {},
       "unique": true

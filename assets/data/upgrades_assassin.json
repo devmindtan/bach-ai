@@ -453,12 +453,13 @@
       "desc": "Đòn chí mạng nổ một vòng dao quanh mục tiêu (100% sát thương, 0,8 giây một lần).",
       "special": {
         "kind": "crit_burst",
-        "strike_fx": "ward-pulse",
+        "strike_fx": "knife-burst",
         "cooldown": 0.8,
         "radius": 56.0,
         "damage_mul": 1.0,
         "name": "Vòng dao",
-        "desc": "Đòn chí mạng nổ một vòng dao quanh mục tiêu (100% sát thương, 0,8 giây một lần)."
+        "desc": "Đòn chí mạng nổ một vòng dao quanh mục tiêu (100% sát thương, 0,8 giây một lần).",
+        "sfx": "knife_burst"
       },
       "effects": {},
       "unique": true
@@ -473,12 +474,13 @@
       "desc": "Mỗi 7,6 giây: chém bóng vào quái nhiều máu nhất gần đó (600% sát thương).",
       "special": {
         "kind": "assassinate",
-        "strike_fx": "ward-shock-strike",
+        "strike_fx": "shadow-cut",
         "every": 7.6,
         "range": 260.0,
         "damage_mul": 6.0,
         "name": "Ám sát",
-        "desc": "Mỗi 7,6 giây: chém bóng vào quái nhiều máu nhất gần đó (600% sát thương)."
+        "desc": "Mỗi 7,6 giây: chém bóng vào quái nhiều máu nhất gần đó (600% sát thương).",
+        "sfx": "shadow_cut"
       },
       "effects": {},
       "unique": true

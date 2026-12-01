@@ -1,0 +1,38 @@
+{
+  "frames": 13,
+  "frame_size": [
+    72,
+    72
+  ],
+  "fps": 14.0,
+  "loop": false,
+  "anchor": [
+    36.0,
+    36.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "burst",
+      "start": 0,
+      "frames": 13,
+      "fps": 14.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "circle",
+        "center": [
+          36.0,
+          36.0
+        ],
+        "active": [
+          6,
+          7
+        ],
+        "radius": 36.0,
+        "inner": 0.0
+      }
+    }
+  ],
+  "px_scale": 0.5,
+  "source": "sprite-lab/sprites/snipe-mark"
+}

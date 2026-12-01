@@ -948,5 +948,141 @@
         "seed": 73
       }
     ]
+  },
+  "arrow_rain": {
+    "volume": 0.45,
+    "layers": [
+      {
+        "wave": "noise",
+        "freq": 4000,
+        "freq_end": 1500,
+        "attack": 0.005,
+        "sustain": 0.06,
+        "decay": 0.05,
+        "highpass": 1500,
+        "gain": 0.6,
+        "seed": 81
+      },
+      {
+        "wave": "triangle",
+        "freq": 260,
+        "freq_end": 140,
+        "attack": 0.001,
+        "sustain": 0.02,
+        "decay": 0.08,
+        "punch": 0.3,
+        "gain": 0.6
+      }
+    ]
+  },
+  "snipe": {
+    "volume": 0.5,
+    "layers": [
+      {
+        "wave": "square",
+        "duty": 0.2,
+        "freq": 1800,
+        "freq_end": 400,
+        "attack": 0.001,
+        "sustain": 0.01,
+        "decay": 0.1,
+        "lowpass": 5000,
+        "gain": 0.5
+      },
+      {
+        "wave": "noise",
+        "freq": 5000,
+        "freq_end": 1200,
+        "attack": 0.001,
+        "sustain": 0.03,
+        "decay": 0.12,
+        "highpass": 1500,
+        "gain": 0.6,
+        "seed": 82
+      }
+    ]
+  },
+  "shadow_cut": {
+    "volume": 0.5,
+    "layers": [
+      {
+        "wave": "noise",
+        "freq": 1200,
+        "freq_end": 5000,
+        "attack": 0.003,
+        "sustain": 0.03,
+        "decay": 0.1,
+        "highpass": 900,
+        "gain": 0.7,
+        "seed": 83
+      },
+      {
+        "wave": "saw",
+        "freq": 220,
+        "freq_end": 90,
+        "attack": 0.001,
+        "sustain": 0.04,
+        "decay": 0.15,
+        "lowpass": 1200,
+        "gain": 0.5
+      }
+    ]
+  },
+  "knife_burst": {
+    "volume": 0.45,
+    "layers": [
+      {
+        "wave": "square",
+        "duty": 0.15,
+        "freq": 2400,
+        "freq_end": 1600,
+        "attack": 0.001,
+        "sustain": 0.01,
+        "decay": 0.08,
+        "lowpass": 7000,
+        "gain": 0.4
+      },
+      {
+        "wave": "noise",
+        "freq": 6000,
+        "freq_end": 3000,
+        "attack": 0.001,
+        "sustain": 0.02,
+        "decay": 0.1,
+        "highpass": 2500,
+        "gain": 0.6,
+        "seed": 84
+      }
+    ]
+  },
+  "war_roar": {
+    "volume": 0.6,
+    "layers": [
+      {
+        "wave": "saw",
+        "freq": 160,
+        "freq_end": 110,
+        "attack": 0.02,
+        "sustain": 0.18,
+        "decay": 0.2,
+        "vibrato": [
+          0.6,
+          25
+        ],
+        "lowpass": 1500,
+        "gain": 0.7
+      },
+      {
+        "wave": "noise",
+        "freq": 800,
+        "freq_end": 300,
+        "attack": 0.02,
+        "sustain": 0.12,
+        "decay": 0.2,
+        "lowpass": 1400,
+        "gain": 0.5,
+        "seed": 85
+      }
+    ]
   }
 }
