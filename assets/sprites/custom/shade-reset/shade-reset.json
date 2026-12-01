@@ -1,0 +1,25 @@
+{
+  "frames": 12,
+  "frame_size": [
+    112,
+    112
+  ],
+  "fps": 14.0,
+  "loop": false,
+  "anchor": [
+    56.0,
+    56.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "cast",
+      "start": 0,
+      "frames": 12,
+      "fps": 14.0,
+      "loop": false
+    }
+  ],
+  "px_scale": 0.5,
+  "source": "sprite-lab/sprites/shade-reset"
+}

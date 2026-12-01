@@ -1084,5 +1084,115 @@
         "seed": 85
       }
     ]
+  },
+  "leaf_ward": {
+    "volume": 0.4,
+    "layers": [
+      {
+        "wave": "noise",
+        "freq": 2500,
+        "freq_end": 4000,
+        "attack": 0.03,
+        "sustain": 0.12,
+        "decay": 0.15,
+        "highpass": 1500,
+        "lowpass": 6000,
+        "gain": 0.6,
+        "seed": 91
+      },
+      {
+        "wave": "sine",
+        "freq": 660,
+        "freq_end": 880,
+        "attack": 0.02,
+        "sustain": 0.05,
+        "decay": 0.12,
+        "gain": 0.35
+      }
+    ]
+  },
+  "hunt_pulse": {
+    "volume": 0.5,
+    "layers": [
+      {
+        "wave": "sine",
+        "freq": 180,
+        "freq_end": 90,
+        "attack": 0.001,
+        "sustain": 0.03,
+        "decay": 0.1,
+        "punch": 0.5
+      },
+      {
+        "wave": "sine",
+        "freq": 180,
+        "freq_end": 90,
+        "attack": 0.18,
+        "sustain": 0.03,
+        "decay": 0.1,
+        "punch": 0.5,
+        "gain": 0.8
+      }
+    ]
+  },
+  "shade_step": {
+    "volume": 0.45,
+    "layers": [
+      {
+        "wave": "noise",
+        "freq": 800,
+        "freq_end": 3000,
+        "attack": 0.01,
+        "sustain": 0.05,
+        "decay": 0.12,
+        "highpass": 500,
+        "lowpass": 3500,
+        "gain": 0.7,
+        "seed": 92
+      },
+      {
+        "wave": "triangle",
+        "freq": 300,
+        "freq_end": 160,
+        "attack": 0.005,
+        "sustain": 0.04,
+        "decay": 0.1,
+        "gain": 0.4
+      }
+    ]
+  },
+  "shade_reset": {
+    "volume": 0.45,
+    "layers": [
+      {
+        "wave": "square",
+        "duty": 0.2,
+        "freq": 1500,
+        "attack": 0.001,
+        "sustain": 0.01,
+        "decay": 0.04,
+        "lowpass": 5000,
+        "gain": 0.5
+      },
+      {
+        "wave": "square",
+        "duty": 0.2,
+        "freq": 1100,
+        "attack": 0.09,
+        "sustain": 0.01,
+        "decay": 0.04,
+        "lowpass": 5000,
+        "gain": 0.5
+      },
+      {
+        "wave": "sine",
+        "freq": 500,
+        "freq_end": 900,
+        "attack": 0.05,
+        "sustain": 0.08,
+        "decay": 0.12,
+        "gain": 0.4
+      }
+    ]
   }
 }

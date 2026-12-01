@@ -2168,6 +2168,8 @@ func _item_fx(sp: Dictionary) -> void:
 	var sprite := String(sp.get("fx", ""))
 	if sprite != "":
 		_add_fx(sprite, "cast", _sprite_scale, 0.0, -1.0)   # the hero's scale (2026-11-22: was 1); follows the hero (2026-11-23: Vĩnh cửu stayed behind)
+	if String(sp.get("proc_sfx", "")) != "":   # the buff cards' own sound when they fire (2026-12-01)
+		Sfx.play(String(sp["proc_sfx"]))
 
 
 ## Bàn thạch spends its single charge: the stone shell cracks and flies apart.

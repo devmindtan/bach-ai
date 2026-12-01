@@ -393,11 +393,12 @@
       "desc": "Mỗi lần lướt: Rune tốc độ 2 giây.",
       "special": {
         "kind": "dash_proc",
-        "fx": "ward-wind",
+        "fx": "shade-step",
         "buff": "haste_rune",
         "time": 2.0,
         "name": "Bước ảnh",
-        "desc": "Mỗi lần lướt: Rune tốc độ 2 giây."
+        "desc": "Mỗi lần lướt: Rune tốc độ 2 giây.",
+        "proc_sfx": "shade_step"
       },
       "effects": {},
       "unique": true
@@ -412,12 +413,13 @@
       "desc": "Mỗi 18 quái hạ được: giáp ảo +12 trong 3 giây.",
       "special": {
         "kind": "kill_proc",
-        "fx": "ward-wind",
+        "fx": "prey-shroud",
         "every_kills": 18,
         "buff": "phantom_ward",
         "time": 3.0,
         "name": "Săn mồi",
-        "desc": "Mỗi 18 quái hạ được: giáp ảo +12 trong 3 giây."
+        "desc": "Mỗi 18 quái hạ được: giáp ảo +12 trong 3 giây.",
+        "proc_sfx": "shade_step"
       },
       "effects": {},
       "unique": true
@@ -495,10 +497,11 @@
       "desc": "Mỗi lần lướt: mọi chiêu hồi chiêu xong ngay.",
       "special": {
         "kind": "dash_proc",
-        "fx": "ward-reset",
+        "fx": "shade-reset",
         "reset_cd": true,
         "name": "Ảnh tốc",
-        "desc": "Mỗi lần lướt: mọi chiêu hồi chiêu xong ngay."
+        "desc": "Mỗi lần lướt: mọi chiêu hồi chiêu xong ngay.",
+        "proc_sfx": "shade_reset"
       },
       "effects": {},
       "unique": true

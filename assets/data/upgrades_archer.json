@@ -360,12 +360,13 @@
       "desc": "Mỗi 21 quái hạ được: Ngọc sức mạnh 5 giây.",
       "special": {
         "kind": "kill_proc",
-        "fx": "ward-haste",
+        "fx": "hunt-pulse",
         "every_kills": 21,
         "buff": "power_orb",
         "time": 5.0,
         "name": "Nhịp săn",
-        "desc": "Mỗi 21 quái hạ được: Ngọc sức mạnh 5 giây."
+        "desc": "Mỗi 21 quái hạ được: Ngọc sức mạnh 5 giây.",
+        "proc_sfx": "hunt_pulse"
       },
       "effects": {},
       "unique": true
@@ -385,7 +386,9 @@
         "time": 3.0,
         "cooldown": 6.0,
         "name": "Áo lá",
-        "desc": "Đứng yên 1,2 giây: giáp ảo +12 trong 3 giây (6 giây một lần)."
+        "desc": "Đứng yên 1,2 giây: giáp ảo +12 trong 3 giây (6 giây một lần).",
+        "fx": "leaf-ward",
+        "proc_sfx": "leaf_ward"
       },
       "effects": {},
       "unique": true
