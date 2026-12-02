@@ -5537,7 +5537,7 @@
         },
         {
           "id": "wide",
-          "name": "Tia lớn",
+          "name": "Vầng rộng",
           "desc": "Vùng +12% mỗi cấp.",
           "col": 0,
           "row": 1,
@@ -5607,8 +5607,8 @@
         },
         {
           "id": "more",
-          "name": "Thêm tia",
-          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
+          "name": "Thêm nhịp",
+          "desc": "Bùng thêm 1 lần mỗi lần ra chiêu.",
           "col": 2,
           "row": 2,
           "max_rank": 1,
@@ -5624,8 +5624,8 @@
         },
         {
           "id": "ks_a",
-          "name": "Tách ba",
-          "desc": "Thêm 2 đạn bay xoè quạt, mỗi đạn −30% sát thương.",
+          "name": "Vầng lớn",
+          "desc": "Vùng +40%, hồi chiêu +15%.",
           "col": 0,
           "row": 3,
           "max_rank": 1,
@@ -5639,18 +5639,18 @@
             "ks_b"
           ],
           "effects": {
-            "skill_count.solar_ray": {
-              "add": 2
+            "skill_area.solar_ray": {
+              "mul": 0.4
             },
-            "skill_damage.solar_ray": {
-              "mul": -0.3
+            "skill_cd.solar_ray": {
+              "mul": 0.15
             }
           }
         },
         {
           "id": "ks_b",
-          "name": "Nảy đạn",
-          "desc": "Trúng quái thì nảy tiếp sang 2 quái gần đó.",
+          "name": "Hút máu",
+          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -5665,7 +5665,7 @@
           ],
           "effects": {},
           "mods": {
-            "bounce": 2
+            "leech": 0.1
           }
         }
       ]

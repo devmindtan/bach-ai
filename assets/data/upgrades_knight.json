@@ -251,8 +251,8 @@
     {
       "id": "solar_ray",
       "kind": "skill",
-      "name": "Thái dương xạ",
-      "desc": "Bắn tia nắng xuyên qua 5 quái, gây bỏng. Mỗi cấp: +25% sát thương. Cấp 3: 2 tia; cấp 5: 3 tia.",
+      "name": "Kiếm mặt trời",
+      "desc": "Giơ kiếm gọi mặt trời: vầng nắng bùng lên quanh người rồi nổ thành vòng lửa, gây sát thương lớn và thiêu đốt mọi quái gần. Mỗi cấp: +25% sát thương. Cấp 4: bùng 2 lần.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -786,45 +786,36 @@
       "crowd_radius": 70.0
     },
     "solar_ray": {
-      "sprite": "solar-ray",
+      "sprite": "sun-blade",
       "tier_sprites": [
-        "solar-ray",
-        "solar-ray-ii",
-        "solar-ray-iii",
-        "solar-ray-iv",
-        "solar-ray-v"
+        "sun-blade",
+        "sun-blade-ii",
+        "sun-blade-iii",
+        "sun-blade-iv",
+        "sun-blade-v"
       ],
-      "cast": "projectile",
-      "anim_prefix": "fly_",
-      "impact": "impact",
-      "damage_mul": 1.4,
-      "size_mul": 1.0,
-      "cooldown": 3.0,
-      "speed": 460.0,
-      "pierce": 5,
-      "duration": 1.4,
+      "cast": "self",
+      "anim": "burst",
+      "damage_mul": 2.4,
+      "size_mul": 1.4,
+      "cooldown": 5.0,
+      "knockback": 120.0,
       "count": [
         1,
         1,
+        1,
         2,
-        2,
-        3
+        2
       ],
       "on_hit": [
         {
           "from": 1,
           "status": "burn",
-          "dps_mul": 0.25,
-          "time": 2.0
+          "dps_mul": 0.3,
+          "time": 2.5
         }
       ],
-      "impact_tiers": [
-        "solar-ray-impact-i",
-        "solar-ray-impact-ii",
-        "solar-ray-impact-iii",
-        "solar-ray-impact-iv",
-        "solar-ray-impact-v"
-      ]
+      "under_hero": true
     },
     "god_hammer": {
       "sprite": "war-hammer-strike",
