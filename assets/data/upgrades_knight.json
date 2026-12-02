@@ -201,7 +201,7 @@
       "id": "holy_column",
       "kind": "skill",
       "name": "Cột thánh quang",
-      "desc": "Ấn thánh hiện dưới chỗ quái đông nhất rồi cột sáng giáng xuống. Mỗi cấp: +20% sát thương; cấp 3: 2 cột; cấp 5: 3 cột. Cấp 2: gây bỏng.",
+      "desc": "Ấn thánh hiện dưới chỗ quái đông nhất rồi cột sáng giáng xuống, quái trúng bị chói (sát thương chạm giảm) và nổ sáng khi hết ấn. Mỗi cấp: +20% sát thương. Cấp 2: 2 cột; cấp 4: 3 cột; cấp 5: 4 cột.",
       "max_level": 5,
       "weight": 2,
       "effects": {

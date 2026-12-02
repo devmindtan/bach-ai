@@ -397,3 +397,24 @@ func test_king_slime_stomps_only_and_rages_red() -> void:
 	_check(float(k.get("rage_jump_every", 99.0)) < float(k.get("jump_every", 0.0)), "rage stomps come faster")
 	var rs := String(k.get("rage_sprite", ""))
 	_check(rs != "" and FileAccess.file_exists("res://assets/sprites/custom/%s/%s.json" % [rs, rs]), "king_slime has its red rage sprite")
+
+
+func test_skill_descriptions_state_the_real_counts() -> void:
+	# User 2026-12-02: "mô tả đúng các skill nó sẽ thực hiện khi ở trong trận". A card that says "Cấp N: K …"
+	# must cast K times at level N (Cột thánh quang and Sét đánh said 3 at level 5, the data gave 4).
+	var re := RegEx.create_from_string("[Cc]ấp (\\d): (\\d)(?![\\d,])")
+	var classes := GameData.load_json(DATA + "classes.json")
+	for cid: String in classes:
+		if cid.begins_with("_"):
+			continue
+		var pool := GameData.load_json(DATA + String(classes[cid].get("upgrades", "")))
+		var skills: Dictionary = pool.get("skills", {})
+		for u: Dictionary in pool.get("upgrades", []):
+			var ts: Variant = skills.get(String(u["id"]))
+			if not ts is Dictionary or not (ts as Dictionary).get("count") is Array:
+				continue
+			var counts: Array = ts["count"]
+			for m: RegExMatch in re.search_all(String(u.get("desc", ""))):
+				var lv := int(m.get_string(1))
+				_check(lv >= 1 and lv <= counts.size() and int(counts[lv - 1]) == int(m.get_string(2)),
+					"%s/%s: desc says \"%s\" but count is %s" % [cid, u["id"], m.get_string(0), counts])

@@ -56,7 +56,7 @@
       "id": "lightning",
       "kind": "skill",
       "name": "Sét đánh",
-      "desc": "Sét giáng xuống quái ngẫu nhiên gần đó, gây giật điện: quái mang dấu sẽ bị lan khi có cú giật sau (dưới nửa sát thương). Mỗi cấp: +20% sát thương; cấp 3: 2 tia sét; cấp 5: 3 tia.",
+      "desc": "Sét giáng xuống quái ngẫu nhiên gần đó, gây giật điện: quái mang dấu sẽ bị lan khi có cú giật sau (dưới nửa sát thương). Mỗi cấp: +20% sát thương. Cấp 2: 2 tia sét; cấp 4: 3 tia; cấp 5: 4 tia.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -86,7 +86,7 @@
       "id": "meteor",
       "kind": "skill",
       "name": "Mưa thiên thạch",
-      "desc": "Thiên thạch rơi xuống quái ngẫu nhiên, gây bỏng. Mỗi cấp: +25% sát thương; Cấp 2: 2 viên; cấp 4: 3 viên; cấp 5: 4 viên.",
+      "desc": "Thiên thạch rơi xuống quái ngẫu nhiên, gây bỏng và để lại đất cháy 3 giây. Mỗi cấp: +25% sát thương. Cấp 2: 2 viên; cấp 4: 3 viên; cấp 5: 4 viên.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -104,7 +104,7 @@
       "id": "dash",
       "kind": "skill",
       "name": "Lướt",
-      "desc": "Bấm Space / Shift (tay cầm RB) để lướt theo hướng đang đi: không bị trúng đòn khi lướt, chém quái trên đường. Mỗi cấp: -12% hồi lướt, +20% sát thương. Cấp 3: gây choáng.",
+      "desc": "Bấm Space / Shift (tay cầm RB) để lướt theo hướng đang đi: không bị trúng đòn khi lướt, chém quái trên đường. Mỗi cấp: -12% hồi lướt, +20% sát thương.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -122,7 +122,7 @@
       "id": "void_orb",
       "kind": "skill",
       "name": "Cầu hư không",
-      "desc": "Cầu hư không bay chậm, xuyên qua 8 quái và làm chậm chúng. Mỗi cấp: +25% sát thương, +10% kích thước. Cấp 3: 2 cầu; cấp 5: 3 cầu.",
+      "desc": "Cầu hư không bay chậm, xuyên qua 8 quái, làm chậm và ăn mòn chúng (nhận thêm sát thương). Mỗi cấp: +25% sát thương, +10% kích thước. Cấp 3: 2 cầu; cấp 5: 3 cầu.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -203,7 +203,7 @@
       "id": "chain_lightning",
       "kind": "skill",
       "name": "Xích sét",
-      "desc": "Bắn quả cầu sét vào quái gần nhất; trúng thì nảy sang quái gần đó, gây giật điện. Mỗi cấp: +20% sát thương; số lần nảy 3/3/4/5/6.",
+      "desc": "Bắn quả cầu sét vào quái gần nhất; trúng thì nảy sang quái gần đó, gây giật điện. Mỗi cấp: +20% sát thương; số lần nảy 3/3/4/5/6. Cấp 4: 2 quả cầu.",
       "max_level": 5,
       "weight": 2,
       "effects": {

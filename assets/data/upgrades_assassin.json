@@ -20,7 +20,7 @@
       "id": "dash",
       "kind": "skill",
       "name": "Lướt",
-      "desc": "Bấm Space / Shift (tay cầm RB) để lướt theo hướng đang đi: không bị trúng đòn khi lướt, chém quái trên đường. Mỗi cấp: -12% hồi lướt, +20% sát thương. Cấp 3: gây choáng.",
+      "desc": "Bấm Space / Shift (tay cầm RB) để lướt theo hướng đang đi: không bị trúng đòn khi lướt, chém quái trên đường. Mỗi cấp: -12% hồi lướt, +20% sát thương.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -98,7 +98,7 @@
       "id": "poison_cloud",
       "kind": "skill",
       "name": "Độc vụ",
-      "desc": "Ném bình độc vào chỗ quái đông: vỡ ra thành vũng độc nằm lại vài giây, quái đứng trong đó trúng độc (mất máu theo thời gian), bị ăn mòn (nhận thêm sát thương) và làm chậm. Mỗi cấp: +20% sát thương, vũng rộng và lâu hơn.",
+      "desc": "Ném bình độc vào chỗ quái đông: vỡ ra thành vũng độc nằm lại 3,5 giây, quái đứng trong đó trúng độc (mất máu theo thời gian), bị ăn mòn (nhận thêm sát thương) và làm chậm. Mỗi cấp: +20% sát thương, vũng rộng hơn. Cấp 4: 2 bình.",
       "max_level": 5,
       "weight": 2,
       "effects": {
