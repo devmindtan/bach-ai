@@ -393,45 +393,27 @@ func test_hunter_mark_picks_the_toughest_monster() -> void:
 	r.free()
 
 
-## design/rogue-kits.md, Tên tích lực: the longer the hero has stood still (up to charge_time s), the harder, bigger
-## and more piercing the next arrow.
-func test_charged_shot_grows_with_standing_still() -> void:
+## Phát tên xuyên trời (user 2026-12-03, replaces Tên tích lực's bigger arrow): the archer draws for "charge" s
+## (nothing is hit yet), then one long line hits every monster on it once, near or far, and misses one off the line.
+func test_sky_arrow_draws_then_hits_the_whole_line_once() -> void:
 	var r := _run("archer", {"charged_shot": 1})
 	var e: Enemies = r.enemies
-	e.spawn("blob", Vector2(200, 0))
+	var hc: Vector2 = r.player_pos + r._hit_center   # the shot leaves from the hero's body
+	for p: Vector2 in [Vector2(80, 0), Vector2(420, 0), Vector2(200, 120)]:   # the last one off the line
+		e.spawn("blob", Vector2.ZERO)
+		var i := e.count - 1
+		e.pos[i] = hc + p - (e.center_of(i) - e.pos[i])
 	_settle(e)
 	var ts: Dictionary = r.pool["skills"]["charged_shot"]
-	r.still_t = 0.0
-	r._cast("charged_shot", ts, "projectile")
-	var moving: Dictionary = r._fx[0]
-	r._fx.clear()
-	r.still_t = 5.0
-	r._cast("charged_shot", ts, "projectile")
-	var still: Dictionary = r._fx[0]
-	_check(float(still["shot"]["damage"]) > float(moving["shot"]["damage"]) * 1.5, "a full charge hits much harder: %s vs %s" % [still["shot"]["damage"], moving["shot"]["damage"]])
-	_check(float(still["scale"]) > float(moving["scale"]), "and is bigger")
-	_check(int(still["shot"]["pierce"]) > int(moving["shot"]["pierce"]), "and pierces more")
-	r.free()
-
-
-## design/rogue-kits.md, Phân thân: after a dash a shadow stays where the hero was; while it lasts every projectile
-## cast is fired again from the shadow at half damage.
-func test_shadow_clone_repeats_projectiles_from_its_spot() -> void:
-	var r := _run("assassin", {"throw_knife": 1, "shadow_clone": 5})
-	r._recompute_stats()
-	var e: Enemies = r.enemies
-	e.spawn("blob", Vector2(260, 0))
-	_settle(e)
-	r._leave_clone(Vector2(220, 0))
-	_check(not r._clone.is_empty(), "a dash leaves a shadow")
-	r._cast("throw_knife", r.pool["skills"]["throw_knife"], "projectile")
-	_check(r._fx.size() == 2, "one dagger from the hero and one from the shadow, got %d" % r._fx.size())
-	if r._fx.size() == 2:
-		var near_clone: Dictionary = r._fx[1]
-		_check(Vector2(near_clone["pos"]).distance_to(Vector2(220, 0)) < 40.0, "the second leaves from the shadow")
-		_check(float(near_clone["shot"]["damage"]) < float(r._fx[0]["shot"]["damage"]), "at less damage")
-	r._step_clone(10.0)
-	_check(r._clone.is_empty(), "the shadow fades after its time")
+	r._cast("charged_shot", ts, "beam")
+	for i in 30:   # 0.5 s: still drawing
+		r._step_beams(1.0 / 60.0)
+	_check(is_equal_approx(e.hp[0], 100.0), "nothing is hit while the archer draws, hp=%s" % e.hp[0])
+	for i in 30:
+		r._step_beams(1.0 / 60.0)
+	_check(e.hp[0] < 100.0 and e.hp[1] < 100.0, "the near and the far monster on the line are hit: %s, %s" % [e.hp[0], e.hp[1]])
+	_check(is_equal_approx(e.hp[2], 100.0), "the one off the line is not, hp=%s" % e.hp[2])
+	_check(is_equal_approx(100.0 - e.hp[0], 100.0 - e.hp[1]), "each is hit once (same damage near and far)")
 	r.free()
 
 

@@ -70,6 +70,7 @@ var _mark_sprite := ""   # Đánh dấu's reticle (tier sprite), drawn over the 
 var _clone := {}   # Phân thân (design/rogue-kits.md): {pos, life, face} while the shadow stands
 var _casting_clone := false
 var _clone_pass := false   # this cast is the shadow's (half damage)
+var _beams: Array = []   # Phát tên xuyên trời (user 2026-12-03): {at, dir, t (<0 drawing), sid, dmg, kb, sprite, len, w, fired}
 var _wires: Array = []   # Dây thép (user 2026-12-02): a wire strung between two stakes {a, b, life, cuts, sid, dmg, cd}
 var _traps: Array = []   # Bẫy gai (design/rogue-kits.md): armed traps {pos, sid, life, dmg, sc, sprite, kb, trigger}
 var _pets := {}   # Chim ưng (design/rogue-kits.md): skill id -> {pos, state idle|dive|back, target, dmg, sc, t}
@@ -812,6 +813,7 @@ func _tick(dt: float) -> void:
 	_step_clone(dt)
 	_step_traps(dt)
 	_step_wires(dt)
+	_step_beams(dt)
 	step_zones(dt)
 	if not enemies.hit_pos.is_empty():
 		Sfx.play("hit")
@@ -1406,6 +1408,13 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 					if _traps[j]["sid"] == sid:
 						_traps.remove_at(j)
 						break
+		"beam":
+			# Phát tên xuyên trời (user 2026-12-03): the archer draws for "charge" s, then one long line of light flies
+			# out toward the nearest monster and hits every monster on it once
+			_beams.append({"dir": to_target.normalized() if to_target != Vector2.ZERO else Vector2.RIGHT,
+				"t": -float(ts.get("charge", 0.8)), "sid": sid, "dmg": dmg, "kb": kb, "sprite": sprite, "sc": sc,
+				"len": float(ts.get("beam_len", 520.0)) * range_mul(), "w": float(ts.get("beam_width", 14.0)) * skill_size(sid),
+				"life": float(ts.get("beam_life", 0.45)), "fired": false})
 		"wire":
 			# Dây thép (user 2026-12-02, "bẫy dây giăng"): a wire across the monsters' way, between the hero and the
 			# thickest crowd, square to that line; it lasts and cuts what walks through it until it snaps
@@ -3189,6 +3198,7 @@ func _draw() -> void:
 		_draw_fx(true)
 		_draw_traps()
 		_draw_wires()
+		_draw_beams()
 		_draw_dash_trail(hero)
 		_draw_clone(hero)
 		if poison_t > 0.0:   # standing in poison (user 2026-11-21): a pulsing green tint and rising bubbles
@@ -3525,6 +3535,54 @@ const WIRE_REACH := 12.0      # how close to the wire a monster's centre must co
 
 
 ## Wires: two stakes and a taut steel line between their coils, glinting; the line shivers in its last second.
+func _step_beams(dt: float) -> void:
+	var k := 0
+	while k < _beams.size():
+		var b: Dictionary = _beams[k]
+		b["t"] = float(b["t"]) + dt
+		if float(b["t"]) < 0.0:   # still drawing: the shot leaves from wherever the hero is when it looses
+			b["at"] = player_pos + _hit_center
+			k += 1
+			continue
+		if not bool(b["fired"]):
+			b["fired"] = true
+			b["at"] = player_pos + _hit_center
+			var once := {}
+			var a: Vector2 = b["at"]
+			var step := maxf(6.0, float(b["w"]))
+			var n := int(float(b["len"]) / step)
+			for j in n + 1:   # discs along the line, each monster hit once
+				enemies.hit_circle_once(a + (b["dir"] as Vector2) * (j * step), float(b["w"]), float(b["dmg"]), float(b["kb"]),
+					String(b["sid"]), on_hit(String(b["sid"])), once)
+			Sfx.skill(String(b["sid"]))
+		if float(b["t"]) >= float(b["life"]):
+			_beams.remove_at(k)
+			continue
+		k += 1
+
+
+func _draw_beams() -> void:
+	for b: Dictionary in _beams:
+		var sh: SpriteSheet = sheets.get(String(b["sprite"]))
+		if sh == null:
+			continue
+		var sc := float(b["sc"]) * float(sh.meta.get("px_scale", 1.0))
+		var a: Vector2 = b.get("at", player_pos + _hit_center)
+		if float(b["t"]) < 0.0:   # the draw: light closing in round the bow
+			var ct := sh.duration("charge") + float(b["t"])
+			sh.draw(self, "charge", maxf(0.0, ct), a, sc)
+			continue
+		var d: Vector2 = b["dir"]
+		var seg := float(sh.frame_size.x) * sc
+		var n := int(ceil(float(b["len"]) / seg))
+		var fade := clampf((float(b["life"]) - float(b["t"])) / 0.2, 0.0, 1.0)
+		draw_set_transform(a, d.angle(), Vector2.ONE)
+		for j in n:
+			sh.draw(self, "beam", float(b["t"]), Vector2(seg * (j + 0.5), 0), sc, false, Color(1, 1, 1, fade))
+		sh.draw(self, "head", float(b["t"]), Vector2(float(b["len"]), 0), sc, false, Color(1, 1, 1, fade))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 func _draw_wires() -> void:
 	var post: SpriteSheet = sheets.get(String(pool.get("skills", {}).get(String(_wires[0]["sid"]) if not _wires.is_empty() else "", {}).get("post_sprite", "wire-post")))
 	for w: Dictionary in _wires:

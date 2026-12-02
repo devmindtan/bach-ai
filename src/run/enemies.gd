@@ -1365,6 +1365,16 @@ func hp_frac(i: int) -> float:
 	return clampf(hp[i] / maxf(1.0, hp_cap[i]), 0.0, 1.0)
 
 
+## Like hit_circle, but monsters whose uid is in [param once] are skipped and each one hit is added (a long line of
+## discs, Phát tên xuyên trời, hits each monster once).
+func hit_circle_once(center: Vector2, radius: float, damage: float, knockback: float, source: String, effects: Array, once: Dictionary) -> int:
+	var hb := SpriteHitbox.new()
+	hb.shape = "circle"
+	hb.center = center
+	hb.radius = radius
+	return hit_box(hb, damage, knockback, source, effects, once)
+
+
 ## Damages every living monster within [param radius] of [param center].
 func hit_circle(center: Vector2, radius: float, damage: float, knockback := 90.0, source := "", effects: Array = []) -> int:
 	return hit_arc(center, Vector2.RIGHT, radius, PI, damage, knockback, source, effects)

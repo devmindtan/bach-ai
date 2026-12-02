@@ -1,0 +1,78 @@
+{
+  "frames": 20,
+  "frame_size": [
+    96,
+    96
+  ],
+  "fps": 10.0,
+  "loop": true,
+  "anchor": [
+    48.0,
+    48.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "charge",
+      "start": 0,
+      "frames": 8,
+      "fps": 10.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "circle",
+        "center": [
+          48.0,
+          48.0
+        ],
+        "active": [
+          0,
+          0
+        ],
+        "radius": 54.0,
+        "inner": 0.0
+      }
+    },
+    {
+      "name": "beam",
+      "start": 8,
+      "frames": 6,
+      "fps": 16.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          48.0,
+          49.0
+        ],
+        "active": [
+          0,
+          5
+        ],
+        "half_w": 48.0,
+        "half_h": 17.0
+      }
+    },
+    {
+      "name": "head",
+      "start": 14,
+      "frames": 6,
+      "fps": 16.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "circle",
+        "center": [
+          48.0,
+          48.0
+        ],
+        "active": [
+          0,
+          0
+        ],
+        "radius": 39.0,
+        "inner": 0.0
+      }
+    }
+  ],
+  "px_scale": 0.5,
+  "source": "sprite-lab/sprites/sky-arrow-iv"
+}
