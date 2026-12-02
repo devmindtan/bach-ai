@@ -1145,6 +1145,9 @@ func show_end(won: bool) -> void:
 	body.add_child(_end_side(won, rr, total))
 	body.add_child(_end_tabs(report))
 
+	var gap := Control.new()   # the buttons stand apart from the report
+	gap.custom_minimum_size = Vector2(0, 6)
+	root.add_child(gap)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 16)
@@ -1170,14 +1173,14 @@ func show_end(won: bool) -> void:
 func _end_side(won: bool, rr: Dictionary, total: float) -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
-	v.custom_minimum_size = Vector2(300, 0)
+	v.custom_minimum_size = Vector2(320, 0)
 	v.add_child(_label("TRẬN NÀY", 15, BORDER))
 	var t := int(run.clock)
 	for st in [["clock", "Thời gian", "%02d:%02d" % [t / 60, t % 60]], ["star", "Cấp", str(run.level)],
 			["skull", "Quái hạ", str(run.enemies.total_kills)], ["sword", "Tổng sát thương", str(roundi(total))],
 			["heart", "Sát thương nhận", str(roundi(run.damage_taken))], ["regen", "Máu đã hồi", str(roundi(run.healed))]]:
 		var row := HBoxContainer.new()
-		row.custom_minimum_size = Vector2(0, 34)
+		row.custom_minimum_size = Vector2(0, 30)   # 30 (was 34): room for the gear tiles (user 2026-12-02: chật)
 		row.add_theme_constant_override("separation", 10)
 		var ic := TextureRect.new()
 		ic.texture = UiIcons.texture(String(st[0]))
@@ -1225,17 +1228,13 @@ func _end_side(won: bool, rr: Dictionary, total: float) -> VBoxContainer:
 		grid.add_child(_end_tile(String(tl[0]), String(tl[1]), String(tl[2]), PIP_EDGE))
 	if bool(rr.get("endless_record", false)):
 		v.add_child(_label("Kỷ lục mới!", 16, BORDER))
-	var gear := VBoxContainer.new()   # won gear: its own column of tiles, 6 px apart and below the reward grid
-	gear.add_theme_constant_override("separation", 6)
-	v.add_child(gear)
-	if not run.won_items.is_empty():
-		gear.add_child(Control.new())
+	# won gear joins the same two-column grid, framed in its rarity colour (user 2026-12-02: one tile per row
+	# pushed the column into the buttons); the name alone, the frame says it is gear
 	for id: String in run.won_items:
 		var d: Dictionary = run.profile.defs.get(id, {})
-		var gt := _end_tile(String(d.get("icon", id)), String(d.get("name", id)), "trang bị", RARITY.get(String(d.get("rarity", "common")), TEXT))
-		gt.custom_minimum_size = Vector2(300, 34)
+		var gt := _end_tile(String(d.get("icon", id)), String(d.get("name", id)), "", RARITY.get(String(d.get("rarity", "common")), TEXT))
 		Tip.attach(gt, String(d.get("name", id)), String(d.get("desc", "")))
-		gear.add_child(gt)
+		grid.add_child(gt)
 	return v
 
 
@@ -1249,7 +1248,7 @@ func _end_tile(icon: String, value: String, caption: String, edge: Color) -> Pan
 	sb.content_margin_top = 5
 	sb.content_margin_bottom = 5
 	p.add_theme_stylebox_override("panel", sb)
-	p.custom_minimum_size = Vector2(147, 34)
+	p.custom_minimum_size = Vector2(157, 34)
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
@@ -1265,9 +1264,10 @@ func _end_tile(icon: String, value: String, caption: String, edge: Color) -> Pan
 	val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	val.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(val)
-	var cap := _label(caption, 12, MUTED)
-	cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(cap)
+	if caption != "":
+		var cap := _label(caption, 13, MUTED)
+		cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(cap)
 	return p
 
 
