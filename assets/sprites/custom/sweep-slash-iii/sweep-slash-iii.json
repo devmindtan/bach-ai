@@ -28,8 +28,8 @@
           1,
           4
         ],
-        "radius": 77.0,
-        "inner": 51.0,
+        "radius": 80.0,
+        "inner": 34.0,
         "dir_deg": 0.0,
         "half_angle_deg": 87.0
       }
@@ -50,8 +50,8 @@
           1,
           4
         ],
-        "radius": 77.0,
-        "inner": 51.0,
+        "radius": 79.0,
+        "inner": 33.0,
         "dir_deg": 45.0,
         "half_angle_deg": 88.0
       }
@@ -72,8 +72,8 @@
           1,
           4
         ],
-        "radius": 76.0,
-        "inner": 50.0,
+        "radius": 80.0,
+        "inner": 34.0,
         "dir_deg": 90.0,
         "half_angle_deg": 87.0
       }
@@ -94,8 +94,8 @@
           1,
           4
         ],
-        "radius": 77.0,
-        "inner": 50.0,
+        "radius": 79.0,
+        "inner": 33.0,
         "dir_deg": 135.0,
         "half_angle_deg": 88.0
       }
@@ -116,8 +116,8 @@
           1,
           4
         ],
-        "radius": 77.0,
-        "inner": 50.0,
+        "radius": 79.0,
+        "inner": 34.0,
         "dir_deg": 180.0,
         "half_angle_deg": 88.0
       }
@@ -138,10 +138,10 @@
           1,
           4
         ],
-        "radius": 78.0,
-        "inner": 50.0,
+        "radius": 79.0,
+        "inner": 33.0,
         "dir_deg": 225.0,
-        "half_angle_deg": 89.0
+        "half_angle_deg": 88.0
       }
     },
     {
@@ -160,8 +160,8 @@
           1,
           4
         ],
-        "radius": 77.0,
-        "inner": 50.0,
+        "radius": 80.0,
+        "inner": 34.0,
         "dir_deg": 270.0,
         "half_angle_deg": 88.0
       }
@@ -182,8 +182,8 @@
           1,
           4
         ],
-        "radius": 78.0,
-        "inner": 50.0,
+        "radius": 79.0,
+        "inner": 33.0,
         "dir_deg": 315.0,
         "half_angle_deg": 88.0
       }
