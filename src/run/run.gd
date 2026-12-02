@@ -1335,8 +1335,8 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 					var probe := SpriteHitbox.of(sheets.get(sprite), anim, Vector2.ZERO, sc)
 					if probe != null:
 						aim -= probe.center
-				var nfx := _add_fx(sprite, anim, sc, dmg, -1.0, aim, sid, kb)
-				if ts.has("rehit") and not nfx.is_empty():   # Liên trảm: each cut of the combo hits once
+				var nfx := _add_fx(sprite, anim, sc, dmg, float(ts.get("duration", -1.0)), aim, sid, kb)
+				if ts.has("rehit") and not nfx.is_empty():   # Tường lửa: hits again every rehit s while it lasts
 					nfx["rehit"] = float(ts["rehit"])
 		"mark":
 			# Đánh dấu: keep the mark on a living monster in reach; else move it to the one with the most hp
@@ -1410,7 +1410,9 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 				near.resize(60)
 			var pts: Array = near.map(func(i: int) -> Vector2: return enemies.pos[i])
 			for j: int in crowd_pick(pts, float(ts.get("crowd_radius", 60.0)), _skill_count(sid, ts)):
-				_add_fx(sprite, String(ts.get("anim", "burst")), sc, dmg, -1.0, pts[j], sid, kb)
+				var cfx := _add_fx(sprite, String(ts.get("anim", "burst")), sc, dmg, float(ts.get("duration", -1.0)), pts[j], sid, kb)
+				if ts.has("rehit") and not cfx.is_empty():   # Hố đen: grinds what it holds every rehit s
+					cfx["rehit"] = float(ts["rehit"])
 		"projectile":
 			# fired at the nearest monster; several fan out 12 degrees apart
 			var n := _skill_count(sid, ts)

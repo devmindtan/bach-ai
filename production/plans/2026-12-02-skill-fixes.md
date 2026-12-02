@@ -17,8 +17,8 @@ Không build/tag khi chưa được yêu cầu.
 
 | # | Việc | Trạng thái |
 |---|---|---|
-| M1 | **Tường lửa**: nằm ngang (không dọc), tồn tại một lúc, sát thương duy trì + thiêu đốt | chưa làm |
-| M2 | **Hố đen**: ngoài sát thương, hút quái vào tâm suốt thời gian tồn tại | chưa làm |
+| M1 | **Tường lửa**: nằm ngang (không dọc), tồn tại một lúc, sát thương duy trì + thiêu đốt | xong |
+| M2 | **Hố đen**: ngoài sát thương, hút quái vào tâm suốt thời gian tồn tại | xong |
 
 ## Cung thủ / Sát thủ
 

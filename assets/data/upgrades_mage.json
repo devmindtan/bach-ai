@@ -218,7 +218,7 @@
       "id": "fire_wall",
       "kind": "skill",
       "name": "Tường lửa",
-      "desc": "Dựng một bức tường lửa ngay chỗ quái gần nhất; tắt đi thì để lại đất cháy vài giây, gây bỏng quái đi qua. Mỗi cấp: +20% sát thương, +6% vùng. Cấp 3: 2 tường; cấp 5: 3 tường.",
+      "desc": "Dựng một bức tường lửa nằm ngang ngay chỗ quái gần nhất, cháy khoảng 2,5 giây: quái trong tường bị thiêu mỗi nửa giây và bị bỏng. Mỗi cấp: +20% sát thương, +6% vùng. Cấp 3: 2 tường; cấp 5: 3 tường.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -236,7 +236,7 @@
       "id": "black_hole",
       "kind": "skill",
       "name": "Hố đen",
-      "desc": "Mở một hố đen ở chỗ quái đông nhất: hút quái quanh đó vào tâm và nghiền chúng gần 1 giây rồi sụp đổ (trùm không bị hút). Mỗi cấp: +25% sát thương, hút mạnh hơn. Cấp 4: 2 hố.",
+      "desc": "Mở một hố đen ở chỗ quái đông nhất khoảng 2,5 giây: suốt thời gian đó hút quái quanh đó vào tâm và nghiền chúng mỗi nửa giây, rồi sụp đổ (trùm không bị hút). Mỗi cấp: +25% sát thương, hút mạnh hơn. Cấp 4: 2 hố.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -1002,9 +1002,9 @@
       "cast": "nearest",
       "at_target": true,
       "anim": "burst",
-      "damage_mul": 0.9,
+      "damage_mul": 0.35,
       "size_mul": 1.0,
-      "cooldown": 4.5,
+      "cooldown": 5.0,
       "cast_range": 260.0,
       "count": [
         1,
@@ -1013,32 +1013,31 @@
         2,
         3
       ],
-      "knockback": 30.0,
-      "zone": {
-        "kind": "burn",
-        "sprite": "scorch",
-        "time": 3.0,
-        "radius_mul": 0.9,
-        "tick": 0.5,
-        "burn": {
-          "time": 1.0,
-          "dps_mul": 0.15
-        }
-      },
+      "knockback": 0.0,
       "tier_sprites": [
         "fire-wall",
         "fire-wall-ii",
         "fire-wall-iii",
         "fire-wall-iv",
         "fire-wall-v"
-      ]
+      ],
+      "rehit": 0.5,
+      "on_hit": [
+        {
+          "from": 1,
+          "status": "burn",
+          "time": 2.0,
+          "dps_mul": 0.15
+        }
+      ],
+      "duration": 2.5
     },
     "black_hole": {
       "sprite": "black-hole",
       "cast": "crowd",
       "crowd_radius": 80.0,
       "anim": "burst",
-      "damage_mul": 1.1,
+      "damage_mul": 0.4,
       "size_mul": 1.0,
       "cooldown": 8.0,
       "cast_range": 320.0,
@@ -1053,7 +1052,8 @@
       "zone": {
         "kind": "pull",
         "strength": 110.0,
-        "radius_mul": 2.0
+        "radius_mul": 2.0,
+        "time": 2.5
       },
       "tier_sprites": [
         "black-hole",
@@ -1061,7 +1061,9 @@
         "black-hole-iii",
         "black-hole-iv",
         "black-hole-v"
-      ]
+      ],
+      "rehit": 0.5,
+      "duration": 2.5
     }
   }
 }
