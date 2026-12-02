@@ -266,7 +266,7 @@
   {
    "id": "poison_cloud",
    "class": "assassin",
-   "start": 392,
+   "start": 30,
    "frames": 60,
    "step": 4,
    "args": [
@@ -302,7 +302,7 @@
   {
    "id": "black_hole",
    "class": "mage",
-   "start": 470,
+   "start": 30,
    "frames": 60,
    "step": 3,
    "args": [
