@@ -28,10 +28,10 @@
           2,
           7
         ],
-        "radius": 91.0,
-        "inner": 14.0,
+        "radius": 94.0,
+        "inner": 12.0,
         "dir_deg": 0.0,
-        "half_angle_deg": 35.0
+        "half_angle_deg": 42.0
       }
     },
     {
@@ -50,10 +50,10 @@
           2,
           7
         ],
-        "radius": 91.0,
-        "inner": 14.0,
+        "radius": 94.0,
+        "inner": 11.0,
         "dir_deg": 45.0,
-        "half_angle_deg": 35.0
+        "half_angle_deg": 40.0
       }
     },
     {
@@ -72,10 +72,10 @@
           2,
           7
         ],
-        "radius": 91.0,
-        "inner": 14.0,
+        "radius": 94.0,
+        "inner": 12.0,
         "dir_deg": 90.0,
-        "half_angle_deg": 35.0
+        "half_angle_deg": 42.0
       }
     },
     {
@@ -94,10 +94,10 @@
           2,
           7
         ],
-        "radius": 91.0,
-        "inner": 13.0,
+        "radius": 93.0,
+        "inner": 10.0,
         "dir_deg": 135.0,
-        "half_angle_deg": 34.0
+        "half_angle_deg": 40.0
       }
     },
     {
@@ -116,10 +116,10 @@
           2,
           7
         ],
-        "radius": 90.0,
-        "inner": 13.0,
+        "radius": 93.0,
+        "inner": 11.0,
         "dir_deg": 180.0,
-        "half_angle_deg": 35.0
+        "half_angle_deg": 42.0
       }
     },
     {
@@ -138,10 +138,10 @@
           2,
           7
         ],
-        "radius": 90.0,
-        "inner": 12.0,
+        "radius": 92.0,
+        "inner": 10.0,
         "dir_deg": 225.0,
-        "half_angle_deg": 35.0
+        "half_angle_deg": 40.0
       }
     },
     {
@@ -160,10 +160,10 @@
           2,
           7
         ],
-        "radius": 90.0,
-        "inner": 13.0,
+        "radius": 93.0,
+        "inner": 11.0,
         "dir_deg": 270.0,
-        "half_angle_deg": 35.0
+        "half_angle_deg": 42.0
       }
     },
     {
@@ -182,10 +182,10 @@
           2,
           7
         ],
-        "radius": 91.0,
-        "inner": 13.0,
+        "radius": 93.0,
+        "inner": 10.0,
         "dir_deg": 315.0,
-        "half_angle_deg": 34.0
+        "half_angle_deg": 40.0
       }
     }
   ],
