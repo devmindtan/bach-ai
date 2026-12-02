@@ -1,5 +1,5 @@
 {
-  "frames": 6,
+  "frames": 8,
   "frame_size": [
     96,
     96
@@ -15,7 +15,7 @@
     {
       "name": "loop",
       "start": 0,
-      "frames": 6,
+      "frames": 8,
       "fps": 8.0,
       "loop": true
     }

@@ -1843,6 +1843,7 @@ func step_zones(dt: float) -> void:
 			if float(z["tick"]) <= 0.0:
 				z["tick"] = float(zd.get("tick", 0.5))
 				for i in enemies.living_within(c, float(z["r"])):
+					enemies.apply_status(i, "poison", zd.get("poison", {"time": 1.5, "dps_mul": 0.4}), float(z["dmg"]), String(z["src"]))   # user 2026-12-02: it poisons
 					enemies.apply_status(i, "corrode", {}, float(z["dmg"]), String(z["src"]))
 					enemies.apply_status(i, "slow", zd.get("slow", {"mul": 0.6, "time": 0.7}), float(z["dmg"]), String(z["src"]))
 		elif z["kind"] == "pulse":

@@ -274,6 +274,18 @@
     "--crowd=24",
     "--monster-hp=15"
    ]
+  },
+  {
+   "id": "poison_cloud",
+   "class": "assassin",
+   "start": 392,
+   "frames": 60,
+   "step": 4,
+   "args": [
+    "--skills=poison_cloud:1",
+    "--crowd=24",
+    "--monster-hp=5000"
+   ]
   }
  ]
 }

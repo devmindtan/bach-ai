@@ -83,6 +83,16 @@
       "burst_at": 2,
       "burst_radius": 56.0,
       "burst_sprite": "shadow-burst"
+    },
+    "poison": {
+      "name": "Trúng độc",
+      "sprite": "status-poison",
+      "at": "body",
+      "tint": "#c8ffb0",
+      "desc": "Quái trúng độc, mất máu mỗi 0,5 giây.",
+      "tile": true,
+      "alpha": 0.7,
+      "priority": 3
     }
   },
   "max_shown": 2,

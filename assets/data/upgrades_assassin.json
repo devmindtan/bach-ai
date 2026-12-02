@@ -98,7 +98,7 @@
       "id": "poison_cloud",
       "kind": "skill",
       "name": "Độc vụ",
-      "desc": "Ném bình độc vào chỗ quái đông: vỡ ra thành vũng độc nằm lại vài giây, quái đứng trong đó bị ăn mòn (nhận thêm sát thương) và làm chậm. Mỗi cấp: +20% sát thương, vũng rộng và lâu hơn.",
+      "desc": "Ném bình độc vào chỗ quái đông: vỡ ra thành vũng độc nằm lại vài giây, quái đứng trong đó trúng độc (mất máu theo thời gian), bị ăn mòn (nhận thêm sát thương) và làm chậm. Mỗi cấp: +20% sát thương, vũng rộng và lâu hơn.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -728,11 +728,15 @@
           "poison-pool-v"
         ],
         "time": 3.5,
-        "radius_mul": 1.0,
+        "radius_mul": 1.5,
         "tick": 0.5,
         "slow": {
           "mul": 0.6,
           "time": 0.7
+        },
+        "poison": {
+          "time": 1.5,
+          "dps_mul": 0.4
         }
       }
     },

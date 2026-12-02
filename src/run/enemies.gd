@@ -44,6 +44,8 @@ var freeze_t := PackedFloat32Array()   # frozen: same as stunned, drawn in ice
 var bleed_t := PackedFloat32Array()
 var bleed_dps := PackedFloat32Array()
 var burn_t := PackedFloat32Array()
+var poison_t := PackedFloat32Array()   # Độc vụ (user 2026-12-02): poison, damage over time
+var poison_dps := PackedFloat32Array()
 var shock_t := PackedFloat32Array()   # shock mark: a later shock hit arcs here
 var tongue_t := PackedFloat32Array()   # Cóc Độc Bào Tử tongue: > 0 aiming s left, < 0 shooting (s since), 0 none
 var tongue_len := PackedFloat32Array()  # how far the tongue reaches now
@@ -69,6 +71,7 @@ var reaction_mul := 1.0              # Lưu tinh: a special card's boost to reac
 var reactions_by := {}                 # reaction id -> times set off this run (end report, tests)
 var status_fx: Array = []              # [sprite, world pos] bursts this step; the run draws and clears them
 var burn_src := PackedStringArray()
+var poison_src := PackedStringArray()
 const DOT_TICK := 0.5
 ## Shock arcs since the last drain (pairs of points, for the run to draw).
 var shock_lines := PackedVector2Array()
@@ -257,7 +260,7 @@ func _init(monsters: Dictionary, cfg: Dictionary, sheets: Dictionary, seed_value
 	hunted.resize(capacity)
 	phase_on.resize(capacity)
 	tongue_dir.resize(capacity)
-	for a: Variant in [slow_t, slow_mul, stun_t, freeze_t, bleed_t, bleed_dps, burn_t, burn_dps, shock_t, flee_t, dot_wait, phase_t, summon_t, tongue_t, tongue_len]:
+	for a: Variant in [slow_t, slow_mul, stun_t, freeze_t, bleed_t, bleed_dps, burn_t, burn_dps, poison_t, poison_dps, shock_t, flee_t, dot_wait, phase_t, summon_t, tongue_t, tongue_len]:
 		a.resize(capacity)
 	bleed_src.resize(capacity)
 	holy_t.resize(capacity)
@@ -267,6 +270,7 @@ func _init(monsters: Dictionary, cfg: Dictionary, sheets: Dictionary, seed_value
 	corrode_n.resize(capacity)
 	corrode_src.resize(capacity)
 	burn_src.resize(capacity)
+	poison_src.resize(capacity)
 	hp_bar_time = float(cfg.get("ui", {}).get("hp_bar_time", 2.0))
 	var world_scale := float(world.get("sprite_scale", 2))
 	var elite: Dictionary = cfg.get("elite", {})
@@ -496,6 +500,8 @@ func spawn(id: String, p: Vector2) -> bool:
 	bleed_t[i] = 0.0
 	bleed_dps[i] = 0.0
 	burn_t[i] = 0.0
+	poison_t[i] = 0.0
+	poison_dps[i] = 0.0
 	shock_t[i] = 0.0
 	flee_t[i] = 0.0
 	phase_t[i] = 0.0
@@ -1365,7 +1371,7 @@ func _damage(i: int, amount: float, kb: Vector2, source := "") -> void:
 		amount *= float(_phase2(i).get("damage_taken_mul", 1.0))
 	var hp_before := hp[i]
 	calm_t[i] = 0.0
-	if vs_status_mul > 0.0 and (slow_t[i] > 0.0 or stun_t[i] > 0.0 or freeze_t[i] > 0.0 or bleed_t[i] > 0.0 or burn_t[i] > 0.0 or shock_t[i] > 0.0):
+	if vs_status_mul > 0.0 and (slow_t[i] > 0.0 or stun_t[i] > 0.0 or freeze_t[i] > 0.0 or bleed_t[i] > 0.0 or burn_t[i] > 0.0 or poison_t[i] > 0.0 or shock_t[i] > 0.0):
 		bonus_by["vs_status"] = float(bonus_by.get("vs_status", 0.0)) + amount * vs_status_mul   # end report: indirect damage
 		amount *= 1.0 + vs_status_mul
 	if far_mul > 0.0 and _hero_source(source) and pos[i].distance_to(hero_at) > far_px:   # Mắt ưng: a far hit
@@ -1467,6 +1473,10 @@ func apply_status(i: int, status: String, p: Dictionary, hit_damage: float, sour
 			burn_t[i] = maxf(burn_t[i], t)
 			burn_dps[i] = maxf(burn_dps[i], hit_damage * float(p.get("dps_mul", 0.3)))
 			burn_src[i] = source
+		"poison":
+			poison_t[i] = maxf(poison_t[i], t)
+			poison_dps[i] = maxf(poison_dps[i], hit_damage * float(p.get("dps_mul", 0.3)))
+			poison_src[i] = source
 		"shock":
 			if p.has("chain"):   # item Lôi xích: arcs to the nearest ones
 				_shock(i, hit_damage * float(p.get("mul", 0.5)), int(p.get("chain", 2)), float(p.get("radius", 90.0)), source)
@@ -1505,6 +1515,7 @@ func _has_any_status(i: int, names: Array) -> bool:
 			"bleed": if bleed_t[i] > 0.0: return true
 			"corrode": if corrode_t[i] > 0.0: return true
 			"burn": if burn_t[i] > 0.0: return true
+			"poison": if poison_t[i] > 0.0: return true
 			"slow": if slow_t[i] > 0.0: return true
 			"stun": if stun_t[i] > 0.0: return true
 			"shock": if shock_t[i] > 0.0: return true
@@ -1521,7 +1532,7 @@ func _step_status(i: int, delta: float) -> void:
 	stun_t[i] = maxf(0.0, stun_t[i] - delta)
 	freeze_t[i] = maxf(0.0, freeze_t[i] - delta)
 	shock_t[i] = maxf(0.0, shock_t[i] - delta)
-	if bleed_t[i] <= 0.0 and burn_t[i] <= 0.0:
+	if bleed_t[i] <= 0.0 and burn_t[i] <= 0.0 and poison_t[i] <= 0.0:
 		dot_wait[i] = DOT_TICK
 		return
 	dot_wait[i] -= delta
@@ -1532,8 +1543,11 @@ func _step_status(i: int, delta: float) -> void:
 		_damage(i, bleed_dps[i] * DOT_TICK, Vector2.ZERO, bleed_src[i])
 	if burn_t[i] > 0.0 and state[i] != DYING:
 		_damage(i, burn_dps[i] * DOT_TICK, Vector2.ZERO, burn_src[i])
+	if poison_t[i] > 0.0 and state[i] != DYING:
+		_damage(i, poison_dps[i] * DOT_TICK, Vector2.ZERO, poison_src[i])
 	bleed_t[i] = maxf(0.0, bleed_t[i] - DOT_TICK)
 	burn_t[i] = maxf(0.0, burn_t[i] - DOT_TICK)
+	poison_t[i] = maxf(0.0, poison_t[i] - DOT_TICK)
 
 
 ## Spread damage never reaches half the hit (user 2026-11-18).
@@ -1577,6 +1591,7 @@ func statuses_of(i: int) -> Array[String]:
 	if freeze_t[i] > 0.0: out.append("freeze")
 	if bleed_t[i] > 0.0: out.append("bleed")
 	if burn_t[i] > 0.0: out.append("burn")
+	if poison_t[i] > 0.0: out.append("poison")
 	if shock_t[i] > 0.0: out.append("shock")
 	if holy_t[i] > 0.0: out.append("holy_mark")
 	if corrode_n[i] > 0: out.append("corrode")
@@ -1785,6 +1800,9 @@ func _remove(i: int) -> void:
 		bleed_t[i] = bleed_t[last]
 		bleed_dps[i] = bleed_dps[last]
 		burn_t[i] = burn_t[last]
+		poison_t[i] = poison_t[last]
+		poison_dps[i] = poison_dps[last]
+		poison_src[i] = poison_src[last]
 		shock_t[i] = shock_t[last]
 		flee_t[i] = flee_t[last]
 		phase_t[i] = phase_t[last]

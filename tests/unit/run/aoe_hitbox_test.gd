@@ -411,6 +411,11 @@ func test_poison_pool_corrodes_what_stands_in_it() -> void:
 	_check(r.zones.size() == 1 and String(r.zones[0]["kind"]) == "poison", "a poison pool lies there, zones %d" % r.zones.size())
 	_check(e.statuses_of(0).has("corrode"), "the monster in it is corroded, statuses %s" % [e.statuses_of(0)])
 	_check(e.statuses_of(0).has("slow"), "and slowed")
+	_check(e.statuses_of(0).has("poison"), "and poisoned (user 2026-12-02), statuses %s" % [e.statuses_of(0)])
+	var before: float = e.hp[0]
+	for i in 60:
+		e._step_status(0, 1.0 / 60.0)
+	_check(e.hp[0] < before, "the poison takes hp over time: %s -> %s" % [before, e.hp[0]])
 	r.free()
 
 

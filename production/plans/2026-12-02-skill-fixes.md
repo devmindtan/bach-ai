@@ -25,5 +25,5 @@ Không build/tag khi chưa được yêu cầu.
 | # | Việc | Trạng thái |
 |---|---|---|
 | A1 | **Dây thép**: xem lại chiêu này là gì, vì sao chưa hợp lý; đề xuất cho người dùng trước khi sửa | chưa làm |
-| A2 | **Độc vụ**: vũng độc tồn tại trên sân, gây độc liên tục; hình giống vũng độc hơn | chưa làm |
+| A2 | **Độc vụ**: vũng độc tồn tại trên sân, gây độc liên tục; hình giống vũng độc hơn | xong |
 | A3 | **Lốc phi tiêu**: không thấy hoạt động, tìm lỗi (test hồi quy fail trước khi sửa) | chưa làm |
