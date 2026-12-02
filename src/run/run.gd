@@ -1831,6 +1831,10 @@ func spawn_zone(zd: Dictionary, sheet: SpriteSheet, anim: String, sc: float, at:
 	var z := {"kind": kind, "pos": hb.center, "r": hb.radius * float(zd.get("radius_mul", 1.0)),
 		"wait": start, "t": float(zd.get("time", hits)), "life": float(zd.get("time", hits)),
 		"tick": 0.0, "src": src, "dmg": dmg, "zd": zd}
+	if kind == "smoke":   # Bom khói (user 2026-12-02): starts small and spreads out to full size over "spread" s
+		z["r_max"] = z["r"]
+		z["r0"] = float(z["r"]) * float(zd.get("grow_from", 0.35))
+		z["r"] = z["r0"]
 	if kind == "pulse":   # Bão sét (user 2026-11-22): pulses = the tier's bolt columns, evenly over the zone's time
 		var pl: Array = zd.get("pulses", [2])
 		var n := maxi(1, int(pl[clampi(int(levels.get(src, 1)) - 1, 0, pl.size() - 1)]))
@@ -1870,6 +1874,14 @@ func step_zones(dt: float) -> void:
 					enemies.apply_status(i, "poison", zd.get("poison", {"time": 1.5, "dps_mul": 0.4}), float(z["dmg"]), String(z["src"]))   # user 2026-12-02: it poisons
 					enemies.apply_status(i, "corrode", {}, float(z["dmg"]), String(z["src"]))
 					enemies.apply_status(i, "slow", zd.get("slow", {"mul": 0.6, "time": 0.7}), float(z["dmg"]), String(z["src"]))
+		elif z["kind"] == "smoke":   # Rối loạn on what stands in it (no damage); the cloud keeps spreading
+			var grow := clampf((float(z["life"]) - float(z["t"])) / maxf(0.01, float(zd.get("spread", 3.0))), 0.0, 1.0)
+			z["r"] = lerpf(float(z["r0"]), float(z["r_max"]), grow)
+			z["tick"] = float(z["tick"]) - dt
+			if float(z["tick"]) <= 0.0:
+				z["tick"] = float(zd.get("tick", 0.4))
+				for i in enemies.living_within(c, float(z["r"])):
+					enemies.apply_status(i, "confuse", zd.get("confuse", {"time": 1.5}), 0.0, String(z["src"]))
 		elif z["kind"] == "pulse":
 			z["tick"] = float(z["tick"]) - dt
 			if float(z["tick"]) <= 0.0:
@@ -1897,7 +1909,7 @@ func _draw_zones() -> void:
 				var fade_p := clampf(float(z["t"]) / 0.4, 0.0, 1.0)
 				ps.draw(self, "linger", float(z["life"]) - float(z["t"]), z["at"], float(z["sc"]), false, Color(1, 1, 1, fade_p))
 			continue
-		if not ["burn", "poison"].has(z["kind"]) or float(z["wait"]) > 0.0:
+		if not ["burn", "poison", "smoke"].has(z["kind"]) or float(z["wait"]) > 0.0:
 			continue
 		var tiers: Array = z["zd"].get("sprite_tiers", [])
 		var zname := String(tiers[clampi(int(levels.get(String(z["src"]), 1)) - 1, 0, tiers.size() - 1)]) if not tiers.is_empty() \

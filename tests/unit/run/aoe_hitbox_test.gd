@@ -419,6 +419,51 @@ func test_poison_pool_corrodes_what_stands_in_it() -> void:
 	r.free()
 
 
+## Bom khói (user 2026-12-02): the cloud stays where it was thrown for seconds, spreads out little by little and
+## confuses (Rối loạn: walks off a random way) what stands in it; no slow, no stun.
+func test_smoke_lingers_spreads_and_confuses_without_slow_or_stun() -> void:
+	var r := _run("assassin", {"smoke_bomb": 1})
+	var e: Enemies = r.enemies
+	e.spawn("blob", r.player_pos + Vector2(20, 0))
+	_settle(e)
+	var ts: Dictionary = r.pool["skills"]["smoke_bomb"]
+	r._cast("smoke_bomb", ts, "self")
+	r._delayed.map(func(d: Dictionary) -> float: d["t"] = 0.0; return 0.0)   # the bomb goes off now
+	r._skills(0.0)
+	var smoke: Array = r.zones.filter(func(z: Dictionary) -> bool: return String(z["kind"]) == "smoke")
+	_check(smoke.size() == 1, "a smoke cloud is left, zones %d" % r.zones.size())
+	if smoke.is_empty():
+		r.free()
+		return
+	var z: Dictionary = smoke[0]
+	for i in 45:
+		r._step_fx(1.0 / 60.0)
+		r.step_zones(1.0 / 60.0)
+	var r_early := float(z["r"])
+	_check(e.statuses_of(0).has("confuse"), "the monster in it is confused, statuses %s" % [e.statuses_of(0)])
+	_check(not e.statuses_of(0).has("slow") and not e.statuses_of(0).has("stun"), "not slowed or stunned: %s" % [e.statuses_of(0)])
+	for i in 135:
+		r.step_zones(1.0 / 60.0)
+	_check(float(z["r"]) > r_early * 1.5, "it spreads: r %s -> %s" % [r_early, z["r"]])
+	for i in 120:   # 5 s in all
+		r.step_zones(1.0 / 60.0)
+	_check(r.zones.has(z), "still there after 5 s")
+	r.free()
+
+
+## Rối loạn: a confused monster walks its own random way, not at the hero.
+func test_confused_monster_walks_away_from_its_chase() -> void:
+	var e := _flat()
+	e.spawn("blob", Vector2(100, 0))
+	e.apply_status(0, "confuse", {"time": 2.0}, 0.0, "smoke_bomb")
+	var d: Vector2 = e.confuse_dir[0]
+	var p0: Vector2 = e.pos[0]
+	for i in 30:
+		e.step(1.0 / 60.0, Vector2.ZERO, Vector2.ZERO)
+	var moved: Vector2 = e.pos[0] - p0
+	_check(moved.length() > 1.0 and moved.normalized().dot(d) > 0.9, "it walks its confused way %s, moved %s" % [d, moved])
+
+
 ## Dây thép (user 2026-12-02, "bẫy dây giăng"): the wire stays strung across the crowd's way and cuts a monster
 ## touching it again after rehit s; it snaps after its cuts.
 func test_wire_stays_and_cuts_what_touches_it_until_it_snaps() -> void:

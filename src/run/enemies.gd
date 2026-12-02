@@ -46,6 +46,8 @@ var bleed_dps := PackedFloat32Array()
 var burn_t := PackedFloat32Array()
 var poison_t := PackedFloat32Array()   # Độc vụ (user 2026-12-02): poison, damage over time
 var poison_dps := PackedFloat32Array()
+var confuse_t := PackedFloat32Array()   # Rối loạn (Bom khói, user 2026-12-02): walks a random way, no damage
+var confuse_dir := PackedVector2Array()
 var shock_t := PackedFloat32Array()   # shock mark: a later shock hit arcs here
 var tongue_t := PackedFloat32Array()   # Cóc Độc Bào Tử tongue: > 0 aiming s left, < 0 shooting (s since), 0 none
 var tongue_len := PackedFloat32Array()  # how far the tongue reaches now
@@ -260,7 +262,8 @@ func _init(monsters: Dictionary, cfg: Dictionary, sheets: Dictionary, seed_value
 	hunted.resize(capacity)
 	phase_on.resize(capacity)
 	tongue_dir.resize(capacity)
-	for a: Variant in [slow_t, slow_mul, stun_t, freeze_t, bleed_t, bleed_dps, burn_t, burn_dps, poison_t, poison_dps, shock_t, flee_t, dot_wait, phase_t, summon_t, tongue_t, tongue_len]:
+	confuse_dir.resize(capacity)
+	for a: Variant in [slow_t, slow_mul, stun_t, freeze_t, bleed_t, bleed_dps, burn_t, burn_dps, poison_t, poison_dps, confuse_t, shock_t, flee_t, dot_wait, phase_t, summon_t, tongue_t, tongue_len]:
 		a.resize(capacity)
 	bleed_src.resize(capacity)
 	holy_t.resize(capacity)
@@ -502,6 +505,7 @@ func spawn(id: String, p: Vector2) -> bool:
 	burn_t[i] = 0.0
 	poison_t[i] = 0.0
 	poison_dps[i] = 0.0
+	confuse_t[i] = 0.0
 	shock_t[i] = 0.0
 	flee_t[i] = 0.0
 	phase_t[i] = 0.0
@@ -594,6 +598,9 @@ func step(delta: float, player_pos: Vector2, player_center: Vector2) -> float:
 			phase_t[n] = maxf(0.0, phase_t[n] - delta)
 			stopped = true
 		var vel := Vector2.ZERO if stopped else _velocity(n, k, dir, dist, delta) * (slow_mul[n] if slow_t[n] > 0.0 else 1.0)
+		if confuse_t[n] > 0.0 and not stopped:   # Rối loạn: walks its random way at its own speed, not at the hero
+			vel = confuse_dir[n] * vel.length()
+			flip[n] = 1 if confuse_dir[n].x < 0.0 else 0
 		if phase_on[n] == 1 and not stopped:
 			vel *= float(_phase2(n).get("speed_mul", 1.0))
 		if _slam_i == n:   # a boss landed: its slam hits a player within reach
@@ -1477,6 +1484,11 @@ func apply_status(i: int, status: String, p: Dictionary, hit_damage: float, sour
 			poison_t[i] = maxf(poison_t[i], t)
 			poison_dps[i] = maxf(poison_dps[i], hit_damage * float(p.get("dps_mul", 0.3)))
 			poison_src[i] = source
+		"confuse":   # turns off a random way when it gets confused and keeps it (a re-apply only extends); bosses keep their path
+			if k_boss[kind[i]] == 0:
+				if confuse_t[i] <= 0.0:
+					confuse_dir[i] = Vector2.from_angle(_rng.randf() * TAU)
+				confuse_t[i] = maxf(confuse_t[i], t)
 		"shock":
 			if p.has("chain"):   # item Lôi xích: arcs to the nearest ones
 				_shock(i, hit_damage * float(p.get("mul", 0.5)), int(p.get("chain", 2)), float(p.get("radius", 90.0)), source)
@@ -1516,6 +1528,7 @@ func _has_any_status(i: int, names: Array) -> bool:
 			"corrode": if corrode_t[i] > 0.0: return true
 			"burn": if burn_t[i] > 0.0: return true
 			"poison": if poison_t[i] > 0.0: return true
+			"confuse": if confuse_t[i] > 0.0: return true
 			"slow": if slow_t[i] > 0.0: return true
 			"stun": if stun_t[i] > 0.0: return true
 			"shock": if shock_t[i] > 0.0: return true
@@ -1530,6 +1543,7 @@ func _step_status(i: int, delta: float) -> void:
 	if slow_t[i] <= 0.0:
 		slow_mul[i] = 1.0
 	stun_t[i] = maxf(0.0, stun_t[i] - delta)
+	confuse_t[i] = maxf(0.0, confuse_t[i] - delta)
 	freeze_t[i] = maxf(0.0, freeze_t[i] - delta)
 	shock_t[i] = maxf(0.0, shock_t[i] - delta)
 	if bleed_t[i] <= 0.0 and burn_t[i] <= 0.0 and poison_t[i] <= 0.0:
@@ -1592,6 +1606,7 @@ func statuses_of(i: int) -> Array[String]:
 	if bleed_t[i] > 0.0: out.append("bleed")
 	if burn_t[i] > 0.0: out.append("burn")
 	if poison_t[i] > 0.0: out.append("poison")
+	if confuse_t[i] > 0.0: out.append("confuse")
 	if shock_t[i] > 0.0: out.append("shock")
 	if holy_t[i] > 0.0: out.append("holy_mark")
 	if corrode_n[i] > 0: out.append("corrode")
@@ -1803,6 +1818,8 @@ func _remove(i: int) -> void:
 		poison_t[i] = poison_t[last]
 		poison_dps[i] = poison_dps[last]
 		poison_src[i] = poison_src[last]
+		confuse_t[i] = confuse_t[last]
+		confuse_dir[i] = confuse_dir[last]
 		shock_t[i] = shock_t[last]
 		flee_t[i] = flee_t[last]
 		phase_t[i] = phase_t[last]

@@ -38,7 +38,7 @@
       "id": "smoke_bomb",
       "kind": "skill",
       "name": "Bom khói",
-      "desc": "Ném bom khói quanh người: quái trong khói bị làm chậm; cấp 3: choáng ngắn. Mỗi cấp: +20% sát thương.",
+      "desc": "Ném bom khói quanh người: đám khói ở lại 6 giây và lan rộng dần; quái trong khói bị Rối loạn (tự rẽ sang hướng bất kỳ, không gây sát thương). Mỗi cấp: +20% sát thương tiếng nổ, khói rộng hơn.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -584,26 +584,31 @@
         1,
         1
       ],
-      "on_hit": [
-        {
-          "from": 1,
-          "status": "slow",
-          "mul": 0.5,
-          "time": 2.0
-        },
-        {
-          "from": 3,
-          "status": "stun",
-          "time": 0.6
-        }
-      ],
       "tier_sprites": [
         "smoke-bomb-i",
         "smoke-bomb-ii",
         "smoke-bomb-iii",
         "smoke-bomb-iv",
         "smoke-bomb-v"
-      ]
+      ],
+      "zone": {
+        "kind": "smoke",
+        "sprite_tiers": [
+          "smoke-cloud-i",
+          "smoke-cloud-ii",
+          "smoke-cloud-iii",
+          "smoke-cloud-iv",
+          "smoke-cloud-v"
+        ],
+        "time": 6.0,
+        "spread": 3.0,
+        "grow_from": 0.35,
+        "radius_mul": 2.0,
+        "tick": 0.4,
+        "confuse": {
+          "time": 1.5
+        }
+      }
     },
     "blade_ring": {
       "sprite": "blade-orbit-i",

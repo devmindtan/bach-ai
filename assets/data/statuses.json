@@ -93,6 +93,14 @@
       "tile": true,
       "alpha": 0.7,
       "priority": 3
+    },
+    "confuse": {
+      "name": "Rối loạn",
+      "sprite": "status-confuse",
+      "at": "head",
+      "desc": "Quái mất phương hướng, tự rẽ sang một hướng bất kỳ thay vì đuổi theo bạn (không gây sát thương).",
+      "alpha": 0.8,
+      "priority": 4
     }
   },
   "max_shown": 2,

@@ -1,0 +1,25 @@
+{
+  "frames": 8,
+  "frame_size": [
+    112,
+    112
+  ],
+  "fps": 6.0,
+  "loop": true,
+  "anchor": [
+    56,
+    56
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "loop",
+      "start": 0,
+      "frames": 8,
+      "fps": 6.0,
+      "loop": true
+    }
+  ],
+  "px_scale": 0.5,
+  "source": "sprite-lab/sprites/smoke-cloud-iv"
+}

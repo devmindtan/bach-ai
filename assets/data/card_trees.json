@@ -7892,19 +7892,18 @@
         {
           "id": "hex",
           "name": "Mù mịt",
-          "desc": "Đòn trúng làm chậm.",
+          "desc": "Tiếng nổ cũng gây Rối loạn ngay 2 giây.",
           "col": 0,
           "row": 2,
           "max_rank": 1,
-          "glyph": "slow",
+          "glyph": "stun",
           "requires": [
             "wide"
           ],
           "on_hit": [
             {
-              "status": "slow",
-              "mul": 0.6,
-              "time": 1.5
+              "status": "confuse",
+              "time": 2.0
             }
           ]
         },
