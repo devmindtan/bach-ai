@@ -10,7 +10,8 @@ extends RefCounted
 ## (lesson 2026-11-16: a hand-tuned radius did not match the drawn sweep).
 ##
 ## Shapes: "circle" (ring between inner and radius), "arc" (that ring, cut
-## to dir_deg ± half_angle_deg), and "rect" (axis-aligned box, half_w x half_h).
+## to dir_deg ± half_angle_deg), "rect" (axis-aligned box, half_w x half_h), and "line" (a box turned to
+## dir_deg: half_w along that direction, half_h across it; Tường lửa laid across the monsters' way, 2026-12-03).
 ##
 ## Example:
 ##   var hb := SpriteHitbox.of(slash, "slash_right", shoulder, 2.0)
@@ -49,7 +50,11 @@ static func of(sheet: SpriteSheet, anim: String, point: Vector2, scale: float, f
 		local.x = -local.x
 		deg = 180.0 - deg
 	hb.center = point + local * scale
-	if hb.shape == "rect":
+	if hb.shape == "line":
+		hb.half_w = float(box.get("half_w", 0.0)) * scale
+		hb.half_h = float(box.get("half_h", 0.0)) * scale
+		hb.dir = Vector2.from_angle(deg_to_rad(deg))
+	elif hb.shape == "rect":
 		hb.half_w = float(box.get("half_w", 0.0)) * scale
 		hb.half_h = float(box.get("half_h", 0.0)) * scale
 	else:
@@ -107,6 +112,9 @@ func is_active(t: float) -> bool:
 
 ## True when a circle at [param p] of radius [param extra] overlaps the area.
 func contains(p: Vector2, extra := 0.0) -> bool:
+	if shape == "line":
+		var dl := p - center
+		return absf(dl.dot(dir)) <= half_w + extra and absf(dl.dot(dir.orthogonal())) <= half_h + extra
 	if shape == "rect":
 		var d := p - center
 		return absf(d.x) <= half_w + extra and absf(d.y) <= half_h + extra
@@ -122,7 +130,11 @@ func contains(p: Vector2, extra := 0.0) -> bool:
 
 ## Outline for debug overlays and the sprite lab.
 func draw(canvas: CanvasItem, color: Color, width := 1.0) -> void:
-	if shape == "rect":
+	if shape == "line":
+		var u := dir * half_w
+		var v := dir.orthogonal() * half_h
+		canvas.draw_polyline(PackedVector2Array([center - u - v, center + u - v, center + u + v, center - u + v, center - u - v]), color, width)
+	elif shape == "rect":
 		canvas.draw_rect(Rect2(center - Vector2(half_w, half_h), Vector2(half_w * 2.0, half_h * 2.0)), color, false, width)
 	elif shape == "arc":
 		var a0 := dir.angle() - half_angle
