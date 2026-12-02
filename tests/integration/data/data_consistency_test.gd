@@ -361,6 +361,8 @@ func test_casts_play_an_animation_their_sprite_has() -> void:
 					var has_dir := false
 					for d in ["right", "left", "up", "down"]:
 						has_dir = has_dir or names.has(prefix + d)
+					for nm in names:   # angle directions (fly_000 .. fly_315), as run.gd _fly_anim reads them
+						has_dir = has_dir or (nm.begins_with(prefix) and nm.trim_prefix(prefix).length() == 3 and nm.trim_prefix(prefix).is_valid_int())
 					_check(has_dir, "%s: sprite %s has no %s* direction animations for its nearest cast" % [sk, n, prefix])
 				else:
 					_check(names.has(anim), "%s: sprite %s has no '%s' animation (the %s cast draws nothing)" % [sk, n, anim, how])

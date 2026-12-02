@@ -3334,158 +3334,6 @@
         }
       ]
     },
-    "spear_thrust": {
-      "max_points": 12,
-      "nodes": [
-        {
-          "id": "keen",
-          "name": "Mũi nhọn",
-          "desc": "Sát thương +10% mỗi cấp.",
-          "col": 1,
-          "row": 0,
-          "max_rank": 3,
-          "glyph": "damage",
-          "effects": {
-            "skill_damage.spear_thrust": {
-              "mul": 0.1
-            }
-          }
-        },
-        {
-          "id": "wide",
-          "name": "Cán dài",
-          "desc": "Vùng +12% mỗi cấp.",
-          "col": 0,
-          "row": 1,
-          "max_rank": 2,
-          "glyph": "area",
-          "requires": [
-            "keen"
-          ],
-          "effects": {
-            "skill_area.spear_thrust": {
-              "mul": 0.12
-            }
-          }
-        },
-        {
-          "id": "quick",
-          "name": "Đâm nhanh",
-          "desc": "Hồi chiêu −6% mỗi cấp.",
-          "col": 2,
-          "row": 1,
-          "max_rank": 2,
-          "glyph": "cooldown",
-          "requires": [
-            "keen"
-          ],
-          "effects": {
-            "skill_cd.spear_thrust": {
-              "mul": -0.06
-            }
-          }
-        },
-        {
-          "id": "hex",
-          "name": "Xuyên thủng",
-          "desc": "Đòn trúng gây chảy máu.",
-          "col": 0,
-          "row": 2,
-          "max_rank": 1,
-          "glyph": "bleed",
-          "requires": [
-            "wide"
-          ],
-          "on_hit": [
-            {
-              "status": "bleed",
-              "dps_mul": 0.15,
-              "time": 2.0
-            }
-          ]
-        },
-        {
-          "id": "heavy",
-          "name": "Lực đâm",
-          "desc": "Sát thương +12% mỗi cấp.",
-          "col": 1,
-          "row": 2,
-          "max_rank": 2,
-          "glyph": "damage",
-          "requires": [
-            "keen"
-          ],
-          "effects": {
-            "skill_damage.spear_thrust": {
-              "mul": 0.12
-            }
-          }
-        },
-        {
-          "id": "more",
-          "name": "Thêm mũi",
-          "desc": "Thêm 1 lượt mỗi lần ra chiêu.",
-          "col": 2,
-          "row": 2,
-          "max_rank": 1,
-          "glyph": "count",
-          "requires": [
-            "quick"
-          ],
-          "effects": {
-            "skill_count.spear_thrust": {
-              "add": 1
-            }
-          }
-        },
-        {
-          "id": "ks_a",
-          "name": "Song kích",
-          "desc": "Thêm 1 lượt phóng, sát thương −15%.",
-          "col": 0,
-          "row": 3,
-          "max_rank": 1,
-          "glyph": "count",
-          "keystone": true,
-          "requires": [
-            "hex"
-          ],
-          "requires_points": 8,
-          "excludes": [
-            "ks_b"
-          ],
-          "effects": {
-            "skill_count.spear_thrust": {
-              "add": 1
-            },
-            "skill_damage.spear_thrust": {
-              "mul": -0.15
-            }
-          }
-        },
-        {
-          "id": "ks_b",
-          "name": "Tĩnh tâm",
-          "desc": "Đứng yên từ 1 giây: hồi chiêu chỉ còn 60%.",
-          "col": 2,
-          "row": 3,
-          "max_rank": 1,
-          "glyph": "cooldown",
-          "keystone": true,
-          "requires": [
-            "more"
-          ],
-          "requires_points": 8,
-          "excludes": [
-            "ks_a"
-          ],
-          "effects": {},
-          "mods": {
-            "still_cd": 0.6
-          }
-        }
-      ]
-    },
     "shield_orbit": {
       "max_points": 12,
       "nodes": [
@@ -3522,7 +3370,7 @@
         },
         {
           "id": "quick",
-          "name": "Xoay lẹ",
+          "name": "Hồi khiên",
           "desc": "Hồi chiêu −6% mỗi cấp.",
           "col": 2,
           "row": 1,
@@ -8768,7 +8616,159 @@
         }
       ]
     },
-    "combo_slash": {
+    "sweep_slash": {
+      "max_points": 12,
+      "nodes": [
+        {
+          "id": "keen",
+          "name": "Lưỡi bén",
+          "desc": "Sát thương +10% mỗi cấp.",
+          "col": 1,
+          "row": 0,
+          "max_rank": 3,
+          "glyph": "damage",
+          "effects": {
+            "skill_damage.sweep_slash": {
+              "mul": 0.1
+            }
+          }
+        },
+        {
+          "id": "wide",
+          "name": "Quét rộng",
+          "desc": "Vùng +12% mỗi cấp.",
+          "col": 0,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "area",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_area.sweep_slash": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "quick",
+          "name": "Quét nhanh",
+          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "col": 2,
+          "row": 1,
+          "max_rank": 2,
+          "glyph": "cooldown",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_cd.sweep_slash": {
+              "mul": -0.06
+            }
+          }
+        },
+        {
+          "id": "hex",
+          "name": "Rạch sâu",
+          "desc": "Đòn trúng gây chảy máu.",
+          "col": 0,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "bleed",
+          "requires": [
+            "wide"
+          ],
+          "on_hit": [
+            {
+              "status": "bleed",
+              "dps_mul": 0.15,
+              "time": 2.0
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "name": "Lực quét",
+          "desc": "Sát thương +12% mỗi cấp.",
+          "col": 1,
+          "row": 2,
+          "max_rank": 2,
+          "glyph": "damage",
+          "requires": [
+            "keen"
+          ],
+          "effects": {
+            "skill_damage.sweep_slash": {
+              "mul": 0.12
+            }
+          }
+        },
+        {
+          "id": "more",
+          "name": "Thêm hướng",
+          "desc": "Thêm 1 lượt quét mỗi lần ra chiêu.",
+          "col": 2,
+          "row": 2,
+          "max_rank": 1,
+          "glyph": "count",
+          "requires": [
+            "quick"
+          ],
+          "effects": {
+            "skill_count.sweep_slash": {
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "ks_a",
+          "name": "Song quét",
+          "desc": "Thêm 1 lượt quét, sát thương −15%.",
+          "col": 0,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "count",
+          "keystone": true,
+          "requires": [
+            "hex"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_b"
+          ],
+          "effects": {
+            "skill_count.sweep_slash": {
+              "add": 1
+            },
+            "skill_damage.sweep_slash": {
+              "mul": -0.15
+            }
+          }
+        },
+        {
+          "id": "ks_b",
+          "name": "Tĩnh tâm",
+          "desc": "Đứng yên từ 1 giây: hồi chiêu chỉ còn 60%.",
+          "col": 2,
+          "row": 3,
+          "max_rank": 1,
+          "glyph": "cooldown",
+          "keystone": true,
+          "requires": [
+            "more"
+          ],
+          "requires_points": 8,
+          "excludes": [
+            "ks_a"
+          ],
+          "effects": {},
+          "mods": {
+            "still_cd": 0.6
+          }
+        }
+      ]
+    },
+    "great_sword": {
       "max_points": 12,
       "nodes": [
         {
@@ -8780,7 +8780,7 @@
           "max_rank": 3,
           "glyph": "damage",
           "effects": {
-            "skill_damage.combo_slash": {
+            "skill_damage.great_sword": {
               "mul": 0.1
             }
           }
@@ -8797,14 +8797,14 @@
             "keen"
           ],
           "effects": {
-            "skill_area.combo_slash": {
+            "skill_area.great_sword": {
               "mul": 0.12
             }
           }
         },
         {
           "id": "quick",
-          "name": "Ra đòn nhanh",
+          "name": "Bổ nhanh",
           "desc": "Hồi chiêu −6% mỗi cấp.",
           "col": 2,
           "row": 1,
@@ -8814,7 +8814,7 @@
             "keen"
           ],
           "effects": {
-            "skill_cd.combo_slash": {
+            "skill_cd.great_sword": {
               "mul": -0.06
             }
           }
@@ -8840,7 +8840,7 @@
         },
         {
           "id": "heavy",
-          "name": "Lực chém",
+          "name": "Lực bổ",
           "desc": "Sát thương +12% mỗi cấp.",
           "col": 1,
           "row": 2,
@@ -8850,15 +8850,15 @@
             "keen"
           ],
           "effects": {
-            "skill_damage.combo_slash": {
+            "skill_damage.great_sword": {
               "mul": 0.12
             }
           }
         },
         {
           "id": "more",
-          "name": "Thêm mục tiêu",
-          "desc": "Thêm 1 quái bị chém mỗi lần ra chiêu.",
+          "name": "Thêm nhát",
+          "desc": "Thêm 1 nhát về 1 quái khác mỗi lần ra chiêu.",
           "col": 2,
           "row": 2,
           "max_rank": 1,
@@ -8867,15 +8867,15 @@
             "quick"
           ],
           "effects": {
-            "skill_count.combo_slash": {
+            "skill_count.great_sword": {
               "add": 1
             }
           }
         },
         {
           "id": "ks_a",
-          "name": "Loạn trảm",
-          "desc": "Thêm 2 quái bị chém, mỗi quái một chỗ khác, −30% sát thương.",
+          "name": "Loạn bổ",
+          "desc": "Thêm 2 nhát, mỗi nhát về một quái khác, −30% sát thương.",
           "col": 0,
           "row": 3,
           "max_rank": 1,
@@ -8889,18 +8889,18 @@
             "ks_b"
           ],
           "effects": {
-            "skill_count.combo_slash": {
+            "skill_count.great_sword": {
               "add": 2
             },
-            "skill_damage.combo_slash": {
+            "skill_damage.great_sword": {
               "mul": -0.3
             }
           }
         },
         {
           "id": "ks_b",
-          "name": "Nhát kết choáng",
-          "desc": "Nhát chém làm choáng quái 0,4 giây, +10% sát thương.",
+          "name": "Chấn choáng",
+          "desc": "Nhát bổ làm choáng quái 0,4 giây, +10% sát thương.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -8914,7 +8914,7 @@
             "ks_a"
           ],
           "effects": {
-            "skill_damage.combo_slash": {
+            "skill_damage.great_sword": {
               "mul": 0.1
             }
           },

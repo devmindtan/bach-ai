@@ -1,0 +1,194 @@
+{
+  "frames": 80,
+  "frame_size": [
+    192,
+    192
+  ],
+  "fps": 14.0,
+  "loop": false,
+  "anchor": [
+    96.0,
+    96.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "fly_000",
+      "start": 0,
+      "frames": 10,
+      "fps": 14.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "arc",
+        "center": [
+          96.0,
+          96.0
+        ],
+        "active": [
+          2,
+          5
+        ],
+        "radius": 97.0,
+        "inner": 6.0,
+        "dir_deg": 0.0,
+        "half_angle_deg": 59.0
+      }
+    },
+    {
+      "name": "fly_045",
+      "start": 10,
+      "frames": 10,
+      "fps": 14.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "arc",
+        "center": [
+          96.0,
+          96.0
+        ],
+        "active": [
+          2,
+          5
+        ],
+        "radius": 107.0,
+        "inner": 5.0,
+        "dir_deg": 45.0,
+        "half_angle_deg": 58.0
+      }
+    },
+    {
+      "name": "fly_090",
+      "start": 20,
+      "frames": 10,
+      "fps": 14.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "arc",
+        "center": [
+          96.0,
+          96.0
+        ],
+        "active": [
+          2,
+          5
+        ],
+        "radius": 97.0,
+        "inner": 6.0,
+        "dir_deg": 90.0,
+        "half_angle_deg": 59.0
+      }
+    },
+    {
+      "name": "fly_135",
+      "start": 30,
+      "frames": 10,
+      "fps": 14.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "arc",
+        "center": [
+          96.0,
+          96.0
+        ],
+        "active": [
+          2,
+          5
+        ],
+        "radius": 107.0,
+        "inner": 5.0,
+        "dir_deg": 135.0,
+        "half_angle_deg": 58.0
+      }
+    },
+    {
+      "name": "fly_180",
+      "start": 40,
+      "frames": 10,
+      "fps": 14.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "arc",
+        "center": [
+          96.0,
+          96.0
+        ],
+        "active": [
+          2,
+          5
+        ],
+        "radius": 97.0,
+        "inner": 5.0,
+        "dir_deg": 180.0,
+        "half_angle_deg": 63.0
+      }
+    },
+    {
+      "name": "fly_225",
+      "start": 50,
+      "frames": 10,
+      "fps": 14.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "arc",
+        "center": [
+          96.0,
+          96.0
+        ],
+        "active": [
+          2,
+          5
+        ],
+        "radius": 107.0,
+        "inner": 5.0,
+        "dir_deg": 225.0,
+        "half_angle_deg": 58.0
+      }
+    },
+    {
+      "name": "fly_270",
+      "start": 60,
+      "frames": 10,
+      "fps": 14.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "arc",
+        "center": [
+          96.0,
+          96.0
+        ],
+        "active": [
+          2,
+          5
+        ],
+        "radius": 97.0,
+        "inner": 5.0,
+        "dir_deg": 270.0,
+        "half_angle_deg": 63.0
+      }
+    },
+    {
+      "name": "fly_315",
+      "start": 70,
+      "frames": 10,
+      "fps": 14.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "arc",
+        "center": [
+          96.0,
+          96.0
+        ],
+        "active": [
+          2,
+          5
+        ],
+        "radius": 107.0,
+        "inner": 5.0,
+        "dir_deg": 315.0,
+        "half_angle_deg": 58.0
+      }
+    }
+  ],
+  "px_scale": 0.5,
+  "source": "sprite-lab/sprites/great-sword-iii"
+}

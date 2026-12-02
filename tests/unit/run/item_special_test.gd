@@ -124,6 +124,18 @@ func test_retaliate_uses_a_quick_visible_shockwave() -> void:
 	r.free()
 
 
+## Khiên chấn (user 2026-12-02): cast when the hero is hit, not on a timer; its cooldown stops a second burst.
+func test_shield_slam_bursts_on_a_hit_then_waits_its_cooldown() -> void:
+	var r := _run()
+	r.levels = {"shield_orbit": 1}
+	_check(r._delayed.is_empty(), "no burst before a hit")
+	r._retaliate()
+	_check(r._delayed.size() == 1, "a hit: one shield burst")
+	r._retaliate()
+	_check(r._delayed.size() == 1, "a second hit at once: still cooling down")
+	r.free()
+
+
 func test_item_revive_once_per_run() -> void:
 	var r := _run()
 	_check(not r.try_item_revive(), "no item: no revive")

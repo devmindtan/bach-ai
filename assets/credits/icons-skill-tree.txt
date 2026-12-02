@@ -73,10 +73,10 @@ crossed-slashes.svg  (flurry)  by Lorc  https://game-icons.net/1x1/lorc/crossed-
 shuriken-aperture.svg  (shuriken_storm)  by Lorc  https://game-icons.net/1x1/lorc/shuriken-aperture.html
 pentagram-rose.svg  (death_sigil)  by Lorc  https://game-icons.net/1x1/lorc/pentagram-rose.html
 crow-dive.svg  (shadow_crow)  by Lorc  https://game-icons.net/1x1/lorc/crow-dive.html
-spear-hook.svg  (spear_thrust)  by Lorc  https://game-icons.net/1x1/lorc/spear-hook.html
+sword-slice.svg  (sweep_slash)  by Lorc  https://game-icons.net/1x1/lorc/sword-slice.html
 shield-bounces.svg  (shield_orbit)  by Lorc  https://game-icons.net/1x1/lorc/shield-bounces.html
 sonic-shout.svg  (war_cry)  by Lorc  https://game-icons.net/1x1/lorc/sonic-shout.html
-serrated-slash.svg  (combo_slash)  by Lorc  https://game-icons.net/1x1/lorc/serrated-slash.html
+broadsword.svg  (great_sword)  by Lorc  https://game-icons.net/1x1/lorc/broadsword.html
 sword-in-stone.svg  (judgement)  by Lorc  https://game-icons.net/1x1/lorc/sword-in-stone.html
 icicles-fence.svg  (ice_spikes)  by Lorc  https://game-icons.net/1x1/lorc/icicles-fence.html
 orbital.svg  (arcane_orbs)  by Lorc  https://game-icons.net/1x1/lorc/orbital.html

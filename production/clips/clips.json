@@ -180,13 +180,13 @@
    ]
   },
   {
-   "id": "combo_slash",
+   "id": "great_sword",
    "class": "knight",
-   "start": 60,
+   "start": 280,
    "frames": 50,
    "step": 3,
    "args": [
-    "--skills=combo_slash:3",
+    "--skills=great_sword:3",
     "--crowd=24",
     "--monster-hp=15"
    ]
@@ -247,6 +247,30 @@
    "step": 3,
    "args": [
     "--skills=shadow_crow:3",
+    "--crowd=24",
+    "--monster-hp=15"
+   ]
+  },
+  {
+   "id": "sweep_slash",
+   "class": "knight",
+   "start": 60,
+   "frames": 50,
+   "step": 3,
+   "args": [
+    "--skills=sweep_slash:3",
+    "--crowd=24",
+    "--monster-hp=15"
+   ]
+  },
+  {
+   "id": "war_cry",
+   "class": "knight",
+   "start": 400,
+   "frames": 50,
+   "step": 3,
+   "args": [
+    "--skills=war_cry:3",
     "--crowd=24",
     "--monster-hp=15"
    ]

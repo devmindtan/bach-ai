@@ -1209,5 +1209,43 @@
     ],
     "volume": 0.4,
     "seed": 77
+  },
+  "sweep_slash": {
+    "wave": "noise",
+    "freq": 2500,
+    "freq_end": 7000,
+    "attack": 0.01,
+    "sustain": 0.06,
+    "decay": 0.14,
+    "highpass": 900,
+    "lowpass": 7000,
+    "volume": 0.38,
+    "seed": 81
+  },
+  "great_sword": {
+    "wave": "noise",
+    "freq": 900,
+    "freq_end": 3200,
+    "attack": 0.005,
+    "sustain": 0.08,
+    "decay": 0.35,
+    "lowpass": 3000,
+    "volume": 0.5,
+    "seed": 83
+  },
+  "roar_cone": {
+    "wave": "saw",
+    "freq": 180,
+    "freq_end": 110,
+    "attack": 0.03,
+    "sustain": 0.25,
+    "decay": 0.3,
+    "lowpass": 1400,
+    "vibrato": [
+      0.4,
+      22
+    ],
+    "volume": 0.42,
+    "seed": 85
   }
 }

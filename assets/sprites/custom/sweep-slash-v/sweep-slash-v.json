@@ -1,0 +1,194 @@
+{
+  "frames": 80,
+  "frame_size": [
+    160,
+    160
+  ],
+  "fps": 16.0,
+  "loop": false,
+  "anchor": [
+    80.0,
+    80.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "fly_000",
+      "start": 0,
+      "frames": 10,
+      "fps": 16.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "arc",
+        "center": [
+          80.0,
+          80.0
+        ],
+        "active": [
+          1,
+          4
+        ],
+        "radius": 77.0,
+        "inner": 51.0,
+        "dir_deg": 0.0,
+        "half_angle_deg": 87.0
+      }
+    },
+    {
+      "name": "fly_045",
+      "start": 10,
+      "frames": 10,
+      "fps": 16.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "arc",
+        "center": [
+          80.0,
+          80.0
+        ],
+        "active": [
+          1,
+          4
+        ],
+        "radius": 77.0,
+        "inner": 51.0,
+        "dir_deg": 45.0,
+        "half_angle_deg": 88.0
+      }
+    },
+    {
+      "name": "fly_090",
+      "start": 20,
+      "frames": 10,
+      "fps": 16.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "arc",
+        "center": [
+          80.0,
+          80.0
+        ],
+        "active": [
+          1,
+          4
+        ],
+        "radius": 76.0,
+        "inner": 50.0,
+        "dir_deg": 90.0,
+        "half_angle_deg": 87.0
+      }
+    },
+    {
+      "name": "fly_135",
+      "start": 30,
+      "frames": 10,
+      "fps": 16.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "arc",
+        "center": [
+          80.0,
+          80.0
+        ],
+        "active": [
+          1,
+          4
+        ],
+        "radius": 77.0,
+        "inner": 50.0,
+        "dir_deg": 135.0,
+        "half_angle_deg": 88.0
+      }
+    },
+    {
+      "name": "fly_180",
+      "start": 40,
+      "frames": 10,
+      "fps": 16.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "arc",
+        "center": [
+          80.0,
+          80.0
+        ],
+        "active": [
+          1,
+          4
+        ],
+        "radius": 77.0,
+        "inner": 50.0,
+        "dir_deg": 180.0,
+        "half_angle_deg": 88.0
+      }
+    },
+    {
+      "name": "fly_225",
+      "start": 50,
+      "frames": 10,
+      "fps": 16.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "arc",
+        "center": [
+          80.0,
+          80.0
+        ],
+        "active": [
+          1,
+          4
+        ],
+        "radius": 78.0,
+        "inner": 50.0,
+        "dir_deg": 225.0,
+        "half_angle_deg": 89.0
+      }
+    },
+    {
+      "name": "fly_270",
+      "start": 60,
+      "frames": 10,
+      "fps": 16.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "arc",
+        "center": [
+          80.0,
+          80.0
+        ],
+        "active": [
+          1,
+          4
+        ],
+        "radius": 77.0,
+        "inner": 50.0,
+        "dir_deg": 270.0,
+        "half_angle_deg": 88.0
+      }
+    },
+    {
+      "name": "fly_315",
+      "start": 70,
+      "frames": 10,
+      "fps": 16.0,
+      "loop": false,
+      "hitbox": {
+        "shape": "arc",
+        "center": [
+          80.0,
+          80.0
+        ],
+        "active": [
+          1,
+          4
+        ],
+        "radius": 78.0,
+        "inner": 50.0,
+        "dir_deg": 315.0,
+        "half_angle_deg": 88.0
+      }
+    }
+  ],
+  "px_scale": 0.5,
+  "source": "sprite-lab/sprites/sweep-slash-v"
+}

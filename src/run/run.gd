@@ -1147,6 +1147,8 @@ func _skills(dt: float) -> void:
 			continue
 		var cd_left := float(_tier_cd.get(sid, 0.0)) - dt
 		_tier_cd[sid] = cd_left
+		if how == "on_hit":   # Khiên chấn (user 2026-12-02): cast by _retaliate when the hero is hit
+			continue
 		if cd_left <= 0.0:
 			_tier_cd[sid] = skill_cooldown(sid)
 			_cast(sid, ts, how)
@@ -1321,6 +1323,8 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 				if int(targets[k]) >= 0:
 					dir = (enemies.center_of(targets[k]) - center).normalized()
 					aim = enemies.center_of(targets[k])
+				if bool(ts.get("at_hero", false)):   # Chém quét / Trọng kiếm / Tiếng hét: the arc starts at the hero, turned to the monster
+					aim = center
 				var anim := String(ts.get("anim", "burst"))
 				if prefix != "":
 					anim = _fly_anim(sprite, prefix, dir)
@@ -2229,6 +2233,11 @@ func count_special_kills(n: int) -> void:
 ## On a hit taken: Phản chấn sends a damaging shockwave, Phong hành starts its
 ## buff; each with its own cooldown.
 func _retaliate() -> void:
+	for sid: String in pool.get("skills", {}):   # skills cast on a hit taken ("cast": "on_hit"), as a burst round the hero
+		var ts: Dictionary = pool["skills"][sid]
+		if String(ts.get("cast", "")) == "on_hit" and int(levels.get(sid, 0)) > 0 and float(_tier_cd.get(sid, 0.0)) <= 0.0:
+			_tier_cd[sid] = skill_cooldown(sid)
+			_cast(sid, ts, "self")
 	for k in specials.size():
 		var sp: Dictionary = specials[k]
 		if sp.get("kind") == "hit_buff" and _special_t[k] <= 0.0:
