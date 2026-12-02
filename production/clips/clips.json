@@ -286,6 +286,54 @@
     "--crowd=24",
     "--monster-hp=5000"
    ]
+  },
+  {
+   "id": "shuriken_storm",
+   "class": "assassin",
+   "start": 350,
+   "frames": 60,
+   "step": 3,
+   "args": [
+    "--skills=shuriken_storm:3",
+    "--crowd=24",
+    "--monster-hp=60"
+   ]
+  },
+  {
+   "id": "fire_wall",
+   "class": "mage",
+   "start": 290,
+   "frames": 60,
+   "step": 3,
+   "args": [
+    "--skills=fire_wall:3",
+    "--crowd=24",
+    "--monster-hp=400"
+   ]
+  },
+  {
+   "id": "black_hole",
+   "class": "mage",
+   "start": 470,
+   "frames": 60,
+   "step": 3,
+   "args": [
+    "--skills=black_hole:3",
+    "--crowd=24",
+    "--monster-hp=400"
+   ]
+  },
+  {
+   "id": "judgement",
+   "class": "knight",
+   "start": 410,
+   "frames": 60,
+   "step": 3,
+   "args": [
+    "--skills=judgement:3",
+    "--crowd=24",
+    "--monster-hp=400"
+   ]
   }
  ]
 }

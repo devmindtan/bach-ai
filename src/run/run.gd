@@ -716,6 +716,7 @@ func _tick(dt: float) -> void:
 	if god and contact > 0.0 and invuln <= 0.0:   # balance runs: count what would have been taken, keep the hp
 		damage_taken += _account_hit(contact)   # god (balance runs): counted by source too
 		invuln = float(cfg.get("player", {}).get("hit_invuln", 0.6))
+		_retaliate()   # what a hit sets off (Khiên chấn, Phản chấn) still happens: balance runs and clips see it
 	if contact > 0.0 and invuln <= 0.0 and bench == 0 and not god and not buffs.invulnerable() and _dash_left <= 0.0:
 		if not _spend_ward():
 			_take_hit(contact)
