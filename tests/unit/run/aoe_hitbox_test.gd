@@ -359,6 +359,32 @@ func test_thorn_trap_waits_until_a_monster_steps_on_it() -> void:
 	r.free()
 
 
+## Mưa phi tiêu (user 2026-12-03, replaces Lốc phi tiêu which orbited like Lốc dao): shurikens rain on the crowd
+## away from the hero for the skill's time and cut what is under them; nothing spins round the hero.
+func test_shuriken_rain_falls_on_the_crowd_for_a_while() -> void:
+	var r := _run("assassin", {"shuriken_storm": 1})
+	var e: Enemies = r.enemies
+	for k in 5:
+		e.spawn("blob", Vector2(200 + k * 6, k * 5))
+	_settle(e)
+	r._cast("shuriken_storm", r.pool["skills"]["shuriken_storm"], "rain")
+	_check(r.zones.size() == 1 and String(r.zones[0]["kind"]) == "rain", "a rain zone over the crowd")
+	_check(Vector2(r.zones[0]["pos"]).distance_to(Vector2(212, 10)) < 40.0, "it is on the crowd, at %s" % r.zones[0]["pos"])
+	for i in 60:
+		r.step_zones(1.0 / 60.0)
+		r._step_fx(1.0 / 60.0)
+	var hurt := 0
+	for i in e.count:
+		if e.hp[i] < 100.0:
+			hurt += 1
+	_check(hurt >= 3, "the rain cuts most of the crowd in 1 s, hurt %d" % hurt)
+	_check(r.zones.size() == 1, "still raining after 1 s")
+	for i in 120:
+		r.step_zones(1.0 / 60.0)
+	_check(r.zones.is_empty(), "it stops after its time")
+	r.free()
+
+
 ## Mìn nổ (user 2026-12-03): a mine lies on the field for good until a monster steps on it; at trap_max no new
 ## mine is laid (the old ones are not cleared).
 func test_land_mine_stays_until_stepped_on() -> void:

@@ -193,8 +193,8 @@
     {
       "id": "shuriken_storm",
       "kind": "skill",
-      "name": "Lốc phi tiêu",
-      "desc": "Phi tiêu xoay quanh người trên một vòng nở ra rồi thu lại, cắt quái chạm vào. Mỗi cấp: +20% sát thương, xoay lâu hơn.",
+      "name": "Mưa phi tiêu",
+      "desc": "Ném vút một chùm phi tiêu lên trời; chúng rơi lả tả xuống chỗ quái đông nhất trong vài giây, mỗi chiếc cắm xuống đất gây sát thương và chảy máu. Mỗi cấp: +20% sát thương, mưa lâu hơn.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -936,27 +936,38 @@
       ]
     },
     "shuriken_storm": {
-      "sprite": "shuriken-storm",
-      "cast": "orbit",
-      "anim": "spin",
-      "damage_mul": 0.7,
+      "sprite": "shuriken-rain",
+      "tier_sprites": [
+        "shuriken-rain",
+        "shuriken-rain-ii",
+        "shuriken-rain-iii",
+        "shuriken-rain-iv",
+        "shuriken-rain-v"
+      ],
+      "cast": "rain",
+      "anim": "drop",
+      "damage_mul": 0.35,
       "size_mul": 1.0,
       "cooldown": 6.0,
       "duration": [
-        2.5,
-        2.8,
-        3.1,
-        3.4,
-        3.8
+        2.0,
+        2.2,
+        2.4,
+        2.6,
+        3.0
       ],
-      "rehit": 0.3,
-      "knockback": 50.0,
-      "tier_sprites": [
-        "shuriken-storm",
-        "shuriken-storm-ii",
-        "shuriken-storm-iii",
-        "shuriken-storm-iv",
-        "shuriken-storm-v"
+      "every": 0.06,
+      "rain_radius": 60.0,
+      "cast_range": 300.0,
+      "crowd_radius": 60.0,
+      "knockback": 20.0,
+      "on_hit": [
+        {
+          "from": 1,
+          "status": "bleed",
+          "dps_mul": 0.15,
+          "time": 2.0
+        }
       ]
     },
     "death_sigil": {

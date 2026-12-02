@@ -1408,6 +1408,17 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 					if _traps[j]["sid"] == sid:
 						_traps.remove_at(j)
 						break
+		"rain":
+			# Mưa phi tiêu (user 2026-12-03): a cloud of shurikens rains on the thickest crowd for "duration" s, one
+			# landing every "every" s at a random spot within rain_radius, each its own small hit
+			var near_r := enemies.living_within(center, float(ts.get("cast_range", 300.0)))
+			var pts_r: Array = near_r.map(func(i: int) -> Vector2: return enemies.pos[i])
+			var picks_r := crowd_pick(pts_r, float(ts.get("crowd_radius", 60.0)), 1) if not pts_r.is_empty() else []
+			var spot: Vector2 = pts_r[picks_r[0]] if not picks_r.is_empty() else center + to_target * 120.0
+			var durs_r: Variant = ts.get("duration", 2.0)
+			var life_r := float(durs_r[clampi(int(levels.get(sid, 1)) - 1, 0, (durs_r as Array).size() - 1)]) if durs_r is Array else float(durs_r)
+			zones.append({"kind": "rain", "pos": spot, "r": float(ts.get("rain_radius", 70.0)) * skill_size(sid), "wait": 0.0,
+				"t": life_r, "life": life_r, "tick": 0.0, "src": sid, "dmg": dmg, "zd": ts, "sprite": sprite, "sc": sc, "kb": kb})
 		"beam":
 			# Phát tên xuyên trời (user 2026-12-03): the archer draws for "charge" s, then one long line of light flies
 			# out toward the nearest monster and hits every monster on it once
@@ -1941,6 +1952,12 @@ func step_zones(dt: float) -> void:
 				z["tick"] = float(zd.get("tick", 0.4))
 				for i in enemies.living_within(c, float(z["r"])):
 					enemies.apply_status(i, "confuse", zd.get("confuse", {"time": 1.5}), 0.0, String(z["src"]))
+		elif z["kind"] == "rain":   # Mưa phi tiêu: one shuriken lands every "every" s at a random spot in the zone
+			z["tick"] = float(z["tick"]) - dt
+			while float(z["tick"]) <= 0.0:
+				z["tick"] = float(z["tick"]) + float(zd.get("every", 0.1))
+				var at := c + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * float(z["r"])
+				_add_fx(String(z["sprite"]), "drop", float(z["sc"]), float(z["dmg"]), -1.0, at, String(z["src"]), float(z["kb"]))
 		elif z["kind"] == "pulse":
 			z["tick"] = float(z["tick"]) - dt
 			if float(z["tick"]) <= 0.0:

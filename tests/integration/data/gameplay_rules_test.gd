@@ -129,6 +129,8 @@ func test_skills_meet_must_rules() -> void:
 					_check(sheet.duration(an) - hit_end <= float(lim["outro_max"]), "%s [snappy]: %s ending lasts %.2fs" % [id, an, sheet.duration(an) - hit_end])
 					var first_max := float(lim["telegraph_max"]) if bool(p.get("telegraph", false)) else float(lim["active_start_max"])
 					_check(start <= first_max, "%s [snappy]: %s first hits at %.2fs" % [id, an, start])
+		if p.has("rain_radius"):   # Mưa phi tiêu: its area is the rain zone, each drop's own hitbox is small
+			reach = maxf(reach, float(p["rain_radius"]) * size_max)
 		_check(reach <= float(lim["reach_max"]) and (flies or reach >= float(lim["reach_min"])), "%s [screen]: reach %.0f px" % [id, reach])
 		_check(float(p.get("cast_range", 0.0)) <= float(lim["cast_range_max"]), "%s [screen]: cast_range %s" % [id, p.get("cast_range")])
 
