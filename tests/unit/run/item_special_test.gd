@@ -124,15 +124,18 @@ func test_retaliate_uses_a_quick_visible_shockwave() -> void:
 	r.free()
 
 
-## Khiên chấn (user 2026-12-02): cast when the hero is hit, not on a timer; its cooldown stops a second burst.
-func test_shield_slam_bursts_on_a_hit_then_waits_its_cooldown() -> void:
+## Khiên chấn (user 2026-12-02): stores the damage the hero takes and bursts each time it reaches 10% of max hp;
+## no cooldown (two full charges in a row burst twice).
+func test_shield_slam_bursts_when_the_damage_taken_reaches_a_tenth_of_max_hp() -> void:
 	var r := _run()
 	r.levels = {"shield_orbit": 1}
-	_check(r._delayed.is_empty(), "no burst before a hit")
-	r._retaliate()
-	_check(r._delayed.size() == 1, "a hit: one shield burst")
-	r._retaliate()
-	_check(r._delayed.size() == 1, "a second hit at once: still cooling down")
+	var tenth := float(r.stats["max_hp"]) * 0.1
+	r._retaliate(tenth * 0.6)
+	_check(r._delayed.is_empty(), "60%% of the charge: no burst yet")
+	r._retaliate(tenth * 0.6)
+	_check(r._delayed.size() == 1, "charge reached: one burst, delayed %d" % r._delayed.size())
+	r._retaliate(tenth)
+	_check(r._delayed.size() == 2, "another full charge at once bursts again (no cooldown), delayed %d" % r._delayed.size())
 	r.free()
 
 

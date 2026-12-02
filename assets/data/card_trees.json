@@ -3370,8 +3370,8 @@
         },
         {
           "id": "quick",
-          "name": "Hồi khiên",
-          "desc": "Hồi chiêu −6% mỗi cấp.",
+          "name": "Tích nhanh",
+          "desc": "Ngưỡng tích sát thương −6% mỗi cấp.",
           "col": 2,
           "row": 1,
           "max_rank": 2,
@@ -3461,7 +3461,7 @@
         {
           "id": "ks_b",
           "name": "Vòng lớn",
-          "desc": "Vùng +40%, hồi chiêu +15%.",
+          "desc": "Vùng +40%, ngưỡng tích +15%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,

@@ -65,6 +65,7 @@ var _pool_here := false      # --pool-here          # > 0: the hero stands in po
 var _outro_t := -1.0          # the boss outro: seconds left (-1 not started, 0 over)
 var _last_boss_name := "Boss"   # a wave of this stage spawns a boss: won only by killing it
 var _delayed: Array = []
+var _hit_charge := {}   # on_hit skills with charge_frac: damage taken stored so far (Khiên chấn)
 var _mark_sprite := ""   # Đánh dấu's reticle (tier sprite), drawn over the marked monster
 var _clone := {}   # Phân thân (design/rogue-kits.md): {pos, life, face} while the shadow stands
 var _casting_clone := false
@@ -717,9 +718,10 @@ func _tick(dt: float) -> void:
 	enemies.spawn_hp_mul = time_mul(wave_clock(), "hp") * endless_mul("hp")   # stronger each minute (time_scale) / Vòng
 	var contact := enemies.step(dt, player_pos, player_pos + _hit_center) * time_mul(wave_clock(), "damage") * endless_mul("damage")
 	if god and contact > 0.0 and invuln <= 0.0:   # balance runs: count what would have been taken, keep the hp
-		damage_taken += _account_hit(contact)   # god (balance runs): counted by source too
+		var god_taken := _account_hit(contact)   # god (balance runs): counted by source too
+		damage_taken += god_taken
 		invuln = float(cfg.get("player", {}).get("hit_invuln", 0.6))
-		_retaliate()   # what a hit sets off (Khiên chấn, Phản chấn) still happens: balance runs and clips see it
+		_retaliate(god_taken)   # what a hit sets off (Khiên chấn, Phản chấn) still happens: balance runs and clips see it
 	if contact > 0.0 and invuln <= 0.0 and bench == 0 and not god and not buffs.invulnerable() and _dash_left <= 0.0:
 		if not _spend_ward():
 			_take_hit(contact)
@@ -1025,7 +1027,7 @@ func _take_hit(amount: float, src := "monster") -> void:
 	damage_taken += taken
 	invuln = float(cfg.get("player", {}).get("hit_invuln", 0.6))
 	Sfx.play("hurt")
-	_retaliate()
+	_retaliate(taken)
 	_play_action("hurt")
 
 
@@ -2271,10 +2273,19 @@ func count_special_kills(n: int) -> void:
 
 ## On a hit taken: Phản chấn sends a damaging shockwave, Phong hành starts its
 ## buff; each with its own cooldown.
-func _retaliate() -> void:
+func _retaliate(taken := 0.0) -> void:
 	for sid: String in pool.get("skills", {}):   # skills cast on a hit taken ("cast": "on_hit"), as a burst round the hero
 		var ts: Dictionary = pool["skills"][sid]
-		if String(ts.get("cast", "")) == "on_hit" and int(levels.get(sid, 0)) > 0 and float(_tier_cd.get(sid, 0.0)) <= 0.0:
+		if String(ts.get("cast", "")) != "on_hit" or int(levels.get(sid, 0)) <= 0:
+			continue
+		if ts.has("charge_frac"):   # Khiên chấn (user 2026-12-02): stores the damage taken, bursts at charge_frac of max hp
+			# cooldown cards / tree nodes shrink the charge needed (no "cooldown" in data: skill_cooldown is the multiplier)
+			var need := float(stats.get("max_hp", 100.0)) * float(ts["charge_frac"]) * skill_cooldown(sid)
+			_hit_charge[sid] = float(_hit_charge.get(sid, 0.0)) + taken
+			if float(_hit_charge[sid]) >= need:
+				_hit_charge[sid] = float(_hit_charge[sid]) - need
+				_cast(sid, ts, "self")
+		elif float(_tier_cd.get(sid, 0.0)) <= 0.0:
 			_tier_cd[sid] = skill_cooldown(sid)
 			_cast(sid, ts, "self")
 	for k in specials.size():
