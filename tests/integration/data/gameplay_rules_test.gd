@@ -115,7 +115,7 @@ func test_skills_meet_must_rules() -> void:
 				if not hb is Dictionary:
 					continue
 				flies = flies or an == "fly"
-				var r := maxf(float(hb.get("half_w", 0)), float(hb.get("half_h", 0))) if hb.get("shape") == "rect" else float(hb.get("radius", 0))
+				var r := maxf(float(hb.get("half_w", 0)), float(hb.get("half_h", 0))) if hb.get("shape") in ["rect", "line"] else float(hb.get("radius", 0))
 				reach = maxf(reach, r * scale * size_max * px)
 				if bool(a.get("loop", true)):
 					_check(p.has("duration"), "%s [snappy]: %s loops but the skill has no duration" % [id, an])

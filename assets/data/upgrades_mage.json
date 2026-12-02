@@ -218,7 +218,7 @@
       "id": "fire_wall",
       "kind": "skill",
       "name": "Tường lửa",
-      "desc": "Dựng một bức tường lửa nằm ngang ngay chỗ quái gần nhất, cháy khoảng 2,5 giây: quái trong tường bị thiêu mỗi nửa giây và bị bỏng. Mỗi cấp: +20% sát thương, +6% vùng. Cấp 3: 2 tường; cấp 5: 3 tường.",
+      "desc": "Dựng một bức tường lửa chắn ngang đường quái gần nhất đang tới (ngang, dọc hay chéo tuỳ hướng của nó), cháy khoảng 2,5 giây: quái trong tường bị thiêu mỗi nửa giây và bị bỏng. Mỗi cấp: +20% sát thương, +6% vùng. Cấp 3: 2 tường; cấp 5: 3 tường.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -1030,7 +1030,8 @@
           "dps_mul": 0.15
         }
       ],
-      "duration": 2.5
+      "duration": 2.5,
+      "anim_prefix": "fly_"
     },
     "black_hole": {
       "sprite": "black-hole",

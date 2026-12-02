@@ -359,6 +359,28 @@ func test_thorn_trap_waits_until_a_monster_steps_on_it() -> void:
 	r.free()
 
 
+## Tường lửa (user 2026-12-03: "cast theo hướng của quái vật… linh hoạt ngang dọc chéo"): the wall lies across the
+## way to the monster, so with a monster down-right a monster beside it along the wall is burnt, one behind it is not.
+func test_fire_wall_lies_across_the_way_to_the_monster() -> void:
+	var r := _run("mage", {"fire_wall": 1})
+	var e: Enemies = r.enemies
+	var hc: Vector2 = r.player_pos + r._hit_center
+	var d := Vector2(1, 1).normalized()
+	var tgt := hc + d * 150.0
+	for p: Vector2 in [tgt, tgt + d.orthogonal() * 50.0, tgt + d * 60.0]:   # the target, beside it along the wall, behind it
+		e.spawn("blob", Vector2.ZERO)
+		var i := e.count - 1
+		e.pos[i] = p - (e.center_of(i) - e.pos[i])
+	_settle(e)
+	r._cast("fire_wall", r.pool["skills"]["fire_wall"], "nearest")
+	for i in 40:
+		r._step_fx(1.0 / 60.0)
+	_check(e.hp[0] < 100.0, "the target is burnt, hp=%s" % e.hp[0])
+	_check(e.hp[1] < 100.0, "the one beside it along the diagonal wall too, hp=%s" % e.hp[1])
+	_check(is_equal_approx(e.hp[2], 100.0), "the one behind the wall is not, hp=%s" % e.hp[2])
+	r.free()
+
+
 ## Mưa phi tiêu (user 2026-12-03, replaces Lốc phi tiêu which orbited like Lốc dao): shurikens rain on the crowd
 ## away from the hero for the skill's time and cut what is under them; nothing spins round the hero.
 func test_shuriken_rain_falls_on_the_crowd_for_a_while() -> void:

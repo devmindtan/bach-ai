@@ -1286,7 +1286,7 @@ func boss_telegraphs() -> Array:
 ## diagonal, a circle's radius; a rect reports radius 0) plus max_hit_r.
 func _query_pad(hb: SpriteHitbox) -> float:
 	var reach := hb.radius
-	if hb.shape == "rect":
+	if hb.shape == "rect" or hb.shape == "line":   # line: Tường lửa turned across the monsters' way
 		reach = Vector2(hb.half_w, hb.half_h).length()
 	return reach + max_hit_r
 
