@@ -1456,14 +1456,19 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 					fx["finale"] = ts["finale"]
 		"pet":
 			# Chim ưng: the companion dives at the monster with the most hp in cast_range
-			var best := -1
-			for i in enemies.living_within(center, float(ts.get("cast_range", 360.0))):
-				if best < 0 or enemies.hp[i] > enemies.hp[best]:
-					best = i
+			# user 2026-12-03: each extra cast (count, +1 lượt) is one more hawk; each dives at its own monster,
+			# toughest first, a little after the one before
+			var cands := enemies.living_within(center, float(ts.get("cast_range", 360.0)))
+			cands.sort_custom(func(x: int, y: int) -> bool: return enemies.hp[x] > enemies.hp[y])
 			_step_pets(0.0)
-			if best >= 0 and _pets.has(sid):
-				var pet: Dictionary = _pets[sid]
-				pet["state"] = "climb"
+			for k in mini(_skill_count(sid, ts), cands.size()):
+				var key := _pet_key(sid, k)
+				if not _pets.has(key):
+					continue
+				var best: int = cands[k]
+				var pet: Dictionary = _pets[key]
+				pet["state"] = "wait"
+				pet["delay"] = 0.15 * k
 				pet["target"] = enemies.center_of(best)
 				var side := -1.0 if enemies.center_of(best).x >= center.x else 1.0   # it stoops from behind the hero
 				pet["sky"] = enemies.center_of(best) + Vector2(side * float(ts.get("stoop_dx", 160.0)), -float(ts.get("stoop_dy", 220.0)))
@@ -3637,21 +3642,46 @@ func _draw_traps() -> void:
 
 ## Chim ưng (design/rogue-kits.md): every owned "pet" skill keeps its companion by the hero; a dive flies to its
 ## target at dive_speed, rakes it (the strike fx deals the damage) and flies back.
+## The key of hawk [param k] of pet skill [param sid] in _pets (the first keeps the skill id).
+static func _pet_key(sid: String, k: int) -> String:
+	return sid if k == 0 else "%s#%d" % [sid, k]
+
+
 func _step_pets(dt: float) -> void:
 	var home := player_pos + _hit_center
 	for sid: String in pool.get("skills", {}):
 		var ts: Dictionary = pool["skills"][sid]
 		if String(ts.get("cast", "")) != "pet" or int(levels.get(sid, 0)) <= 0:
 			continue
-		if not _pets.has(sid):
-			_pets[sid] = {"pos": home + Vector2(-20, -36), "state": "idle", "t": 0.0, "sprite": _skill_sprite(sid, ts)}
-		var pet: Dictionary = _pets[sid]
+		for k in _skill_count(sid, ts):
+			_step_pet(sid, ts, k, home, dt)
+
+
+## One hawk (user 2026-12-03, "nhiều chim thì đậu ở đâu"): the first perches on the left shoulder, the second on
+## the right, more circle above the head.
+func _step_pet(sid: String, ts: Dictionary, k: int, home: Vector2, dt: float) -> void:
+		var key := _pet_key(sid, k)
+		if not _pets.has(key):
+			_pets[key] = {"pos": home + Vector2(-20, -36), "state": "idle", "t": k * 0.7, "sprite": _skill_sprite(sid, ts)}
+		var pet: Dictionary = _pets[key]
 		pet["t"] = float(pet["t"]) + dt
 		var t := float(pet["t"])
-		var perch := home + Vector2(cos(t * 1.6) * 30.0, -38.0 + sin(t * 3.2) * 4.0)
+		var perch: Vector2
+		if k == 0:
+			perch = home + Vector2(-22.0, -34.0 + sin(t * 3.2) * 3.0)
+		elif k == 1:
+			perch = home + Vector2(22.0, -34.0 + sin(t * 3.2 + 1.0) * 3.0)
+		else:
+			var a := t * 1.6 + k * 2.1
+			perch = home + Vector2(cos(a) * 30.0, -52.0 - (k - 2) * 10.0 + sin(a * 2.0) * 4.0)
 		var speed := float(ts.get("dive_speed", 700.0)) * dt
 		var pos: Vector2 = pet["pos"]
 		match String(pet["state"]):
+			"wait":   # the later hawks leave a beat after the first
+				pet["delay"] = float(pet.get("delay", 0.0)) - dt
+				pos = pos.lerp(perch, minf(1.0, dt * 8.0))
+				if float(pet["delay"]) <= 0.0:
+					pet["state"] = "climb"
 			"climb":   # user 2026-12-03: it climbs high above the target first, then stoops diagonally
 				var sky: Vector2 = pet["sky"]
 				pos = pos.move_toward(sky, float(ts.get("climb_speed", 900.0)) * dt)
