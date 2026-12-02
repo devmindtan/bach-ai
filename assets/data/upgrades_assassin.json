@@ -53,7 +53,7 @@
       "id": "blade_ring",
       "kind": "skill",
       "name": "Lốc dao",
-      "desc": "Dao xoay vòng quanh người trong vài giây, cắt liên tục quái chạm vào. Mỗi cấp: +20% sát thương, thêm dao (3/4/4/5/6), xoay lâu hơn.",
+      "desc": "Dao xoay vòng rộng quanh người trong vài giây, cắt liên tục quái chạm vào; hết vòng xoay thì mọi lưỡi dao phóng văng ra ngoài, xuyên 2 quái. Mỗi cấp: +20% sát thương, thêm dao (3/4/4/5/6), xoay lâu hơn.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -622,7 +622,7 @@
       "cast": "orbit",
       "anim": "spin",
       "damage_mul": 0.5,
-      "size_mul": 1.0,
+      "size_mul": 1.8,
       "cooldown": 6.0,
       "duration": [
         2.5,
@@ -632,7 +632,28 @@
         3.6
       ],
       "rehit": 0.3,
-      "knockback": 60.0
+      "knockback": 60.0,
+      "finale": {
+        "tier_sprites": [
+          "knife-a",
+          "knife-a-ii",
+          "knife-a-iii",
+          "knife-a-iv",
+          "knife-a-v"
+        ],
+        "blades": [
+          3,
+          4,
+          4,
+          5,
+          6
+        ],
+        "speed": 480.0,
+        "duration": 0.6,
+        "pierce": 2,
+        "damage_mul": 1.5,
+        "from_radius": 72.0
+      }
     },
     "shadow_strike": {
       "sprite": "shadow-strike-i",

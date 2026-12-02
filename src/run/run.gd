@@ -1176,6 +1176,33 @@ func on_hit(sid: String) -> Array:
 
 ## Sprite of a skill at its current level (tier_sprites I-V, else "sprite").
 ## The entry of [param names] for skill [param sid]'s level ("" when empty).
+## Lốc dao's finale (user 2026-12-03, "xoay xa + phóng dao"): the spin's blades fly straight out from the ring,
+## evenly round the hero, as piercing knives (finale: sprite / tier_sprites, blades by level, speed, duration,
+## pierce, damage_mul x the spin's damage).
+func _fling_blades(fx: Dictionary) -> void:
+	var fin: Dictionary = fx["finale"]
+	var sid := String(fx.get("source", ""))
+	var lv := int(levels.get(sid, 1))
+	var counts: Array = fin.get("blades", [4])
+	var n := int(counts[clampi(lv - 1, 0, counts.size() - 1)])
+	var sprite := _tier_name(fin.get("tier_sprites", []), sid)
+	if sprite == "":
+		sprite = String(fin.get("sprite", "knife-a"))
+	var c := _fx_pos(fx)
+	var ring := float(fin.get("from_radius", 60.0))
+	var spin := float(fx["t"]) * TAU * 0.5
+	for k in n:
+		var dv := Vector2.from_angle(spin + k * TAU / n)
+		var anim := _fly_anim(sprite, "fly_", dv)
+		var shot := _add_fx(sprite, anim, _sprite_scale * float(fin.get("size_mul", 1.0)), 0.0, float(fin.get("duration", 0.6)), c + dv * ring, sid, float(fx.get("kb", 60.0)))
+		if shot.is_empty():
+			continue
+		shot["vel"] = dv * float(fin.get("speed", 480.0))
+		shot["prefix"] = "fly_"
+		shot["shot"] = {"damage": float(fx["damage"]) * float(fin.get("damage_mul", 1.0)), "explode": false,
+			"pierce": int(fin.get("pierce", 2)), "impact": "impact", "wait": 0.0, "impact_sprite": ""}
+
+
 func _tier_name(names: Array, sid: String) -> String:
 	if names.is_empty():
 		return ""
@@ -1394,6 +1421,8 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 			var fx := _add_fx(sprite, String(ts.get("anim", "spin")), sc, dmg, life, null, sid, kb)
 			if not fx.is_empty():
 				fx["rehit"] = float(ts.get("rehit", 0.3))
+				if ts.has("finale"):   # Lốc dao (user 2026-12-03): when the spin ends its blades fly out
+					fx["finale"] = ts["finale"]
 		"pet":
 			# Chim ưng: the companion dives at the monster with the most hp in cast_range
 			var best := -1
@@ -1961,6 +1990,8 @@ func _step_fx(dt: float) -> void:
 		if float(fx["t"]) >= float(fx["life"]):
 			if fx.has("split"):
 				_split_wave(fx)
+			if fx.has("finale"):
+				_fling_blades(fx)
 			_fx.remove_at(i)
 		else:
 			i += 1

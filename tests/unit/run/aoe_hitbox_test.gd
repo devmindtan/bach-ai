@@ -280,16 +280,20 @@ func test_companion_hawk_dives_at_the_toughest_monster() -> void:
 func test_blade_orbit_keeps_cutting_round_the_hero() -> void:
 	var r := _run("assassin", {"blade_ring": 1})
 	var e: Enemies = r.enemies
-	e.spawn("blob", Vector2(34, 0))
+	e.spawn("blob", Vector2(62, 0))   # user 2026-12-03: the ring spins wide (~70 px), not hugging the hero
 	_settle(e)
 	r._cast("blade_ring", r.pool["skills"]["blade_ring"], "orbit")
 	_check(not r._fx.is_empty(), "the daggers come out")
 	for i in 60:
 		r._step_fx(1.0 / 60.0)
 	_check(int(e.hits_by.get("blade_ring", 0)) >= 2, "a monster in the ring is cut more than once, hits=%s" % e.hits_by.get("blade_ring", 0))
-	for i in 300:
+	for i in 100:   # 2.67 s: the 2.5 s spin is over
 		r._step_fx(1.0 / 60.0)
-	_check(r._fx.is_empty(), "the orbit ends after its duration")
+	var flung: Array = r._fx.filter(func(f: Dictionary) -> bool: return f.has("vel"))
+	_check(flung.size() == 3, "when the spin ends its 3 blades fly out (level 1), got %d" % flung.size())
+	for i in 200:
+		r._step_fx(1.0 / 60.0)
+	_check(r._fx.is_empty(), "the blades fly off and are gone")
 	r.free()
 
 
