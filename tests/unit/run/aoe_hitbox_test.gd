@@ -419,6 +419,34 @@ func test_poison_pool_corrodes_what_stands_in_it() -> void:
 	r.free()
 
 
+## Dây thép (user 2026-12-02, "bẫy dây giăng"): the wire stays strung across the crowd's way and cuts a monster
+## touching it again after rehit s; it snaps after its cuts.
+func test_wire_stays_and_cuts_what_touches_it_until_it_snaps() -> void:
+	var r := _run("assassin", {"wire_trap": 1})
+	var e: Enemies = r.enemies
+	e.spawn("blob", Vector2(150, 0))
+	_settle(e)
+	var ts: Dictionary = r.pool["skills"]["wire_trap"]
+	r._cast("wire_trap", ts, "wire")
+	_check(r._wires.size() == 1, "one wire strung, wires %d" % r._wires.size())
+	var w: Dictionary = r._wires[0]
+	var mid: Vector2 = (w["a"] + w["b"]) * 0.5
+	e.pos[0] = mid - (e.center_of(0) - e.pos[0])   # the monster walks onto the wire
+	e.step(0.0001, mid + Vector2(0, 400), mid + Vector2(0, 400))   # rebuild the hash where it now stands
+	var hp0: float = e.hp[0]
+	for i in 30:   # 0.5 s: armed after the stakes go in, one cut
+		r._step_wires(1.0 / 60.0)
+	_check(e.hp[0] < hp0, "it is cut, hp %s -> %s" % [hp0, e.hp[0]])
+	var hp1: float = e.hp[0]
+	for i in 6:
+		r._step_wires(1.0 / 60.0)
+	_check(is_equal_approx(e.hp[0], hp1), "not again at once (rehit), hp %s" % e.hp[0])
+	for i in 600:
+		r._step_wires(1.0 / 60.0)
+	_check(r._wires.is_empty(), "it snaps after its cuts or its life")
+	r.free()
+
+
 ## design/rogue-kits.md, Ám kích: the assassin steps through the shadows to just behind the nearest monster and cuts.
 func test_shadow_strike_blinks_behind_the_target() -> void:
 	var r := _run("assassin", {"shadow_strike": 1})

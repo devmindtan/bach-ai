@@ -24,6 +24,10 @@ Không build/tag khi chưa được yêu cầu.
 
 | # | Việc | Trạng thái |
 |---|---|---|
-| A1 | **Dây thép**: xem lại chiêu này là gì, vì sao chưa hợp lý; đề xuất cho người dùng trước khi sửa | chưa làm |
+| A1 | **Dây thép**: thành bẫy dây giăng giữa 2 cọc (người dùng chọn), tồn tại, cắt quái đi qua, đứt sau N nhát | xong |
 | A2 | **Độc vụ**: vũng độc tồn tại trên sân, gây độc liên tục; hình giống vũng độc hơn | xong |
-| A3 | **Lốc phi tiêu**: không thấy hoạt động, tìm lỗi (test hồi quy fail trước khi sửa) | chưa làm |
+| A3 | **Lốc phi tiêu**: chiêu vẫn chạy; trên web không có clip nên tưởng hỏng → đã thêm clip | xong |
+
+## Tuỳ chọn (chỉ làm khi người dùng muốn)
+
+- 45 kỹ năng khác chưa có clip trong trận trên dashboard (chỉ có ảnh động sprite).

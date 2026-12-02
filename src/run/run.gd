@@ -69,6 +69,7 @@ var _mark_sprite := ""   # Đánh dấu's reticle (tier sprite), drawn over the 
 var _clone := {}   # Phân thân (design/rogue-kits.md): {pos, life, face} while the shadow stands
 var _casting_clone := false
 var _clone_pass := false   # this cast is the shadow's (half damage)
+var _wires: Array = []   # Dây thép (user 2026-12-02): a wire strung between two stakes {a, b, life, cuts, sid, dmg, cd}
 var _traps: Array = []   # Bẫy gai (design/rogue-kits.md): armed traps {pos, sid, life, dmg, sc, sprite, kb, trigger}
 var _pets := {}   # Chim ưng (design/rogue-kits.md): skill id -> {pos, state idle|dive|back, target, dmg, sc, t}
 var profile: Profile                # equipment (Prefs.current().profile())
@@ -430,6 +431,8 @@ func _ready() -> void:
 			names.append(String(tn))
 		for tn in sd.get("tier_sprites", []):
 			names.append(String(tn))
+		if sd.has("post_sprite"):   # Dây thép: the stakes
+			names.append(String(sd["post_sprite"]))
 	for u: Dictionary in pool.get("upgrades", []):   # a stat card with its own look (Kết liễu's burst, by tier)
 		for tn in u.get("fx_tiers", []):
 			names.append(String(tn))
@@ -806,6 +809,7 @@ func _tick(dt: float) -> void:
 	_step_pets(dt)
 	_step_clone(dt)
 	_step_traps(dt)
+	_step_wires(dt)
 	step_zones(dt)
 	if not enemies.hit_pos.is_empty():
 		Sfx.play("hit")
@@ -1362,6 +1366,25 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 					"sprite": sprite, "kb": kb, "trigger": float(ts.get("trigger", 22.0))})
 			while _traps.size() > int(ts.get("trap_max", 6)):
 				_traps.pop_front()
+		"wire":
+			# Dây thép (user 2026-12-02, "bẫy dây giăng"): a wire across the monsters' way, between the hero and the
+			# thickest crowd, square to that line; it lasts and cuts what walks through it until it snaps
+			var near := enemies.living_within(center, float(ts.get("cast_range", 300.0)))
+			var pts: Array = near.map(func(i: int) -> Vector2: return enemies.center_of(i))
+			var picks := crowd_pick(pts, float(ts.get("crowd_radius", 60.0)), _skill_count(sid, ts)) if not pts.is_empty() else []
+			var lv := clampi(int(levels.get(sid, 1)) - 1, 0, 4)
+			for k in maxi(1, picks.size()):
+				var at: Vector2 = center + to_target * 90.0 if picks.is_empty() else center.lerp(pts[picks[k]], 0.6)
+				var way := (at - center).normalized() if at.distance_to(center) > 1.0 else to_target
+				var half := way.orthogonal() * float(ts.get("wire_len", 150.0)) * 0.5 * float(stats.get("area", 1.0))
+				var lifes: Array = ts.get("wire_life", [5.0])
+				var cutss: Array = ts.get("wire_cuts", [6])
+				_wires.append({"a": at - half, "b": at + half, "sid": sid, "dmg": dmg, "kb": kb, "t": 0.0,
+					"life": float(lifes[mini(lv, lifes.size() - 1)]), "cuts": int(cutss[mini(lv, cutss.size() - 1)]),
+					"rehit": float(ts.get("rehit", 0.6)), "cd": {}})
+				Sfx.skill(sid)
+			while _wires.size() > int(ts.get("wire_max", 3)):
+				_wires.pop_front()
 		"orbit":
 			# Lốc dao (design/rogue-kits.md): the spin follows the hero for duration (by level), cutting every rehit s
 			var durs: Variant = ts.get("duration", 2.5)
@@ -3092,6 +3115,7 @@ func _draw() -> void:
 		_draw_auras("back")
 		_draw_fx(true)
 		_draw_traps()
+		_draw_wires()
 		_draw_dash_trail(hero)
 		_draw_clone(hero)
 		if poison_t > 0.0:   # standing in poison (user 2026-11-21): a pulsing green tint and rising bubbles
@@ -3391,6 +3415,61 @@ func _step_traps(dt: float) -> void:
 			_traps.remove_at(i)
 		else:
 			i += 1
+
+
+## Dây thép: each wire cuts a monster touching it (once per rehit s per monster), on_hit statuses with it; it snaps
+## after its cuts or its life.
+func _step_wires(dt: float) -> void:
+	var i := 0
+	while i < _wires.size():
+		var w: Dictionary = _wires[i]
+		w["t"] = float(w["t"]) + dt
+		w["life"] = float(w["life"]) - dt
+		var a: Vector2 = w["a"]
+		var b: Vector2 = w["b"]
+		var cd: Dictionary = w["cd"]
+		for key: Variant in cd.keys():
+			cd[key] = float(cd[key]) - dt
+			if float(cd[key]) <= 0.0:
+				cd.erase(key)
+		if float(w["t"]) >= WIRE_SET_TIME:   # armed once the stakes are in
+			for e in enemies.living_within((a + b) * 0.5, a.distance_to(b) * 0.5 + 24.0):
+				var p := enemies.center_of(e)
+				var on := Geometry2D.get_closest_point_to_segment(p, a, b)
+				if p.distance_to(on) > WIRE_REACH or cd.has(enemies.uid[e]) or int(w["cuts"]) <= 0:
+					continue
+				cd[enemies.uid[e]] = float(w["rehit"])
+				w["cuts"] = int(w["cuts"]) - 1
+				enemies.hit_circle(p, 2.0, float(w["dmg"]), float(w["kb"]), String(w["sid"]), on_hit(String(w["sid"])))
+		if float(w["life"]) <= 0.0 or int(w["cuts"]) <= 0:
+			_wires.remove_at(i)
+		else:
+			i += 1
+
+
+const WIRE_SET_TIME := 0.25   # the stakes' "set" animation
+const WIRE_REACH := 12.0      # how close to the wire a monster's centre must come to be cut
+
+
+## Wires: two stakes and a taut steel line between their coils, glinting; the line shivers in its last second.
+func _draw_wires() -> void:
+	var post: SpriteSheet = sheets.get(String(pool.get("skills", {}).get(String(_wires[0]["sid"]) if not _wires.is_empty() else "", {}).get("post_sprite", "wire-post")))
+	for w: Dictionary in _wires:
+		var a: Vector2 = w["a"]
+		var b: Vector2 = w["b"]
+		var sc := 2.0 * (float(post.meta.get("px_scale", 1.0)) if post != null else 1.0)
+		var lift := Vector2(0, -16.0)   # the coil at the top of a stake
+		var t := float(w["t"])
+		if t >= WIRE_SET_TIME:
+			var wob := Vector2(0, sin(t * 60.0) * 1.5) if float(w["life"]) < 1.0 else Vector2.ZERO
+			draw_line(a + lift, b + lift + wob, Color("4a5468"), 3.0)
+			draw_line(a + lift, b + lift + wob, Color("e8eef8"), 1.0)
+			var g := fposmod(t * 0.8, 1.0)   # a glint running along it
+			draw_circle((a + lift).lerp(b + lift, g), 2.0, Color.WHITE)
+		if post != null:
+			var anim := "set" if t < WIRE_SET_TIME else "idle"
+			post.draw(self, anim, t, a, sc)
+			post.draw(self, anim, t, b, sc)
 
 
 ## Armed traps lie on the ground as the burst's opening frame (the cracked ring), blinking in their last second.

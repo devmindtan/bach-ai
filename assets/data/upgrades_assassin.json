@@ -164,7 +164,7 @@
       "id": "wire_trap",
       "kind": "skill",
       "name": "Dây thép",
-      "desc": "Dây thép bật căng giữa đám quái đông nhất, cắt cả đám. Mỗi cấp: +20% sát thương; cấp 3: chảy máu; cấp 5: 2 dây mỗi lần.",
+      "desc": "Giăng một sợi dây thép giữa hai cọc chắn ngang đường quái tới, tồn tại vài giây: quái đi qua bị cắt (mỗi quái nửa giây một lần), dây đứt sau một số nhát. Mỗi cấp: +20% sát thương, dây bền và lâu hơn; cấp 3: chảy máu; cấp 5: 2 dây mỗi lần.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -832,10 +832,10 @@
     },
     "wire_trap": {
       "sprite": "steel-wire",
-      "cast": "crowd",
-      "damage_mul": 1.3,
+      "cast": "wire",
+      "damage_mul": 0.9,
       "size_mul": 1.0,
-      "cooldown": 3.0,
+      "cooldown": 5.0,
       "count": [
         1,
         1,
@@ -843,7 +843,7 @@
         1,
         2
       ],
-      "knockback": 40.0,
+      "knockback": 20.0,
       "on_hit": [
         {
           "from": 3,
@@ -859,8 +859,26 @@
         "steel-wire-iv",
         "steel-wire-v"
       ],
-      "anim": "burst",
-      "crowd_radius": 50.0
+      "crowd_radius": 60.0,
+      "post_sprite": "wire-post",
+      "cast_range": 300.0,
+      "wire_len": 150.0,
+      "wire_life": [
+        5.0,
+        5.0,
+        6.0,
+        6.0,
+        7.0
+      ],
+      "wire_cuts": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "rehit": 0.6,
+      "wire_max": 3
     },
     "flurry": {
       "sprite": "flurry-cuts",

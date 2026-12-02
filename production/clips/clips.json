@@ -228,18 +228,6 @@
    ]
   },
   {
-   "id": "wire_trap",
-   "class": "assassin",
-   "start": 60,
-   "frames": 50,
-   "step": 3,
-   "args": [
-    "--skills=wire_trap:3",
-    "--crowd=24",
-    "--monster-hp=15"
-   ]
-  },
-  {
    "id": "shadow_crow",
    "class": "assassin",
    "start": 60,
@@ -333,6 +321,18 @@
     "--skills=judgement:3",
     "--crowd=24",
     "--monster-hp=400"
+   ]
+  },
+  {
+   "id": "wire_trap",
+   "class": "assassin",
+   "start": 290,
+   "frames": 70,
+   "step": 3,
+   "args": [
+    "--skills=wire_trap:3",
+    "--crowd=24",
+    "--monster-hp=300"
    ]
   }
  ]
