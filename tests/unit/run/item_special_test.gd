@@ -112,12 +112,15 @@ func test_retaliate_on_hit_with_a_cooldown() -> void:
 	r.free()
 
 
-func test_retaliate_uses_a_slow_shockwave() -> void:
+## user 2026-12-02: at 1.5 s the shock felt slow (the damage lands at once): visible, but under a second.
+func test_retaliate_uses_a_quick_visible_shockwave() -> void:
 	var r := _run()
 	r.set_specials([_special("sp_aegis_chest")])
 	r._take_hit(5.0)
 	_check(not r._fx.is_empty() and String(r._fx[0]["anim"]) == "shock", "its own shockwave sprite")
-	_check(float(r._fx[0]["life"]) >= 1.2, "the wave lasts long enough to see")
+	var life := float(r._fx[0]["life"])
+	_check(life >= 0.8, "the wave lasts long enough to see")
+	_check(life <= 1.0, "the wave is not slow (%.2f s)" % life)
 	r.free()
 
 
