@@ -457,7 +457,7 @@ func test_sky_arrow_draws_then_hits_the_whole_line_once() -> void:
 	for i in 30:   # 0.5 s: still drawing
 		r._step_beams(1.0 / 60.0)
 	_check(is_equal_approx(e.hp[0], 100.0), "nothing is hit while the archer draws, hp=%s" % e.hp[0])
-	for i in 30:
+	for i in 45:   # the arrow flies out (1500 px/s): past the far one within 0.45 s
 		r._step_beams(1.0 / 60.0)
 	_check(e.hp[0] < 100.0 and e.hp[1] < 100.0, "the near and the far monster on the line are hit: %s, %s" % [e.hp[0], e.hp[1]])
 	_check(is_equal_approx(e.hp[2], 100.0), "the one off the line is not, hp=%s" % e.hp[2])

@@ -3564,15 +3564,21 @@ func _step_beams(dt: float) -> void:
 		if not bool(b["fired"]):
 			b["fired"] = true
 			b["at"] = player_pos + _hit_center
-			var once := {}
-			var a: Vector2 = b["at"]
-			var step := maxf(6.0, float(b["w"]))
-			var n := int(float(b["len"]) / step)
-			for j in n + 1:   # discs along the line, each monster hit once
-				enemies.hit_circle_once(a + (b["dir"] as Vector2) * (j * step), float(b["w"]), float(b["dmg"]), float(b["kb"]),
-					String(b["sid"]), on_hit(String(b["sid"])), once)
+			b["once"] = {}
+			b["done_len"] = 0.0
 			Sfx.skill(String(b["sid"]))
-		if float(b["t"]) >= float(b["life"]):
+		# user 2026-12-03 ("giống chưởng, không giống tên"): a real arrow flying fast along the line, hitting each
+		# monster once as it passes (discs from where it was to where it is now)
+		var a: Vector2 = b["at"]
+		var d: Vector2 = b["dir"]
+		var reach := minf(float(b["len"]), float(b["t"]) * float(b.get("speed", 1500.0)))
+		var step := maxf(6.0, float(b["w"]))
+		var s := float(b["done_len"])
+		while s <= reach:
+			enemies.hit_circle_once(a + d * s, float(b["w"]), float(b["dmg"]), float(b["kb"]), String(b["sid"]), on_hit(String(b["sid"])), b["once"])
+			s += step
+		b["done_len"] = s
+		if reach >= float(b["len"]) and float(b["t"]) >= float(b["len"]) / float(b.get("speed", 1500.0)) + 0.25:
 			_beams.remove_at(k)
 			continue
 		k += 1
@@ -3585,19 +3591,19 @@ func _draw_beams() -> void:
 			continue
 		var sc := float(b["sc"]) * float(sh.meta.get("px_scale", 1.0))
 		var a: Vector2 = b.get("at", player_pos + _hit_center)
-		if float(b["t"]) < 0.0:   # the draw: light closing in round the bow
-			var ct := sh.duration("charge") + float(b["t"])
-			sh.draw(self, "charge", maxf(0.0, ct), a, sc)
-			continue
 		var d: Vector2 = b["dir"]
-		var seg := float(sh.frame_size.x) * sc
-		var n := int(ceil(float(b["len"]) / seg))
-		var fade := clampf((float(b["life"]) - float(b["t"])) / 0.2, 0.0, 1.0)
-		draw_set_transform(a, d.angle(), Vector2.ONE)
-		for j in n:
-			sh.draw(self, "beam", float(b["t"]), Vector2(seg * (j + 0.5), 0), sc, false, Color(1, 1, 1, fade))
-		sh.draw(self, "head", float(b["t"]), Vector2(float(b["len"]), 0), sc, false, Color(1, 1, 1, fade))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if float(b["t"]) < 0.0:   # the draw: the arrow nocked, turned to the target
+			draw_set_transform(a, d.angle(), Vector2.ONE)
+			sh.draw(self, "charge", sh.duration("charge") + float(b["t"]), Vector2.ZERO, sc)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			continue
+		var reach := minf(float(b["len"]), float(b["t"]) * float(b.get("speed", 1500.0)))
+		var fade := 1.0 if reach < float(b["len"]) else clampf(1.0 - (float(b["t"]) - float(b["len"]) / float(b.get("speed", 1500.0))) / 0.25, 0.0, 1.0)
+		draw_line(a, a + d * reach, Color(0.9, 0.95, 1.0, 0.35 * fade), 2.0)   # the air trail it tore
+		if reach < float(b["len"]):
+			draw_set_transform(a + d * reach, d.angle(), Vector2.ONE)
+			sh.draw(self, "arrow", float(b["t"]), Vector2.ZERO, sc)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_wires() -> void:

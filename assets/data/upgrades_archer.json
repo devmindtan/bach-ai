@@ -128,7 +128,7 @@
       "id": "charged_shot",
       "kind": "skill",
       "name": "Phát tên xuyên trời",
-      "desc": "Kéo căng dây cung 0,8 giây (vòng sáng tụ quanh người) rồi bắn một luồng tên khí dài xuyên thẳng về phía quái gần nhất, trúng mọi quái trên đường với sát thương cực lớn. Mỗi cấp: +20% sát thương, luồng to hơn.",
+      "desc": "Kéo căng dây cung 0,8 giây (ánh sáng tụ ở mũi tên) rồi bắn một mũi tên lớn bay vút xé gió về phía quái gần nhất, xuyên qua mọi quái trên đường với sát thương cực lớn. Mỗi cấp: +20% sát thương, mũi tên to hơn.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -719,8 +719,7 @@
       "cooldown": 5.0,
       "charge": 0.8,
       "beam_len": 520.0,
-      "beam_width": 14.0,
-      "beam_life": 0.45,
+      "beam_width": 16.0,
       "knockback": 120.0,
       "count": [
         1,
@@ -729,7 +728,8 @@
         1,
         1
       ],
-      "duration": 1.25
+      "duration": 1.25,
+      "speed": 1500.0
     },
     "net_shot": {
       "sprite": "net-i",

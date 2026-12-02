@@ -1,5 +1,5 @@
 {
-  "frames": 20,
+  "frames": 12,
   "frame_size": [
     96,
     96
@@ -28,47 +28,27 @@
           0,
           0
         ],
-        "radius": 52.0,
+        "radius": 37.0,
         "inner": 0.0
       }
     },
     {
-      "name": "beam",
+      "name": "arrow",
       "start": 8,
-      "frames": 6,
-      "fps": 16.0,
-      "loop": true,
-      "hitbox": {
-        "shape": "rect",
-        "center": [
-          48.0,
-          48.5
-        ],
-        "active": [
-          0,
-          5
-        ],
-        "half_w": 48.0,
-        "half_h": 15.5
-      }
-    },
-    {
-      "name": "head",
-      "start": 14,
-      "frames": 6,
+      "frames": 4,
       "fps": 16.0,
       "loop": true,
       "hitbox": {
         "shape": "circle",
         "center": [
-          48.0,
+          82.0,
           48.0
         ],
         "active": [
           0,
-          0
+          3
         ],
-        "radius": 39.0,
+        "radius": 83.0,
         "inner": 0.0
       }
     }
