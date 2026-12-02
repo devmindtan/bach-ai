@@ -3648,7 +3648,7 @@
       "nodes": [
         {
           "id": "keen",
-          "name": "Thánh lực",
+          "name": "Kiếm nặng",
           "desc": "Sát thương +10% mỗi cấp.",
           "col": 1,
           "row": 0,
@@ -3662,7 +3662,7 @@
         },
         {
           "id": "wide",
-          "name": "Cột rộng",
+          "name": "Chấn rộng",
           "desc": "Vùng +12% mỗi cấp.",
           "col": 0,
           "row": 1,
@@ -3696,7 +3696,7 @@
         },
         {
           "id": "hex",
-          "name": "Thánh uy",
+          "name": "Chấn choáng",
           "desc": "Đòn trúng gây choáng 0,5 giây.",
           "col": 0,
           "row": 2,
@@ -3714,7 +3714,7 @@
         },
         {
           "id": "heavy",
-          "name": "Thánh quang",
+          "name": "Rơi mạnh",
           "desc": "Sát thương +12% mỗi cấp.",
           "col": 1,
           "row": 2,

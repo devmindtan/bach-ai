@@ -11,7 +11,7 @@ Không build/tag khi chưa được yêu cầu.
 | K2 | Bỏ Liên trảm, thay bằng **Trọng kiếm** (Sử thi): bổ một nhát kiếm lớn thành đường dài phía trước | xong |
 | K3 | **Khiên chấn** kích hoạt khi bị đánh: vòng khiên quanh người gây sát thương + đẩy lùi mọi quái gần (hồi 4 giây) | xong |
 | K4 | **Tiếng hét**: luồng âm xoáy hình nón về phía quái gần nhất (sát thương, đẩy lùi, choáng) | xong |
-| K5 | **Phán quyết**: thanh kiếm to cắm xuống đất gây chấn động, bỏ cột thánh quang | chưa làm |
+| K5 | **Phán quyết**: thanh kiếm to cắm xuống đất gây chấn động, bỏ cột thánh quang | xong |
 
 ## Pháp sư
 

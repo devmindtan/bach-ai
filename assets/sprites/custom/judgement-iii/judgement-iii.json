@@ -1,34 +1,34 @@
 {
-  "frames": 18,
+  "frames": 16,
   "frame_size": [
-    88,
-    120
+    136,
+    176
   ],
-  "fps": 12.0,
+  "fps": 14.0,
   "loop": false,
   "anchor": [
-    44.0,
-    94.0
+    68.0,
+    142.0
   ],
   "anchor_source": "explicit",
   "animations": [
     {
       "name": "burst",
       "start": 0,
-      "frames": 18,
-      "fps": 12.0,
+      "frames": 16,
+      "fps": 14.0,
       "loop": false,
       "hitbox": {
         "shape": "circle",
         "center": [
-          44.0,
-          94.0
+          68.0,
+          142.0
         ],
         "active": [
-          11,
-          13
+          8,
+          10
         ],
-        "radius": 36.0,
+        "radius": 58.0,
         "inner": 0.0
       },
       "hit_mask": true

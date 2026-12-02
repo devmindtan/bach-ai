@@ -348,7 +348,7 @@
       "id": "judgement",
       "kind": "skill",
       "name": "Phán quyết",
-      "desc": "Thanh kiếm ánh sáng rơi cắm xuống chỗ quái đông nhất (có vòng báo trước), gần 1 giây sau bùng thành cột sáng. Mỗi cấp: +25% sát thương. Cấp 2: 2 kiếm; cấp 4: 3 kiếm; cấp 5: gây Thánh ấn.",
+      "desc": "Một thanh kiếm lớn rơi cắm xuống chỗ quái đông nhất (có vòng báo trước), mặt đất chấn động quanh nó. Mỗi cấp: +25% sát thương. Cấp 2: 2 kiếm; cấp 4: 3 kiếm; cấp 5: gây choáng.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -357,7 +357,7 @@
         }
       },
       "rarity": "legendary",
-      "element": "light"
+      "element": "physical"
     },
     {
       "id": "toughness",
@@ -957,11 +957,12 @@
         3
       ],
       "telegraph": true,
-      "knockback": 120.0,
+      "knockback": 180.0,
       "on_hit": [
         {
           "from": 5,
-          "status": "holy_mark"
+          "status": "stun",
+          "time": 0.6
         }
       ],
       "tier_sprites": [
