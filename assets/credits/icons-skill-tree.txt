@@ -76,7 +76,6 @@ crow-dive.svg  (shadow_crow)  by Lorc  https://game-icons.net/1x1/lorc/crow-dive
 sword-slice.svg  (sweep_slash)  by Lorc  https://game-icons.net/1x1/lorc/sword-slice.html
 shield-bounces.svg  (shield_orbit)  by Lorc  https://game-icons.net/1x1/lorc/shield-bounces.html
 sonic-shout.svg  (war_cry)  by Lorc  https://game-icons.net/1x1/lorc/sonic-shout.html
-broadsword.svg  (great_sword)  by Lorc  https://game-icons.net/1x1/lorc/broadsword.html
 sword-in-stone.svg  (judgement)  by Lorc  https://game-icons.net/1x1/lorc/sword-in-stone.html
 icicles-fence.svg  (ice_spikes)  by Lorc  https://game-icons.net/1x1/lorc/icicles-fence.html
 orbital.svg  (arcane_orbs)  by Lorc  https://game-icons.net/1x1/lorc/orbital.html

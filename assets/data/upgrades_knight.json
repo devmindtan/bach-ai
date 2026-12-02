@@ -330,21 +330,6 @@
       "element": "physical"
     },
     {
-      "id": "great_sword",
-      "kind": "skill",
-      "name": "Trọng kiếm",
-      "desc": "Bổ một nhát kiếm lớn thẳng về phía quái gần nhất, xé một đường dài trên mặt đất, sát thương rất lớn. Mỗi cấp: +25% sát thương. Cấp 3: 2 nhát về 2 quái.",
-      "max_level": 5,
-      "weight": 2,
-      "effects": {
-        "skill_damage.great_sword": {
-          "mul": 0.25
-        }
-      },
-      "rarity": "epic",
-      "element": "physical"
-    },
-    {
       "id": "judgement",
       "kind": "skill",
       "name": "Phán quyết",
@@ -1003,30 +988,6 @@
           "mul": 0.6,
           "time": 1.0
         }
-      ]
-    },
-    "great_sword": {
-      "sprite": "great-sword",
-      "tier_sprites": [
-        "great-sword",
-        "great-sword-ii",
-        "great-sword-iii",
-        "great-sword-iv",
-        "great-sword-v"
-      ],
-      "cast": "nearest",
-      "at_hero": true,
-      "anim_prefix": "fly_",
-      "damage_mul": 3.2,
-      "size_mul": 1.45,
-      "cooldown": 5.0,
-      "knockback": 200.0,
-      "count": [
-        1,
-        1,
-        2,
-        2,
-        2
       ]
     }
   }
