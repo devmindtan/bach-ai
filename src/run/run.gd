@@ -1156,6 +1156,10 @@ func _skills(dt: float) -> void:
 		_tier_cd[sid] = cd_left
 		if how == "on_hit":   # Khiên chấn (user 2026-12-02): cast by _retaliate when the hero is hit
 			continue
+		if bool(ts.get("recast_on_return", false)):   # Dao hồi (user 2026-12-03): no cooldown, thrown again once back
+			if not _in_flight(sid) and not enemies.nearest_n(player_pos + _hit_center, 1).is_empty():
+				_cast(sid, ts, how)
+			continue
 		if cd_left <= 0.0:
 			_tier_cd[sid] = skill_cooldown(sid)
 			_cast(sid, ts, how)
@@ -1490,7 +1494,13 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 				fx["vel"] = dv * speed
 				if bool(ts.get("boomerang", false)):   # Dao hồi (design/rogue-kits.md): out for out_time s, then home back
 					var outs: Array = ts.get("out_time", [0.4])
-					fx["boomerang"] = float(outs[clampi(int(levels.get(sid, 1)) - 1, 0, outs.size() - 1)])
+					var out_max := float(outs[clampi(int(levels.get(sid, 1)) - 1, 0, outs.size() - 1)])
+					fx["boomerang"] = out_max
+					if bool(ts.get("out_by_range", false)):   # user 2026-12-03: turns at the nearest monster, so a close one = a quick loop
+						var near := enemies.nearest_n(center, 1)
+						if not near.is_empty():
+							var reach := enemies.center_of(near[0]).distance_to(center) + 12.0
+							fx["boomerang"] = clampf(reach / speed, float(ts.get("out_min", 0.08)), out_max)
 					fx["prefix"] = String(ts.get("anim_prefix", "fly_"))
 				var bounces: Array = ts.get("bounce", [0])   # Tên nảy (design/rogue-kits.md): bounces by level
 				fx["bounce"] = int(bounces[clampi(int(levels.get(sid, 1)) - 1, 0, bounces.size() - 1)]) + int(tree_mods(sid).get("bounce", 0))
@@ -3606,6 +3616,14 @@ func _draw_pets() -> void:
 		if sheet == null or not sheet.has_animation("fly"):
 			continue
 		sheet.draw(self, "fly", float(pet["t"]), pet["pos"], _sprite_scale * float(sheet.meta.get("px_scale", 1.0)), float(pet.get("face", 1.0)) < 0.0)
+
+
+## True while a shot of skill [param sid] is still flying (Dao hồi waits for its daggers to come back).
+func _in_flight(sid: String) -> bool:
+	for fx: Dictionary in _fx:
+		if String(fx.get("source", "")) == sid and fx.has("vel"):
+			return true
+	return false
 
 
 ## Dao hồi (design/rogue-kits.md): on its way back the dagger steers to the hero; true when it is back in the hand.

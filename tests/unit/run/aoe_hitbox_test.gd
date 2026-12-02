@@ -253,6 +253,32 @@ func test_boomerang_dagger_hits_out_and_back() -> void:
 	r.free()
 
 
+## Dao hồi (user 2026-12-03): the dagger turns at the nearest monster (a close one = a short loop) and, with no
+## cooldown, is thrown again the moment it is back in the hand.
+func test_boomerang_turns_at_the_monster_and_is_rethrown_once_back() -> void:
+	var r := _run("assassin", {"boomerang": 1})
+	var e: Enemies = r.enemies
+	e.spawn("blob", Vector2(40, 0))
+	_settle(e)
+	var ts: Dictionary = r.pool["skills"]["boomerang"]
+	r._cast("boomerang", ts, "projectile")
+	var near_out := float(r._fx[0]["boomerang"])
+	r._fx.clear()
+	e.pos[0] = Vector2(150, 0)
+	_settle(e)
+	r._cast("boomerang", ts, "projectile")
+	var far_out := float(r._fx[0]["boomerang"])
+	_check(near_out < far_out, "a closer monster gives a shorter flight: %.2f vs %.2f s" % [near_out, far_out])
+	r._fx.clear()
+	r._tier_cd["boomerang"] = 99.0   # a long cooldown must not hold it back
+	r._skills(1.0 / 60.0)
+	_check(r._in_flight("boomerang"), "thrown at once with nothing in flight")
+	var n: int = r._fx.size()
+	r._skills(1.0 / 60.0)
+	_check(r._fx.size() == n, "not thrown again while it is still out")
+	r.free()
+
+
 ## design/rogue-kits.md, Chim ưng: a companion that stays by the hero all run; on its cooldown it dives at the monster
 ## with the most hp in reach, rakes it, and flies back.
 func test_companion_hawk_dives_at_the_toughest_monster() -> void:

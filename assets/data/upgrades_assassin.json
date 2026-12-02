@@ -83,7 +83,7 @@
       "id": "boomerang",
       "kind": "skill",
       "name": "Dao hồi",
-      "desc": "Dao bay ra rồi quay về tay như boomerang, trúng quái cả lượt đi lẫn lượt về. Mỗi cấp: +20% sát thương, bay xa hơn. Cấp 3: 2 dao; cấp 5: 3 dao.",
+      "desc": "Dao bay tới quái gần nhất rồi quay về tay như boomerang, trúng quái cả lượt đi lẫn lượt về. Không có hồi chiêu: dao vừa về tay là phóng ra ngay, quái càng gần thì phóng càng nhanh. Mỗi cấp: +20% sát thương, bay xa hơn. Cấp 3: 2 dao; cấp 5: 3 dao.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -652,7 +652,8 @@
         "duration": 0.6,
         "pierce": 2,
         "damage_mul": 1.5,
-        "from_radius": 72.0
+        "from_radius": 72.0,
+        "size_mul": 1.8
       }
     },
     "shadow_strike": {
@@ -719,7 +720,10 @@
         "boomerang-iii",
         "boomerang-iv",
         "boomerang-v"
-      ]
+      ],
+      "recast_on_return": true,
+      "out_by_range": true,
+      "out_min": 0.08
     },
     "poison_cloud": {
       "sprite": "poison-splash-i",
