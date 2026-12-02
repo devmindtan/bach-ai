@@ -359,6 +359,26 @@ func test_thorn_trap_waits_until_a_monster_steps_on_it() -> void:
 	r.free()
 
 
+## Mìn nổ (user 2026-12-03): a mine lies on the field for good until a monster steps on it; at trap_max no new
+## mine is laid (the old ones are not cleared).
+func test_land_mine_stays_until_stepped_on() -> void:
+	var r := _run("archer", {"land_mine": 1})
+	var e: Enemies = r.enemies
+	e.spawn("blob", Vector2(600, 0))
+	_settle(e)
+	var ts: Dictionary = r.pool["skills"]["land_mine"]
+	r._cast("land_mine", ts, "trap")
+	for i in 60 * 30:   # 30 s with nothing on it
+		r._step_traps(1.0 / 60.0)
+	_check(r._traps.size() == 1, "still armed after 30 s, traps %d" % r._traps.size())
+	var first: Vector2 = r._traps[0]["pos"]
+	for k in int(ts.get("trap_max", 5)) + 2:
+		r._cast("land_mine", ts, "trap")
+	_check(r._traps.size() == int(ts.get("trap_max", 5)), "capped at trap_max, got %d" % r._traps.size())
+	_check(Vector2(r._traps[0]["pos"]) == first, "the first mine was not cleared to make room")
+	r.free()
+
+
 ## design/rogue-kits.md, Đánh dấu: the cast marks the monster with the most hp in reach and sets the bonus by level.
 func test_hunter_mark_picks_the_toughest_monster() -> void:
 	var r := _run("archer", {"hunter_mark": 5})

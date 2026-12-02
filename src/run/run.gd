@@ -1391,14 +1391,21 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 			_mark_sprite = sprite
 		"trap":
 			# Bẫy gai: armed traps between the hero and the nearest monster (around the hero when none), at most trap_max
+			# trap_life <= 0 (Mìn nổ, user 2026-12-03): it lies there for good until stepped on; at trap_max no new ones
+			var forever := float(ts.get("trap_life", 8.0)) <= 0.0
 			for k in _skill_count(sid, ts):
+				if forever and _traps.filter(func(x: Dictionary) -> bool: return x["sid"] == sid).size() >= int(ts.get("trap_max", 6)):
+					break
 				var spot := center + to_target.rotated((k - 1) * 0.6) * 90.0
 				if target_i >= 0:
 					spot = center.lerp(enemies.center_of(target_i), 0.55) + Vector2(rng.randf_range(-24, 24), rng.randf_range(-24, 24))
-				_traps.append({"pos": spot, "sid": sid, "life": float(ts.get("trap_life", 8.0)), "dmg": dmg, "sc": sc,
+				_traps.append({"pos": spot, "sid": sid, "life": INF if forever else float(ts.get("trap_life", 8.0)), "dmg": dmg, "sc": sc,
 					"sprite": sprite, "kb": kb, "trigger": float(ts.get("trigger", 22.0))})
-			while _traps.size() > int(ts.get("trap_max", 6)):
-				_traps.pop_front()
+			while _traps.filter(func(x: Dictionary) -> bool: return x["sid"] == sid).size() > int(ts.get("trap_max", 6)):
+				for j in _traps.size():   # timed traps: the oldest of this skill goes
+					if _traps[j]["sid"] == sid:
+						_traps.remove_at(j)
+						break
 		"wire":
 			# Dây thép (user 2026-12-02, "bẫy dây giăng"): a wire across the monsters' way, between the hero and the
 			# thickest crowd, square to that line; it lasts and cuts what walks through it until it snaps
