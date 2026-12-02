@@ -58,7 +58,20 @@
       "start": 16,
       "frames": 4,
       "fps": 14.0,
-      "loop": true
+      "loop": true,
+      "hitbox": {
+        "shape": "circle",
+        "center": [
+          64.0,
+          64.0
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "radius": 53.0,
+        "inner": 0.0
+      }
     }
   ],
   "px_scale": 0.5,
