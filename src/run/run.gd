@@ -70,6 +70,7 @@ var _mark_sprite := ""   # Đánh dấu's reticle (tier sprite), drawn over the 
 var _clone := {}   # Phân thân (design/rogue-kits.md): {pos, life, face} while the shadow stands
 var _casting_clone := false
 var _clone_pass := false   # this cast is the shadow's (half damage)
+var _lobs: Array = []   # Bom nổ in the air or fizzing on the ground: {from, to, t, flight, fuse, height, ...}
 var _beams: Array = []   # Phát tên xuyên trời (user 2026-12-03): {at, dir, t (<0 drawing), sid, dmg, kb, sprite, len, w, fired}
 var _wires: Array = []   # Dây thép (user 2026-12-02): a wire strung between two stakes {a, b, life, cuts, sid, dmg, cd}
 var _traps: Array = []   # Bẫy gai (design/rogue-kits.md): armed traps {pos, sid, life, dmg, sc, sprite, kb, trigger}
@@ -433,6 +434,8 @@ func _ready() -> void:
 			names.append(String(tn))
 		for tn in sd.get("tier_sprites", []):
 			names.append(String(tn))
+		if sd.has("fire_trail"):   # Phát tên xuyên trời: the streak of fire it leaves
+			names.append(String(sd["fire_trail"].get("sprite", "scorch")))
 		if sd.has("post_sprite"):   # Dây thép: the stakes
 			names.append(String(sd["post_sprite"]))
 	for u: Dictionary in pool.get("upgrades", []):   # a stat card with its own look (Kết liễu's burst, by tier)
@@ -814,6 +817,7 @@ func _tick(dt: float) -> void:
 	_step_traps(dt)
 	_step_wires(dt)
 	_step_beams(dt)
+	_step_lobs(dt)
 	step_zones(dt)
 	if not enemies.hit_pos.is_empty():
 		Sfx.play("hit")
@@ -1503,6 +1507,12 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 				near.resize(60)
 			var pts: Array = near.map(func(i: int) -> Vector2: return enemies.pos[i])
 			for j: int in crowd_pick(pts, float(ts.get("crowd_radius", 60.0)), _skill_count(sid, ts)):
+				if ts.has("lob"):   # Bom nổ (user 2026-12-03): thrown in an arc, lands, the fuse flashes, then it blows
+					var lb: Dictionary = ts["lob"]
+					_lobs.append({"from": center, "to": pts[j], "t": 0.0, "flight": float(lb.get("flight", 0.5)),
+						"fuse": float(lb.get("fuse", 0.3)), "height": float(lb.get("height", 70.0)), "sprite": sprite, "sc": sc,
+						"dmg": dmg, "sid": sid, "kb": kb, "anim": String(ts.get("anim", "burst"))})
+					continue
 				var cfx := _add_fx(sprite, String(ts.get("anim", "burst")), sc, dmg, float(ts.get("duration", -1.0)), pts[j], sid, kb)
 				if ts.has("rehit") and not cfx.is_empty():   # Hố đen: grinds what it holds every rehit s
 					cfx["rehit"] = float(ts["rehit"])
@@ -3221,6 +3231,7 @@ func _draw() -> void:
 		_draw_traps()
 		_draw_wires()
 		_draw_beams()
+		_draw_lobs()
 		_draw_dash_trail(hero)
 		_draw_clone(hero)
 		if poison_t > 0.0:   # standing in poison (user 2026-11-21): a pulsing green tint and rising bubbles
@@ -3557,6 +3568,42 @@ const WIRE_REACH := 12.0      # how close to the wire a monster's centre must co
 
 
 ## Wires: two stakes and a taut steel line between their coils, glinting; the line shivers in its last second.
+func _step_lobs(dt: float) -> void:
+	var k := 0
+	while k < _lobs.size():
+		var l: Dictionary = _lobs[k]
+		l["t"] = float(l["t"]) + dt
+		if float(l["t"]) >= float(l["flight"]) + float(l["fuse"]):
+			_add_fx(String(l["sprite"]), String(l["anim"]), float(l["sc"]), float(l["dmg"]), -1.0, l["to"], String(l["sid"]), float(l["kb"]))
+			_lobs.remove_at(k)
+			continue
+		k += 1
+
+
+## The bomb in its arc (a shadow under it on the ground), then fizzing where it landed, with one small bounce.
+func _draw_lobs() -> void:
+	for l: Dictionary in _lobs:
+		var sh: SpriteSheet = sheets.get(String(l["sprite"]))
+		if sh == null:
+			continue
+		var sc := float(l["sc"]) * float(sh.meta.get("px_scale", 1.0))
+		var t := float(l["t"])
+		var fl := float(l["flight"])
+		var to: Vector2 = l["to"]
+		if t < fl:
+			var q := t / fl
+			var ground: Vector2 = (l["from"] as Vector2).lerp(to, q)
+			draw_set_transform(ground + Vector2(0, 6), 0.0, Vector2(1.0, 0.45))
+			draw_circle(Vector2.ZERO, 5.0 + 3.0 * q, Color(0, 0, 0, 0.3))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			if sh.has_animation("fly"):
+				sh.draw(self, "fly", t, ground - Vector2(0, sin(PI * q) * float(l["height"])), sc)
+		elif sh.has_animation("fuse"):
+			var b := t - fl
+			var hop := sin(PI * clampf(b / 0.15, 0.0, 1.0)) * 6.0   # a small bounce on landing
+			sh.draw(self, "fuse", b, to - Vector2(0, hop), sc)
+
+
 func _step_beams(dt: float) -> void:
 	var k := 0
 	while k < _beams.size():
@@ -3579,8 +3626,15 @@ func _step_beams(dt: float) -> void:
 		var reach := minf(float(b["len"]), float(b["t"]) * float(b.get("speed", 1500.0)))
 		var step := maxf(6.0, float(b["w"]))
 		var s := float(b["done_len"])
+		var trail: Dictionary = pool.get("skills", {}).get(String(b["sid"]), {}).get("fire_trail", {})
 		while s <= reach:
 			enemies.hit_circle_once(a + d * s, float(b["w"]), float(b["dmg"]), float(b["kb"]), String(b["sid"]), on_hit(String(b["sid"])), b["once"])
+			# user 2026-12-03: a streak of fire is left where it passed (burning patches of ground every few px)
+			if not trail.is_empty() and int(s / step) % int(trail.get("every", 2)) == 0:
+				var tl := float(trail.get("time", 1.5))
+				zones.append({"kind": "burn", "pos": a + d * s, "r": float(trail.get("radius", 12.0)), "wait": 0.0, "t": tl, "life": tl,
+					"tick": 0.0, "src": String(b["sid"]), "dmg": float(b["dmg"]) * float(trail.get("damage_mul", 0.1)),
+					"zd": {"tick": 0.5, "burn": {"time": 1.0, "dps_mul": 1.0}, "sprite": String(trail.get("sprite", "scorch"))}})
 			s += step
 		b["done_len"] = s
 		if reach >= float(b["len"]) and float(b["t"]) >= float(b["len"]) / float(b.get("speed", 1500.0)) + 0.25:

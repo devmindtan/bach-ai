@@ -146,7 +146,7 @@
       "id": "bomb",
       "kind": "skill",
       "name": "Bom nổ",
-      "desc": "Ném bom vào chỗ quái đông nhất, nổ tung một vùng. Mỗi cấp: +20% sát thương, +6% vùng nổ. Cấp 3: gây bỏng; cấp 5: 2 quả.",
+      "desc": "Ném một quả bom bay vòng cung tới chỗ quái đông nhất: chạm đất nảy lên, ngòi chớp đỏ rồi nổ tung một vùng, hất văng quái. Mỗi cấp: +20% sát thương, +6% vùng nổ. Cấp 3: gây bỏng; cấp 5: 2 quả.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -832,7 +832,7 @@
       "cast": "crowd",
       "crowd_radius": 60.0,
       "anim": "burst",
-      "damage_mul": 1.1,
+      "damage_mul": 1.4,
       "size_mul": 1.0,
       "cooldown": 4.0,
       "cast_range": 300.0,
@@ -843,7 +843,7 @@
         1,
         2
       ],
-      "knockback": 120.0,
+      "knockback": 180.0,
       "on_hit": [
         {
           "from": 3,
@@ -858,7 +858,13 @@
         "bomb-blast-iii",
         "bomb-blast-iv",
         "bomb-blast-v"
-      ]
+      ],
+      "lob": {
+        "flight": 0.5,
+        "fuse": 0.3,
+        "height": 70.0
+      },
+      "duration": 0.8
     },
     "wire_trap": {
       "sprite": "steel-wire",

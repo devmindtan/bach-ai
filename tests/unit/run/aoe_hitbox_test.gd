@@ -433,6 +433,39 @@ func test_shuriken_rain_falls_on_the_crowd_for_a_while() -> void:
 	r.free()
 
 
+## Bom nổ (user 2026-12-03, "ném vòng cung + nổ to"): the bomb flies in an arc, lands, fizzes, and only then blows.
+func test_bomb_is_lobbed_and_blows_after_landing() -> void:
+	var r := _run("assassin", {"bomb": 1})
+	var e: Enemies = r.enemies
+	for k in 3:
+		e.spawn("blob", Vector2(200 + k * 8, k * 6))
+	_settle(e)
+	r._cast("bomb", r.pool["skills"]["bomb"], "crowd")
+	_check(r._lobs.size() == 1, "a bomb is in the air, lobs %d" % r._lobs.size())
+	for i in 30:   # 0.5 s: it lands, the fuse still burning
+		r._step_lobs(1.0 / 60.0)
+		r._step_fx(1.0 / 60.0)
+	_check(is_equal_approx(e.hp[0], 100.0), "no damage before it blows, hp=%s" % e.hp[0])
+	for i in 40:
+		r._step_lobs(1.0 / 60.0)
+		r._step_fx(1.0 / 60.0)
+	_check(r._lobs.is_empty() and e.hp[0] < 100.0, "it blows on the crowd, hp=%s" % e.hp[0])
+	r.free()
+
+
+## Phát tên xuyên trời (user 2026-12-03): it leaves a streak of fire along its path.
+func test_sky_arrow_leaves_a_fire_trail() -> void:
+	var r := _run("archer", {"charged_shot": 1})
+	r.enemies.spawn("blob", Vector2(300, 0))
+	_settle(r.enemies)
+	r._cast("charged_shot", r.pool["skills"]["charged_shot"], "beam")
+	for i in 90:
+		r._step_beams(1.0 / 60.0)
+	var burns: Array = r.zones.filter(func(z: Dictionary) -> bool: return String(z["kind"]) == "burn")
+	_check(burns.size() >= 8, "burning patches along the path, got %d" % burns.size())
+	r.free()
+
+
 ## Mìn nổ (user 2026-12-03): a mine lies on the field for good until a monster steps on it; at trap_max no new
 ## mine is laid (the old ones are not cleared).
 func test_land_mine_stays_until_stepped_on() -> void:
