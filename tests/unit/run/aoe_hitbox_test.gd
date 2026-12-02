@@ -279,8 +279,8 @@ func test_boomerang_turns_at_the_monster_and_is_rethrown_once_back() -> void:
 	r.free()
 
 
-## Chim ưng (user 2026-12-03, "nhiều chim thì đậu ở đâu"): each extra cast is one more hawk: the first perches on the
-## left shoulder, the second on the right; on a cast each dives at a different monster, the toughest first.
+## Chim ưng (user 2026-12-03, "nhiều chim thì đậu ở đâu", chose "bay lượn vòng trên cao"): each extra cast is one
+## more hawk circling high above the head, spread round the ring; on a cast each dives at its own monster.
 func test_extra_casts_bring_more_hawks_each_on_its_own_target() -> void:
 	var r := _run("archer", {"hawk": 1})
 	r.stats["amount"] = 1   # +1 lượt
@@ -296,7 +296,10 @@ func test_extra_casts_bring_more_hawks_each_on_its_own_target() -> void:
 		r._step_pets(1.0 / 60.0)
 	_check(r._pets.has("hawk") and r._pets.has("hawk#1"), "two hawks are out, pets %s" % [r._pets.keys()])
 	var home: Vector2 = r.player_pos + r._hit_center
-	_check(Vector2(r._pets["hawk"]["pos"]).x < home.x and Vector2(r._pets["hawk#1"]["pos"]).x > home.x, "one on each shoulder")
+	var p0: Vector2 = r._pets["hawk"]["pos"]
+	var p1: Vector2 = r._pets["hawk#1"]["pos"]
+	_check(p0.y < home.y - 40.0 and p1.y < home.y - 40.0, "both circle high above the head, not on the hero: %s, %s" % [p0, p1])
+	_check(p0.distance_to(p1) > 40.0, "spread round the ring, %.0f px apart" % p0.distance_to(p1))
 	r._cast("hawk", r.pool["skills"]["hawk"], "pet")
 	for i in 150:
 		r._step_pets(1.0 / 60.0)

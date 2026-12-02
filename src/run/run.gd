@@ -3713,23 +3713,20 @@ func _step_pets(dt: float) -> void:
 			_step_pet(sid, ts, k, home, dt)
 
 
-## One hawk (user 2026-12-03, "nhiều chim thì đậu ở đâu"): the first perches on the left shoulder, the second on
-## the right, more circle above the head.
+## One hawk (user 2026-12-03, "nhiều chim thì đậu ở đâu"): each extra cast is one more hawk; they all circle high
+## above the head, evenly spaced.
 func _step_pet(sid: String, ts: Dictionary, k: int, home: Vector2, dt: float) -> void:
 		var key := _pet_key(sid, k)
 		if not _pets.has(key):
-			_pets[key] = {"pos": home + Vector2(-20, -36), "state": "idle", "t": k * 0.7, "sprite": _skill_sprite(sid, ts)}
+			_pets[key] = {"pos": home + Vector2(0, -60), "state": "idle", "t": 0.0, "sprite": _skill_sprite(sid, ts)}
 		var pet: Dictionary = _pets[key]
 		pet["t"] = float(pet["t"]) + dt
 		var t := float(pet["t"])
-		var perch: Vector2
-		if k == 0:
-			perch = home + Vector2(-22.0, -34.0 + sin(t * 3.2) * 3.0)
-		elif k == 1:
-			perch = home + Vector2(22.0, -34.0 + sin(t * 3.2 + 1.0) * 3.0)
-		else:
-			var a := t * 1.6 + k * 2.1
-			perch = home + Vector2(cos(a) * 30.0, -52.0 - (k - 2) * 10.0 + sin(a * 2.0) * 4.0)
+		# user 2026-12-03 (chose "bay lượn vòng trên cao"): no hawk sits on the hero; all of them circle high above
+		# the head, evenly spaced round the ring
+		var n := maxi(1, _skill_count(sid, ts))
+		var a := t * 1.2 + k * TAU / n
+		var perch := home + Vector2(cos(a) * 34.0, -60.0 + sin(a) * 10.0)
 		var speed := float(ts.get("dive_speed", 700.0)) * dt
 		var pos: Vector2 = pet["pos"]
 		match String(pet["state"]):
