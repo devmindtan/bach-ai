@@ -2000,6 +2000,9 @@ func _draw_zones() -> void:
 			continue
 		if not ["burn", "poison", "smoke"].has(z["kind"]) or float(z["wait"]) > 0.0:
 			continue
+		if bool(z["zd"].get("flames", false)):   # user 2026-12-03: fire has no fixed shape: drawn as rising particles
+			_draw_flames(z)
+			continue
 		var tiers: Array = z["zd"].get("sprite_tiers", [])
 		var zname := String(tiers[clampi(int(levels.get(String(z["src"]), 1)) - 1, 0, tiers.size() - 1)]) if not tiers.is_empty() \
 			else String(z["zd"].get("sprite", "scorch"))
@@ -2007,7 +2010,40 @@ func _draw_zones() -> void:
 		if sh == null:
 			continue
 		var fade := clampf(float(z["t"]) / 0.6, 0.0, 1.0)
-		sh.draw(self, "loop", clock, z["pos"], float(z["r"]) / (sh.frame_size.x * 0.5), false, Color(1, 1, 1, fade))
+		var grow := 1.0
+		if z["zd"].has("grow"):   # the arrow's fire streak swells up where it passes (no pop-in)
+			grow = clampf((float(z["life"]) - float(z["t"])) / float(z["zd"]["grow"]), 0.3, 1.0)
+		var pos: Vector2 = z["pos"]
+		sh.draw(self, "loop", clock + pos.x * 0.013 + pos.y * 0.007, pos, float(z["r"]) / (sh.frame_size.x * 0.5) * grow, false, Color(1, 1, 1, fade))
+
+
+## A patch of living fire (Phát tên xuyên trời's ground streak, user 2026-12-03: "hừng hực… mượt mà… làm gì có hình
+## dạng cố định"): soft particles rise from it, drifting sideways and shrinking, white-yellow at the base to orange
+## then red as they climb and fade; each patch has its own seed so no two flicker alike. It swells in when laid and
+## dies down over its last 0.6 s.
+const FLAME_COLS := [Color("ffe080"), Color("ffa830"), Color("f06a1a"), Color("c8301a"), Color("6a1008")]
+
+
+func _draw_flames(z: Dictionary) -> void:
+	var c: Vector2 = z["pos"]
+	var r := float(z["r"])
+	var seed := float(z.get("seed", 0.0))
+	var life_k := clampf(float(z["t"]) / 0.6, 0.0, 1.0) * clampf((float(z["life"]) - float(z["t"])) / float(z["zd"].get("grow", 0.2)), 0.3, 1.0)
+	draw_circle(c + Vector2(0, 2), r * 0.7 * life_k, Color(0.48, 0.08, 0.06, 0.35 * life_k))   # glowing bed
+	var n := 12
+	for i in n:
+		var rate := 1.3 + fmod(seed * 3.1 + i * 0.77, 0.9)
+		var ph := fposmod(clock * rate + i / float(n) + seed, 1.0)   # 0 = just born at the bed, 1 = burnt out on top
+		var sx := sin(seed * 5.0 + i * 2.3) * r * 0.6
+		var drift := sin(clock * 3.0 + i * 1.9 + seed) * r * 0.25 * ph
+		var p := c + Vector2(sx + drift, -ph * r * 1.6 * life_k)
+		var size := r * 0.3 * (1.0 - ph * 0.8) * life_k
+		var idx := ph * float(FLAME_COLS.size() - 1)
+		var col: Color = (FLAME_COLS[int(idx)] as Color).lerp(FLAME_COLS[mini(int(idx) + 1, FLAME_COLS.size() - 1)], idx - floorf(idx))
+		col.a = (1.0 - ph * ph) * 0.9 * life_k
+		draw_set_transform(p, sin(clock * 4.0 + i) * 0.25, Vector2(0.65, 1.5))   # a tongue, taller than wide, swaying
+		draw_circle(Vector2.ZERO, size, col)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _fx_pos(fx: Dictionary) -> Vector2:
@@ -3624,8 +3660,14 @@ func _step_beams(dt: float) -> void:
 		var reach := minf(float(b["len"]), float(b["t"]) * float(b.get("speed", 1500.0)))
 		var step := maxf(6.0, float(b["w"]))
 		var s := float(b["done_len"])
+		var trail: Dictionary = pool.get("skills", {}).get(String(b["sid"]), {}).get("fire_trail", {})
 		while s <= reach:
 			enemies.hit_circle_once(a + d * s, float(b["w"]), float(b["dmg"]), float(b["kb"]), String(b["sid"]), on_hit(String(b["sid"])), b["once"])
+			if not trail.is_empty():   # user 2026-12-03: a blazing line of fire on the ground where it flew
+				var tl := float(trail.get("time", 2.0))
+				zones.append({"kind": "burn", "pos": a + d * s, "r": float(trail.get("radius", 20.0)), "wait": 0.0, "t": tl, "life": tl,
+					"tick": 0.0, "src": String(b["sid"]), "dmg": float(b["dmg"]) * float(trail.get("damage_mul", 0.1)),
+					"zd": {"tick": 0.5, "burn": {"time": 1.0, "dps_mul": 1.0}, "flames": true, "grow": 0.2}, "seed": s * 0.37 + float(b["t"])})
 			s += step
 		b["done_len"] = s
 		if reach >= float(b["len"]) and float(b["t"]) >= float(b["len"]) / float(b.get("speed", 1500.0)) + 0.45:
@@ -3649,18 +3691,6 @@ func _draw_beams() -> void:
 			continue
 		var reach := minf(float(b["len"]), float(b["t"]) * float(b.get("speed", 1500.0)))
 		var fade := 1.0 if reach < float(b["len"]) else clampf(1.0 - (float(b["t"]) - float(b["len"]) / float(b.get("speed", 1500.0))) / 0.45, 0.0, 1.0)
-		# user 2026-12-03 ("hừng hực giống như thiên thạch"): a blazing streak behind the arrow, strongest near it
-		if sh.has_animation("tail"):
-			var seg := float(sh.frame_size.x) * sc
-			var behind := 260.0
-			var s0 := maxf(0.0, reach - behind)
-			draw_set_transform(a, d.angle(), Vector2.ONE)
-			var x := s0
-			while x + seg * 0.5 <= reach:   # each stretch ends behind the arrow's head, never ahead of it
-				var near := 1.0 - (reach - x) / behind
-				sh.draw(self, "tail", float(b["t"]) + x * 0.01, Vector2(x + seg * 0.25, 0), sc, false, Color(1, 1, 1, clampf(near, 0.0, 1.0) * fade))
-				x += seg * 0.5
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if reach < float(b["len"]):
 			draw_set_transform(a + d * reach, d.angle(), Vector2.ONE)
 			sh.draw(self, "arrow", float(b["t"]), Vector2.ZERO, sc)

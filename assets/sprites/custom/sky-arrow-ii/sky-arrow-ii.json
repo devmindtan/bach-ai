@@ -1,5 +1,5 @@
 {
-  "frames": 16,
+  "frames": 12,
   "frame_size": [
     96,
     96
@@ -48,27 +48,7 @@
           0,
           3
         ],
-        "radius": 83.0,
-        "inner": 0.0
-      }
-    },
-    {
-      "name": "tail",
-      "start": 12,
-      "frames": 4,
-      "fps": 16.0,
-      "loop": true,
-      "hitbox": {
-        "shape": "circle",
-        "center": [
-          48.0,
-          48.0
-        ],
-        "active": [
-          0,
-          0
-        ],
-        "radius": 49.0,
+        "radius": 82.0,
         "inner": 0.0
       }
     }

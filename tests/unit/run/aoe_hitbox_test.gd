@@ -456,6 +456,26 @@ func test_bomb_is_lobbed_and_blows_after_landing() -> void:
 	r.free()
 
 
+## Phát tên xuyên trời (user 2026-12-03, "vệt lửa dưới đất… hừng hực… mượt mà"): a continuous line of fire is left on
+## the ground along the path (patches close enough to overlap), and it burns out after its time.
+func test_sky_arrow_leaves_a_continuous_fire_line_on_the_ground() -> void:
+	var r := _run("archer", {"charged_shot": 1})
+	r.enemies.spawn("blob", Vector2(300, 0))
+	_settle(r.enemies)
+	r._cast("charged_shot", r.pool["skills"]["charged_shot"], "beam")
+	for i in 90:
+		r._step_beams(1.0 / 60.0)
+	var fire: Array = r.zones.filter(func(z: Dictionary) -> bool: return String(z["kind"]) == "burn")
+	_check(fire.size() >= 20, "fire patches along the path, got %d" % fire.size())
+	if fire.size() >= 2:
+		var gap := Vector2(fire[0]["pos"]).distance_to(Vector2(fire[1]["pos"]))
+		_check(gap < float(fire[0]["r"]), "they overlap into one line (gap %.0f < r %.0f)" % [gap, fire[0]["r"]])
+	for i in 200:
+		r.step_zones(1.0 / 60.0)
+	_check(r.zones.filter(func(z: Dictionary) -> bool: return String(z["kind"]) == "burn").is_empty(), "it burns out")
+	r.free()
+
+
 ## Phát tên xuyên trời (user 2026-12-03, "hừng hực giống như thiên thạch"): the blazing arrow sets what it hits on fire.
 func test_sky_arrow_sets_what_it_hits_on_fire() -> void:
 	var r := _run("archer", {"charged_shot": 1})
