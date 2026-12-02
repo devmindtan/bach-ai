@@ -1436,8 +1436,10 @@ func _cast(sid: String, ts: Dictionary, how: String) -> void:
 			_step_pets(0.0)
 			if best >= 0 and _pets.has(sid):
 				var pet: Dictionary = _pets[sid]
-				pet["state"] = "dive"
+				pet["state"] = "climb"
 				pet["target"] = enemies.center_of(best)
+				var side := -1.0 if enemies.center_of(best).x >= center.x else 1.0   # it stoops from behind the hero
+				pet["sky"] = enemies.center_of(best) + Vector2(side * float(ts.get("stoop_dx", 160.0)), -float(ts.get("stoop_dy", 220.0)))
 				pet["dmg"] = dmg
 				pet["sc"] = sc
 				pet["sprite"] = sprite
@@ -3562,6 +3564,11 @@ func _step_pets(dt: float) -> void:
 		var speed := float(ts.get("dive_speed", 700.0)) * dt
 		var pos: Vector2 = pet["pos"]
 		match String(pet["state"]):
+			"climb":   # user 2026-12-03: it climbs high above the target first, then stoops diagonally
+				var sky: Vector2 = pet["sky"]
+				pos = pos.move_toward(sky, float(ts.get("climb_speed", 900.0)) * dt)
+				if pos.distance_to(sky) <= 6.0:
+					pet["state"] = "dive"
 			"dive":
 				var to: Vector2 = pet["target"]
 				pos = pos.move_toward(to, speed)
@@ -3615,7 +3622,18 @@ func _draw_pets() -> void:
 		var sheet: SpriteSheet = sheets.get(String(pet["sprite"]))
 		if sheet == null or not sheet.has_animation("fly"):
 			continue
-		sheet.draw(self, "fly", float(pet["t"]), pet["pos"], _sprite_scale * float(sheet.meta.get("px_scale", 1.0)), float(pet.get("face", 1.0)) < 0.0)
+		var psc := _sprite_scale * float(sheet.meta.get("px_scale", 1.0))
+		if String(pet["state"]) == "climb":   # a shadow marks where it will land
+			var tg: Vector2 = pet["target"]
+			var k := clampf(1.0 - (pet["pos"] as Vector2).distance_to(pet["sky"]) / 260.0, 0.2, 1.0)
+			draw_set_transform(tg + Vector2(0, 6), 0.0, Vector2(1.0, 0.45))
+			draw_circle(Vector2.ZERO, 6.0 + 12.0 * k, Color(0, 0, 0, 0.35 * k))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if String(pet["state"]) == "dive" and sheet.has_animation("dive"):   # wings folded, a dart heading down
+			var tg2: Vector2 = pet["target"]
+			sheet.draw(self, "dive", float(pet["t"]), pet["pos"], psc, tg2.x < (pet["pos"] as Vector2).x)
+			continue
+		sheet.draw(self, "fly", float(pet["t"]), pet["pos"], psc, float(pet.get("face", 1.0)) < 0.0)
 
 
 ## True while a shot of skill [param sid] is still flying (Dao hồi waits for its daggers to come back).

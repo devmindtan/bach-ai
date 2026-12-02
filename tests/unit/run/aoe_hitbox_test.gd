@@ -292,9 +292,12 @@ func test_companion_hawk_dives_at_the_toughest_monster() -> void:
 	r._step_pets(0.1)
 	_check(r._pets.has("hawk"), "the hawk is out with the hero")
 	r._cast("hawk", r.pool["skills"]["hawk"], "pet")
+	var highest := 1e9   # user 2026-12-03: it climbs high and stoops from the sky, not a flat dash
 	for i in 120:
 		r._step_pets(1.0 / 60.0)
 		r._step_fx(1.0 / 60.0)
+		highest = minf(highest, (r._pets["hawk"]["pos"] as Vector2).y)
+	_check(highest < e.center_of(1).y - 150.0, "it climbs well above the target first (top y %.0f)" % highest)
 	_check(e.hp[1] < 300.0, "it rakes the toughest monster, hp=%s" % e.hp[1])
 	_check(is_equal_approx(e.hp[0], 100.0), "not the nearest one, hp=%s" % e.hp[0])
 	_check(String(r._pets["hawk"]["state"]) == "idle", "it flies back to the hero")

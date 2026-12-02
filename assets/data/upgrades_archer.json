@@ -83,7 +83,7 @@
       "id": "hawk",
       "kind": "skill",
       "name": "Chim ưng",
-      "desc": "Chim ưng bay theo bạn suốt trận; tới lượt thì lao vào quái nhiều máu nhất trong tầm, cào mạnh rồi bay về. Mỗi cấp: +20% sát thương, chim to và sáng hơn.",
+      "desc": "Chim ưng bay theo bạn suốt trận; tới lượt thì vút lên cao rồi bổ chéo từ trên trời xuống quái nhiều máu nhất trong tầm, nổ một vùng với sát thương cực lớn và hất văng quái quanh đó, rồi bay về. Mỗi cấp: +20% sát thương, chim to và sáng hơn.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -634,12 +634,16 @@
       ],
       "cast": "pet",
       "anim": "strike",
-      "damage_mul": 1.8,
+      "damage_mul": 4.5,
       "size_mul": 1.0,
-      "cooldown": 3.5,
+      "cooldown": 4.5,
       "cast_range": 360.0,
-      "dive_speed": 700.0,
-      "duration": 1.0
+      "dive_speed": 1300.0,
+      "duration": 1.0,
+      "climb_speed": 900.0,
+      "stoop_dx": 160.0,
+      "stoop_dy": 220.0,
+      "knockback": 220.0
     },
     "ricochet": {
       "sprite": "ricochet-i",
