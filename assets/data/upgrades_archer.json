@@ -128,7 +128,7 @@
       "id": "charged_shot",
       "kind": "skill",
       "name": "Phát tên xuyên trời",
-      "desc": "Kéo căng dây cung 0,8 giây (ánh sáng tụ ở mũi tên) rồi bắn một mũi tên lớn bay vút xé gió về phía quái gần nhất, xuyên qua mọi quái trên đường với sát thương cực lớn, để lại một vệt lửa trên đường bay đốt quái đứng trong đó. Mỗi cấp: +20% sát thương, mũi tên to hơn.",
+      "desc": "Kéo căng dây cung 0,8 giây (ánh sáng tụ ở mũi tên) rồi bắn một mũi tên rực lửa như thiên thạch bay vút về phía quái gần nhất, kéo theo đuôi lửa hừng hực, xuyên qua mọi quái trên đường với sát thương cực lớn và thiêu đốt chúng. Mỗi cấp: +20% sát thương, mũi tên to hơn.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -730,13 +730,14 @@
       ],
       "duration": 1.25,
       "speed": 1500.0,
-      "fire_trail": {
-        "every": 1,
-        "time": 1.8,
-        "radius": 18.0,
-        "damage_mul": 0.1,
-        "sprite": "fire-trail"
-      }
+      "on_hit": [
+        {
+          "from": 1,
+          "status": "burn",
+          "dps_mul": 0.3,
+          "time": 2.5
+        }
+      ]
     },
     "net_shot": {
       "sprite": "net-i",

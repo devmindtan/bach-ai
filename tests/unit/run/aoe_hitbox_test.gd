@@ -453,16 +453,20 @@ func test_bomb_is_lobbed_and_blows_after_landing() -> void:
 	r.free()
 
 
-## Phát tên xuyên trời (user 2026-12-03): it leaves a streak of fire along its path.
-func test_sky_arrow_leaves_a_fire_trail() -> void:
+## Phát tên xuyên trời (user 2026-12-03, "hừng hực giống như thiên thạch"): the blazing arrow sets what it hits on fire.
+func test_sky_arrow_sets_what_it_hits_on_fire() -> void:
 	var r := _run("archer", {"charged_shot": 1})
-	r.enemies.spawn("blob", Vector2(300, 0))
-	_settle(r.enemies)
+	var e: Enemies = r.enemies
+	var hc: Vector2 = r.player_pos + r._hit_center
+	e.spawn("blob", Vector2.ZERO)
+	e.pos[0] = hc + Vector2(200, 0) - (e.center_of(0) - e.pos[0])
+	e.hp[0] = 5000.0   # it must live through the hit to burn
+	e.hp_cap[0] = 5000.0
+	_settle(e)
 	r._cast("charged_shot", r.pool["skills"]["charged_shot"], "beam")
 	for i in 90:
 		r._step_beams(1.0 / 60.0)
-	var burns: Array = r.zones.filter(func(z: Dictionary) -> bool: return String(z["kind"]) == "burn")
-	_check(burns.size() >= 8, "burning patches along the path, got %d" % burns.size())
+	_check(e.statuses_of(0).has("burn"), "it burns, statuses %s" % [e.statuses_of(0)])
 	r.free()
 
 

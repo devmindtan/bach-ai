@@ -434,8 +434,6 @@ func _ready() -> void:
 			names.append(String(tn))
 		for tn in sd.get("tier_sprites", []):
 			names.append(String(tn))
-		if sd.has("fire_trail"):   # Phát tên xuyên trời: the streak of fire it leaves
-			names.append(String(sd["fire_trail"].get("sprite", "scorch")))
 		if sd.has("post_sprite"):   # Dây thép: the stakes
 			names.append(String(sd["post_sprite"]))
 	for u: Dictionary in pool.get("upgrades", []):   # a stat card with its own look (Kết liễu's burst, by tier)
@@ -3626,18 +3624,11 @@ func _step_beams(dt: float) -> void:
 		var reach := minf(float(b["len"]), float(b["t"]) * float(b.get("speed", 1500.0)))
 		var step := maxf(6.0, float(b["w"]))
 		var s := float(b["done_len"])
-		var trail: Dictionary = pool.get("skills", {}).get(String(b["sid"]), {}).get("fire_trail", {})
 		while s <= reach:
 			enemies.hit_circle_once(a + d * s, float(b["w"]), float(b["dmg"]), float(b["kb"]), String(b["sid"]), on_hit(String(b["sid"])), b["once"])
-			# user 2026-12-03: a streak of fire is left where it passed (burning patches of ground every few px)
-			if not trail.is_empty() and int(s / step) % int(trail.get("every", 2)) == 0:
-				var tl := float(trail.get("time", 1.5))
-				zones.append({"kind": "burn", "pos": a + d * s, "r": float(trail.get("radius", 12.0)), "wait": 0.0, "t": tl, "life": tl,
-					"tick": 0.0, "src": String(b["sid"]), "dmg": float(b["dmg"]) * float(trail.get("damage_mul", 0.1)),
-					"zd": {"tick": 0.5, "burn": {"time": 1.0, "dps_mul": 1.0}, "sprite": String(trail.get("sprite", "scorch"))}})
 			s += step
 		b["done_len"] = s
-		if reach >= float(b["len"]) and float(b["t"]) >= float(b["len"]) / float(b.get("speed", 1500.0)) + 0.25:
+		if reach >= float(b["len"]) and float(b["t"]) >= float(b["len"]) / float(b.get("speed", 1500.0)) + 0.45:
 			_beams.remove_at(k)
 			continue
 		k += 1
@@ -3657,8 +3648,19 @@ func _draw_beams() -> void:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			continue
 		var reach := minf(float(b["len"]), float(b["t"]) * float(b.get("speed", 1500.0)))
-		var fade := 1.0 if reach < float(b["len"]) else clampf(1.0 - (float(b["t"]) - float(b["len"]) / float(b.get("speed", 1500.0))) / 0.25, 0.0, 1.0)
-		draw_line(a, a + d * reach, Color(0.9, 0.95, 1.0, 0.35 * fade), 2.0)   # the air trail it tore
+		var fade := 1.0 if reach < float(b["len"]) else clampf(1.0 - (float(b["t"]) - float(b["len"]) / float(b.get("speed", 1500.0))) / 0.45, 0.0, 1.0)
+		# user 2026-12-03 ("hừng hực giống như thiên thạch"): a blazing streak behind the arrow, strongest near it
+		if sh.has_animation("tail"):
+			var seg := float(sh.frame_size.x) * sc
+			var behind := 260.0
+			var s0 := maxf(0.0, reach - behind)
+			draw_set_transform(a, d.angle(), Vector2.ONE)
+			var x := s0
+			while x + seg * 0.5 <= reach:   # each stretch ends behind the arrow's head, never ahead of it
+				var near := 1.0 - (reach - x) / behind
+				sh.draw(self, "tail", float(b["t"]) + x * 0.01, Vector2(x + seg * 0.25, 0), sc, false, Color(1, 1, 1, clampf(near, 0.0, 1.0) * fade))
+				x += seg * 0.5
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if reach < float(b["len"]):
 			draw_set_transform(a + d * reach, d.angle(), Vector2.ONE)
 			sh.draw(self, "arrow", float(b["t"]), Vector2.ZERO, sc)
