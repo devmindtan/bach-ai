@@ -5,6 +5,9 @@ extends Node2D
 ## is the main action: "Tiếp tục" (the character played last) or "Chơi" when there is none; then "Chọn nhân vật",
 ## "Cài đặt", "Thoát".
 ##
+## V3-V4 (plan 2026-12-03, user picked web "title-gate" option 2): the great gate is the Cổng ải stone gate of the game
+## icon, the scene moves (clouds, birds, torch flicker, embers from the gate) and the name is hand-drawn pixel letters.
+##
 ## Command line (after `--`), for shots: --force-slots (a preview character), --title-settings (open the settings).
 
 const CHARACTERS_SCENE := "res://src/front/characters.tscn"
@@ -12,10 +15,26 @@ const LOBBY_SCENE := "res://src/lobby/lobby.tscn"
 const SKY := ["1a1030", "2e1640", "4a1c48", "7a2a44", "b0443a", "e0703a", "f2a04a"]
 const RIDGES := ["8a3a48", "62283e", "421c32", "2a1224"]
 const NIGHT := Color("140a14")
+const P := 4.0   # one art pixel of the gate, clouds and birds = 4 screen px
+## Hand-drawn letters of the name (5x7 caps, I 3 wide) and the Vietnamese marks drawn above them; "1" = stroke.
+const GLYPH := {
+	"B": ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+	"A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+	"C": ["01111", "10000", "10000", "10000", "10000", "10000", "01111"],
+	"H": ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
+	"I": ["111", "010", "010", "010", "010", "010", "111"],
+}
+const MARK := {"acute": ["00010", "00100"], "hook": ["01100", "00010", "00100"]}
+const CLOUDS := [[80.0, 70.0, 46], [420.0, 120.0, 30], [760.0, 56.0, 38], [1100.0, 150.0, 26]]
+const BIRDS := [[200.0, 160.0], [232.0, 176.0], [260.0, 150.0]]
+const GATE := Vector2i(232, 80)   # the gate's art-pixel origin (screen 928, 320)
 
 var _t := 0.0
 var _layer: CanvasLayer
 var _menu: Control
+var _name_cells: Array = []   # the pixel name, built once: [stroke cells, outline cells, drop cells]
+var _embers: Array = []       # [x, y, age] in art pixels
+var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
@@ -30,7 +49,18 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _rng.randf() < 0.3 * delta * 60.0:   # embers out of the gate's mouth
+		_embers.append([GATE.x + 28.0 + _rng.randf_range(-8.0, 8.0), GATE.y + 70.0, 0.0])
+	for e: Array in _embers:
+		e[2] += delta * 60.0
+		e[1] -= 0.4 * delta * 60.0
+		e[0] += sin(e[2] / 9.0) * 0.3 * delta * 60.0
+	_embers = _embers.filter(func(e: Array) -> bool: return e[2] < 90.0)
 	queue_redraw()
+
+
+func _px(x: float, y: float, w: float, h: float, col: Color) -> void:
+	draw_rect(Rect2(floorf(x) * P, floorf(y) * P, w * P, h * P), col)
 
 
 func _ridge(row: int, x: float) -> float:
@@ -43,12 +73,18 @@ func _draw() -> void:
 	for i in SKY.size():   # the sky in bands
 		draw_rect(Rect2(-ox, i * 52.0, size.x, 52.0), Color(SKY[i]))
 	draw_rect(Rect2(-ox, SKY.size() * 52.0, size.x, size.y), Color(SKY[-1]))
-	draw_circle(Vector2(1040, 330), 74.0, Color("ffd890"))
-	draw_circle(Vector2(1040, 330), 56.0, Color("fff0c0"))
+	draw_circle(Vector2(1040, 300), 74.0, Color("ffd890"))
+	draw_circle(Vector2(1040, 300), 56.0, Color("fff0c0"))
+	for cl: Array in CLOUDS:   # flat pixel clouds drifting right, wrapping round
+		var cx := floorf((fmod(cl[0] + _t * 12.0 * (60 - int(cl[2])), size.x + 300.0) - 150.0) / P)
+		_px(cx, cl[1] / P, cl[2], 3, Color("c8607080"))
+		_px(cx + 4, cl[1] / P - 2, cl[2] - 10, 2, Color("e0807880"))
 	for row in RIDGES.size():   # far to near: the gates first, legs sunk deep, then the ridge over their feet
 		var col := Color(RIDGES[row])
 		for k in 9 - row:
 			var gx := 120.0 + k * (150.0 + row * 40.0) + row * 37.0
+			if gx > 820.0 and gx < 1240.0:   # the great gate stands there
+				continue
 			var gh := 16.0 + row * 10.0
 			var gw := 10.0 + row * 5.0
 			var gy := minf(_ridge(row, gx), _ridge(row, gx + gw * 3.0))
@@ -63,18 +99,14 @@ func _draw() -> void:
 		pts.append(Vector2(size.x - ox, size.y))
 		pts.append(Vector2(-ox, size.y))
 		draw_colored_polygon(pts, col)
-	# the great gate on the near hill: two pillars, a beam, a roof with upturned eaves, a red plaque
-	var x0 := 930.0
-	var x1 := 1150.0
-	var top := 380.0
-	draw_rect(Rect2(x0, top + 40, 34, 280), NIGHT)
-	draw_rect(Rect2(x1 - 34, top + 40, 34, 280), NIGHT)
-	draw_rect(Rect2(x0 - 40, top + 22, x1 - x0 + 80, 18), NIGHT)
-	draw_rect(Rect2(x0 - 10, top + 52, x1 - x0 + 20, 12), NIGHT)
-	draw_colored_polygon(PackedVector2Array([Vector2(x0 - 70, top + 6), Vector2(x0 - 40, top + 22), Vector2(x1 + 40, top + 22),
-		Vector2(x1 + 70, top + 6), Vector2(x1 + 10, top - 12), Vector2(x0 - 10, top - 12)]), NIGHT)
-	draw_rect(Rect2(x0 + 70, top - 34, x1 - x0 - 140, 24), NIGHT)
-	draw_rect(Rect2((x0 + x1) * 0.5 - 22, top + 70, 44, 26), Color("c0283a"))
+	for bd: Array in BIRDS:   # a few birds gliding across, wings flapping
+		var bx := floorf(fmod(bd[0] + _t * 50.0, size.x + 100.0) / P)
+		var by := floorf((bd[1] + sin(_t / 0.7 + bd[0]) * 6.0) / P)
+		var up := int(_t / 0.25 + bd[0]) % 2
+		_px(bx, by + up, 1, 1, Color("1a1020"))
+		_px(bx + 1, by + 1, 1, 1, Color("1a1020"))
+		_px(bx + 2, by + up, 1, 1, Color("1a1020"))
+	_draw_gate()
 	var hill := PackedVector2Array()
 	for k in 33:   # the near hill (a quadratic curve)
 		var u := k / 32.0
@@ -88,6 +120,95 @@ func _draw() -> void:
 	for k in 30:   # an oval wash behind the name and the menu, fading out smoothly
 		var f := 1.0 - k / 30.0
 		_ellipse(Vector2(300, 430), Vector2(500, 300) * f, Color(NIGHT, 0.032))
+	_draw_name(Vector2(60, 250), 6.0)
+
+
+## The Cổng ải gate of the game icon at 4x: stones, lintel, red seal keystone, flickering torches, the fire-lit mouth.
+func _draw_gate() -> void:
+	var X := float(GATE.x)
+	var Y := float(GATE.y)
+	_px(X, Y + 6, 56, 70, Color("4a4250"))
+	var k := 0
+	var y := Y + 12
+	while y < Y + 76:
+		_px(X, y, 56, 1, Color("2e2836"))
+		var x := X + (4.0 if k % 2 else 10.0)
+		while x < X + 56:
+			_px(x, y, 1, minf(7.0, Y + 76 - y), Color("2e2836"))
+			x += 14.0
+		y += 7.0
+		k += 1
+	_px(X - 4, Y, 64, 7, Color("6a6074"))
+	_px(X - 4, Y, 64, 1, Color("8e84a0"))
+	_px(X + 24, Y - 5, 8, 9, Color("b3261e"))
+	_px(X + 27, Y - 2, 2, 3, Color("f2c84a"))
+	for r in 50:   # the arched mouth
+		var half := roundf(sqrt(100.0 - pow(10.0 - r, 2)) * 1.4) if r < 10 else 14.0
+		_px(X + 28 - half, Y + 26 + r, half * 2, 1, Color("0a0610"))
+	var glow := 0.8 + 0.2 * sin(_t / 0.18)
+	for ring: Array in [[16, Color("3a1a10")], [11, Color("8a3a18")], [6, Color("f0a040")]]:
+		var rr := int(ring[0])
+		for yy in range(-rr, 1):
+			var half := roundf(sqrt(float(rr * rr - yy * yy)) * glow)
+			_px(X + 28 - half, Y + 75 + yy, half * 2, 1, ring[1])
+	for tx in [X + 8, X + 46]:   # torches flicker
+		var f := int(_t / 0.12 + tx) % 3
+		_px(tx, Y + 18, 2, 6, Color("3a2418"))
+		_px(tx, Y + 14 - (1 if f == 1 else 0), 2, 4, Color("f0a040"))
+		_px(tx, Y + 13 - f % 2, 1, 1, Color("fff1a0"))
+	for e: Array in _embers:
+		_px(e[0], e[1], 1, 1, Color("f0a040") if e[2] < 50.0 else Color("8a3a18"))
+
+
+## "BÁCH ẢI" in hand-drawn pixel letters (V3): strokes two cells thick, a dark outline, a red drop under the strokes.
+func _draw_name(at: Vector2, s: float) -> void:
+	if _name_cells.is_empty():
+		_name_cells = name_cells()
+	for c: Vector2i in _name_cells[1]:
+		draw_rect(Rect2(at + Vector2(c) * s, Vector2(s, s)), NIGHT)
+	for c: Vector2i in _name_cells[2]:
+		draw_rect(Rect2(at + Vector2(c) * s, Vector2(s, s)), Color("6a1a14"))
+	var set := {}
+	for c: Vector2i in _name_cells[0]:
+		set[c] = true
+	for c: Vector2i in _name_cells[0]:
+		draw_rect(Rect2(at + Vector2(c) * s, Vector2(s, s)), Color("fff0d0") if set.has(c + Vector2i(0, -1)) else Color.WHITE)
+
+
+## The name's cells: [strokes, outline, drop]; strokes are the glyph pixels doubled (2x2 each).
+static func name_cells() -> Array:
+	var word := [["B"], ["A", "acute"], ["C"], ["H"], [], ["A", "hook"], ["I"]]
+	var base: Array[Vector2i] = []
+	var x := 0
+	for g: Array in word:
+		if g.is_empty():
+			x += 3
+			continue
+		var rows: Array = GLYPH[g[0]]
+		for y in rows.size():
+			for i in String(rows[y]).length():
+				if String(rows[y])[i] == "1":
+					base.append(Vector2i(x + i, y + 4))
+		if g.size() > 1:
+			var m: Array = MARK[g[1]]
+			for y in m.size():
+				for i in String(m[y]).length():
+					if String(m[y])[i] == "1":
+						base.append(Vector2i(x + i, y + (0 if g[1] == "hook" else 1)))
+		x += String(rows[0]).length() + 1
+	var strokes := {}
+	for b: Vector2i in base:
+		for d: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+			strokes[b * 2 + d] = true
+	var outline := {}
+	var drop := {}
+	for c: Vector2i in strokes:
+		for d: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(0, 2), Vector2i(1, 2)]:
+			if not strokes.has(c + d):
+				outline[c + d] = true
+		if not strokes.has(c + Vector2i(0, 1)):
+			drop[c + Vector2i(0, 1)] = true
+	return [strokes.keys(), outline.keys(), drop.keys()]
 
 
 func _ellipse(c: Vector2, r: Vector2, col: Color) -> void:
@@ -109,15 +230,8 @@ func _build() -> void:
 	_menu.size = root.size
 	_menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_menu)
-	var logo := UiKit.label("BÁCH ẢI", 104, Color("fff0d0"))   # the game's UI font: whole strokes, marks in place
-	logo.add_theme_color_override("font_shadow_color", Color("6a1a14"))
-	logo.add_theme_constant_override("shadow_offset_x", 0)
-	logo.add_theme_constant_override("shadow_offset_y", 5)
-	logo.add_theme_constant_override("outline_size", 0)
-	logo.position = Vector2(60, 260)
-	_menu.add_child(logo)
 	var sub := UiKit.label("V Ư Ợ T   T R Ă M   Ả I", 24, Color("ffb070"))
-	sub.position = Vector2(68, 400)
+	sub.position = Vector2(68, 404)   # under the pixel name (drawn in _draw_name)
 	_menu.add_child(sub)
 
 	var row := HBoxContainer.new()
