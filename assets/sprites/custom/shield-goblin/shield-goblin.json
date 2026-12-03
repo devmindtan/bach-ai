@@ -1,0 +1,127 @@
+{
+  "frames": 23,
+  "frame_size": [
+    48,
+    48
+  ],
+  "fps": 12.0,
+  "loop": true,
+  "anchor": [
+    24.0,
+    44.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "move",
+      "start": 0,
+      "frames": 8,
+      "fps": 12.0,
+      "loop": true,
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          27.5,
+          31.5
+        ],
+        "active": [
+          0,
+          7
+        ],
+        "half_w": 11.5,
+        "half_h": 12.5
+      }
+    },
+    {
+      "name": "attack",
+      "start": 8,
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "durations_ms": [
+        160.0,
+        120.0,
+        90.0,
+        120.0,
+        80.0,
+        80.0
+      ],
+      "hitbox": {
+        "shape": "circle",
+        "center": [
+          24.0,
+          44.0
+        ],
+        "active": [
+          2,
+          3
+        ],
+        "radius": 32.0,
+        "inner": 1.0
+      }
+    },
+    {
+      "name": "hurt",
+      "start": 14,
+      "frames": 3,
+      "fps": 12.0,
+      "loop": false,
+      "durations_ms": [
+        80.0,
+        60.0,
+        60.0
+      ],
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          22.5,
+          32.5
+        ],
+        "active": [
+          0,
+          2
+        ],
+        "half_w": 11.5,
+        "half_h": 11.5
+      }
+    },
+    {
+      "name": "death",
+      "start": 17,
+      "frames": 6,
+      "fps": 8.0,
+      "loop": false,
+      "durations_ms": [
+        100.0,
+        120.0,
+        100.0,
+        100.0,
+        150.0,
+        150.0
+      ],
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          19.0,
+          32.5
+        ],
+        "active": [
+          0,
+          5
+        ],
+        "half_w": 15.0,
+        "half_h": 11.5
+      }
+    }
+  ],
+  "ground": true,
+  "body": {
+    "anim": "move",
+    "center": [
+      27.5,
+      32.0
+    ],
+    "radius": 11.0
+  },
+  "source": "sprite-lab/sprites/shield-goblin"
+}

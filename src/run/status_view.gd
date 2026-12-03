@@ -57,10 +57,11 @@ func draw_on_monsters(canvas: CanvasItem, enemies: Enemies, sheets: Dictionary, 
 			continue
 		for st in visible(enemies.statuses_of(i)):
 			var d: Dictionary = defs.get(st, {})
-			if bool(d.get("particles", false)):   # Bỏng (user 2026-12-03): living particle fire on the body
+			var pv: Variant = d.get("particles", false)   # Bỏng / Trúng độc (2026-12-03): living particles on the body
+			if pv is String or (pv is bool and pv):
 				var rr := enemies.k_radius[enemies.kind[i]]
 				FlameFx.patch(canvas, enemies.center_of(i), maxf(12.0, rr * 1.1), i * 1.37, clock, 1.0, 14,
-					float(d.get("alpha", 1.0)) * vfx_alpha, false)
+					float(d.get("alpha", 1.0)) * vfx_alpha, false, String(pv) if pv is String else "fire")
 				continue
 			var sh: SpriteSheet = sheets.get(String(d.get("sprite", "")))
 			if sh == null:

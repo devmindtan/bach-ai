@@ -1380,12 +1380,30 @@ func hit_circle(center: Vector2, radius: float, damage: float, knockback := 90.0
 	return hit_arc(center, Vector2.RIGHT, radius, PI, damage, knockback, source, effects)
 
 
+## Yêu Tinh Khiên (user 2026-12-03, "quái khiên trước"): a monster with "front_guard" {mul, half_angle_deg} takes
+## only mul of a hit that comes at it from the front, i.e. from the hero's side (the push [param kb] points away from
+## the hero within half_angle_deg). A hit with no push (bleed, burn, poison ticks) and hits from the side or the back
+## land in full. 1.0 for every other monster.
+func front_guard_mul(i: int, kb: Vector2) -> float:
+	var fg: Variant = k_extra[kind[i]].get("front_guard")
+	if not fg is Dictionary or kb == Vector2.ZERO:
+		return 1.0
+	var away := (center_of(i) - hero_at).normalized()   # the side facing the hero is its front
+	if away == Vector2.ZERO:
+		return 1.0
+	if kb.normalized().dot(away) >= cos(deg_to_rad(float((fg as Dictionary).get("half_angle_deg", 70.0)))):
+		flash[i] = HURT_FLASH
+		return float((fg as Dictionary).get("mul", 0.25))
+	return 1.0
+
+
 func _damage(i: int, amount: float, kb: Vector2, source := "") -> void:
 	if phase_t[i] > 0.0:   # phase 2 transition: invulnerable, it only flashes
 		flash[i] = HURT_FLASH
 		return
 	if phase_on[i] == 1:
 		amount *= float(_phase2(i).get("damage_taken_mul", 1.0))
+	amount *= front_guard_mul(i, kb)
 	var hp_before := hp[i]
 	calm_t[i] = 0.0
 	if vs_status_mul > 0.0 and (slow_t[i] > 0.0 or stun_t[i] > 0.0 or freeze_t[i] > 0.0 or bleed_t[i] > 0.0 or burn_t[i] > 0.0 or poison_t[i] > 0.0 or shock_t[i] > 0.0):
@@ -1509,12 +1527,19 @@ func apply_status(i: int, status: String, p: Dictionary, hit_damage: float, sour
 
 ## Status reactions (statuses.json "reactions", upgrade plan A2): [param status] landing on monster [param i]
 ## while it is under one of a reaction's "needs" sets it off.
+var _reacting := false   # a reaction's own statuses never set off another reaction (no chain loops)
+
+
 func _react(i: int, status: String, hit_damage: float, source: String) -> void:
+	if _reacting:
+		return
 	for rid: String in reactions:
 		if rid.begins_with("_"):
 			continue
 		var r: Dictionary = reactions[rid]
-		if String(r.get("on", "")) != status or not _has_any_status(i, r.get("needs", [])):
+		var on: Variant = r.get("on", "")   # one status, or several (Nổ khí độc: burn or poison)
+		var needs: Array = (r.get("needs", []) as Array).filter(func(n: String) -> bool: return n != status)   # the OTHER status
+		if not (status in on if on is Array else String(on) == status) or not _has_any_status(i, needs):
 			continue
 		var at := center_of(i)
 		var dmg := hit_damage * float(r.get("mul", 1.0)) * reaction_mul
@@ -1526,6 +1551,14 @@ func _react(i: int, status: String, hit_damage: float, source: String) -> void:
 					_damage(j, dmg, Vector2.ZERO, source)
 			"conduct":
 				_shock(i, dmg, int(r.get("chain", 3)), radius, source)
+			"toxic_blast":   # Nổ khí độc (user 2026-12-03): burn meets poison: a blast, the poison spreads round
+				poison_t[i] = 0.0
+				_reacting = true
+				for j in living_within(at, radius):
+					_damage(j, dmg, Vector2.ZERO, source)
+					if state[j] != DYING and j != i:   # the poison spreads to the others, the blast spent this one's
+						apply_status(j, "poison", r.get("spread", {"time": 2.0, "dps_mul": 0.4}), hit_damage, source)
+				_reacting = false
 		reactions_by[rid] = int(reactions_by.get(rid, 0)) + 1
 		reaction_events.append({"id": rid, "pos": at, "r": radius})
 

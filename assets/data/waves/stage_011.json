@@ -1,5 +1,5 @@
 {
-  "_doc": "Region Rừng Âm U (stages 11-19, stages.json): bats come in swarms, goblins take over earlier and elites are more common. Rates are scaled by the stage (stages.json scale). Same wave rules as stage_001. Ma Trơi (wisp, zig-zag flyer, design 6A) joins from 40 s. Sói Rừng (wolf, telegraphed charger) hunts from 60 s; a pack at 200 s.",
+  "_doc": "Region Rừng Âm U (stages 11-19, stages.json): bats come in swarms, goblins take over earlier and elites are more common. Rates are scaled by the stage (stages.json scale). Same wave rules as stage_001. Ma Trơi (wisp, zig-zag flyer, design 6A) joins from 40 s. Sói Rừng (wolf, telegraphed charger) hunts from 60 s; a pack at 200 s. Yêu Tinh Khiên (shield_goblin, user 2026-12-03): blocks most of a hit from the front (front_guard) from 160 s, a squad at 220 s; plain goblins come 20% less to keep the stage's pressure (difficulty_curve_test).",
   "name": "Rừng Âm U",
   "duration": 300.0,
   "waves": [
@@ -70,8 +70,8 @@
       "monster": "goblin",
       "t_from": 30,
       "t_to": 300,
-      "rate": 0.6,
-      "rate_end": 3.6
+      "rate": 0.48,
+      "rate_end": 2.88
     },
     {
       "monster": "goblin",
@@ -135,6 +135,20 @@
       "t_to": 140,
       "burst": 1,
       "announce": "Yêu tinh vàng xuất hiện! Đuổi theo!"
+    },
+    {
+      "monster": "shield_goblin",
+      "t_from": 160,
+      "t_to": 300,
+      "rate": 0.1,
+      "rate_end": 0.3
+    },
+    {
+      "monster": "shield_goblin",
+      "t_from": 220,
+      "t_to": 220,
+      "burst": 4,
+      "announce": "Yêu tinh khiên kéo tới!"
     }
   ]
 }

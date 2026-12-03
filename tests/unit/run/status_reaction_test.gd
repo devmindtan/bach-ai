@@ -43,3 +43,31 @@ func test_shock_on_bleeding_conducts_to_neighbours() -> void:
 	e.apply_status(0, "shock", {"time": 3.0, "mul": 0.4}, 100.0, "lightning")
 	if int(e.reactions_by.get("conduct", 0)) != 1:
 		failures.append("no conduct: %s" % e.reactions_by)
+
+
+## Nổ khí độc (user 2026-12-03): burn on a poisoned monster blasts, spends its poison and poisons the neighbour;
+## poison on a burning one does too; burn on a burning (unpoisoned) one does not.
+func test_burn_on_poisoned_sets_off_a_toxic_blast() -> void:
+	var e := _field(2)
+	e.apply_status(0, "poison", {"time": 2.0, "dps_mul": 0.4}, 50.0, "poison_cloud")
+	var before := e.hp[1]
+	e.apply_status(0, "burn", {"time": 2.0, "dps_mul": 0.2}, 100.0, "bomb")
+	if int(e.reactions_by.get("toxic_blast", 0)) != 1:
+		failures.append("no toxic blast: %s" % e.reactions_by)
+	if not e.hp[1] < before:
+		failures.append("the neighbour took no blast damage")
+	if e.poison_t[1] <= 0.0:
+		failures.append("the poison did not spread to the neighbour")
+	if e.poison_t[0] > 0.0:
+		failures.append("the blast should spend the first monster's poison")
+
+
+func test_poison_on_burning_blasts_but_burn_on_burning_does_not() -> void:
+	var e := _field(2)
+	e.apply_status(0, "burn", {"time": 2.0, "dps_mul": 0.2}, 100.0, "bomb")
+	e.apply_status(0, "burn", {"time": 2.0, "dps_mul": 0.2}, 100.0, "bomb")
+	if e.reactions_by.has("toxic_blast"):
+		failures.append("burn on burn set off a toxic blast")
+	e.apply_status(0, "poison", {"time": 2.0, "dps_mul": 0.4}, 50.0, "poison_cloud")
+	if int(e.reactions_by.get("toxic_blast", 0)) != 1:
+		failures.append("poison on a burning monster set off no toxic blast: %s" % e.reactions_by)
