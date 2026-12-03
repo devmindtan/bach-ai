@@ -39,6 +39,8 @@ static func build(on_back: Callable) -> VBoxContainer:
 		func() -> void: Prefs.current().set_value("monster_hp", not Prefs.current().monster_hp))
 	_row(col, "Rung màn hình", func() -> String: return "Bật" if Prefs.current().screen_shake else "Tắt",
 		func() -> void: Prefs.current().set_value("screen_shake", not Prefs.current().screen_shake))
+	_row(col, "Khựng hình", func() -> String: return "Bật" if Prefs.current().hitstop else "Tắt",
+		func() -> void: Prefs.current().set_value("hitstop", not Prefs.current().hitstop))   # F2: the freeze on heavy hits
 	_row(col, "Hiệu ứng", func() -> String: return String(Prefs.VFX_NAMES[Prefs.current().vfx]),
 		func() -> void: Prefs.current().set_value("vfx", (Prefs.current().vfx + 1) % 3))   # fewer effects in busy late game
 	_row(col, "Hỏi trước khi làm", func() -> String: return "Luôn" if Prefs.current().skip_confirm.is_empty() else "Bỏ qua %d" % Prefs.current().skip_confirm.size(),
@@ -143,6 +145,8 @@ static func build_journal(on_back: Callable) -> Control:
 			func(_d: int) -> void: p.set_value("monster_hp", not p.monster_hp)],
 		["Rung màn hình", func() -> String: return "Bật" if p.screen_shake else "Tắt",
 			func(_d: int) -> void: p.set_value("screen_shake", not p.screen_shake)],
+		["Khựng hình", func() -> String: return "Bật" if p.hitstop else "Tắt",
+			func(_d: int) -> void: p.set_value("hitstop", not p.hitstop)],
 		["Hiệu ứng", func() -> String: return String(Prefs.VFX_NAMES[p.vfx]),
 			func(d: int) -> void: p.set_value("vfx", posmod(p.vfx + d, 3))],
 		# Notice.ask "Không hỏi lại" ticks: Luôn = every confirm shows; Bỏ qua N = N kinds skipped, change it to ask again

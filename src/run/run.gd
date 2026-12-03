@@ -700,6 +700,8 @@ func _tick(dt: float) -> void:
 		return
 	if state != State.PLAYING:
 		return
+	if _hitstop > 0.0 and not Prefs.current().hitstop:   # Khựng hình off (F2): no freeze
+		_hitstop = 0.0
 	if _hitstop > 0.0:   # a crit on an elite / boss: the world holds for a few frames (6C.2)
 		_hitstop -= dt
 		return

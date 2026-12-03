@@ -32,6 +32,7 @@ var damage_numbers := true
 var monster_hp := true
 var skip_confirm: Array = []   # Notice.ask keys the player ticked "Không hỏi lại" for (2026-11-28)
 var screen_shake := true   # Rung màn hình (6C.2)
+var hitstop := true        # Khựng hình: the short freeze on heavy hits (F2, plan 2026-12-03-player-feedback)
 var preview_best := 10             # --preview-best=N: stages the preview slot has won
 var touch_stick := 0       # Cần điều khiển (J4): 0 Nổi, 1 Cố định, 2 Tắt
 var vfx := 0               # Hiệu ứng: 0 Đầy đủ, 1 Giảm, 2 Tối thiểu (review 2026-11-21: visual clutter late game)
@@ -412,6 +413,7 @@ func _load() -> void:
 	damage_numbers = bool(cfg.get_value("hud", "damage_numbers", damage_numbers))
 	monster_hp = bool(cfg.get_value("hud", "monster_hp", monster_hp))
 	screen_shake = bool(cfg.get_value("hud", "screen_shake", screen_shake))
+	hitstop = bool(cfg.get_value("hud", "hitstop", hitstop))
 	skip_confirm = Array(cfg.get_value("hud", "skip_confirm", skip_confirm))
 	vfx = clampi(int(cfg.get_value("hud", "vfx", vfx)), 0, 2)
 	touch_stick = clampi(int(cfg.get_value("hud", "touch_stick", touch_stick)), 0, 2)
@@ -429,6 +431,7 @@ func _save() -> void:
 	cfg.set_value("hud", "damage_numbers", damage_numbers)
 	cfg.set_value("hud", "monster_hp", monster_hp)
 	cfg.set_value("hud", "screen_shake", screen_shake)
+	cfg.set_value("hud", "hitstop", hitstop)
 	cfg.set_value("hud", "skip_confirm", skip_confirm)
 	cfg.set_value("hud", "vfx", vfx)
 	cfg.set_value("hud", "touch_stick", touch_stick)
