@@ -252,7 +252,7 @@ func _detail(root: Control) -> void:
 	else:
 		v.add_child(Journal.ledger("essence", "Giá cấp %d" % (r + 1), "%d Tinh hoa" % price, 20))
 		v.add_child(Journal.ledger("essence", "Đang có", "%d → %s" % [have, str(have - price) if have >= price else "thiếu %d" % (price - have)], 20))
-	v.add_child(Journal.ledger("", "Cần", ", ".join(reqs) if not reqs.is_empty() else "—", 20))
+	v.add_child(Journal.ledger("", "Phải học trước", ", ".join(reqs) if not reqs.is_empty() else "—", 20))
 	var note := Journal.ink("Tẩy tuỷ: 1 Tẩy Tủy Đan + vàng, trả lại mọi Tinh hoa.", 18, Journal.INK_SOFT)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(RIGHT_PAGE.size.x, 0)
