@@ -528,6 +528,19 @@ func ring_point(center: Vector2) -> Vector2:
 	return p.clamp(Vector2(-arena_half, -arena_half), Vector2(arena_half, arena_half))
 
 
+## P1 (plan 2026-12-03-player-feedback): a point just outside the view rectangle around [param center] (half size
+## [param half], [param margin] px out), so an early monster reaches the hero in seconds and never pops in on screen.
+func edge_point(center: Vector2, half: Vector2, margin: float) -> Vector2:
+	var h := half + Vector2(margin, margin)
+	var side := _rng.randf() * (h.x + h.y) * 2.0   # a point on the perimeter, even along its length
+	var p: Vector2
+	if side < h.x * 2.0:
+		p = Vector2(-h.x + side, -h.y if _rng.randf() < 0.5 else h.y)
+	else:
+		p = Vector2(-h.x if _rng.randf() < 0.5 else h.x, -h.y + (side - h.x * 2.0))
+	return (center + p).clamp(Vector2(-arena_half, -arena_half), Vector2(arena_half, arena_half))
+
+
 ## Body centre of monster [param i] in the world (mirrored with the sprite).
 func center_of(i: int) -> Vector2:
 	var c := k_center[kind[i]]

@@ -199,6 +199,7 @@ var _num_size := 16
 var demo := false
 var sim_steps := 1
 var bench := 0
+var pace := 0.0   # --pace=S: print PACE lines (level-up times, monsters on the field) for S s, then quit (P1)
 var skill_dps := 0.0   # --skill-dps=S: after S s print each source's damage and quit (tools/skill_dps.py)
 var show_hitboxes := false
 var auto_pick := true
@@ -543,6 +544,7 @@ func _ready() -> void:
 			scaled.append(w2)
 		wave_list = scaled
 	waves = WaveScheduler.new(wave_list)
+	opening_burst()   # P1: something to fight at once
 	base_stats = class_data.get("stats", {})
 	profile = playing_slot.profile if playing_slot != null else prefs.profile()
 	tree_owner = prefs.active_slot
@@ -621,6 +623,12 @@ func _process(delta: float) -> void:
 	for _i in sim_steps:
 		_tick((STEP if sim_steps > 1 or bench > 0 else minf(delta, 0.05)) * slow)
 	var sim_us := Time.get_ticks_usec() - t0
+	if pace > 0.0:   # P1 (plan 2026-12-03-player-feedback): pacing of the first minute
+		if int(clock / 5.0) != int((clock - STEP * sim_steps) / 5.0):
+			print("PACE field %.0f %d" % [clock, enemies.living()])
+		if clock >= pace:
+			get_tree().quit()
+			return
 	if skill_dps > 0.0 and clock >= skill_dps:   # balance tool (tools/skill_dps.py): damage by source, then quit
 		for src: String in enemies.damage_by:
 			print("SKILLDPS %s %.1f %.2f" % [src, float(enemies.damage_by[src]), clock])
@@ -1035,7 +1043,7 @@ func _spawn(t0: float, t1: float) -> void:
 		if near > 0.0:   # event monsters (Yêu tinh vàng) appear on screen, not on the far spawn ring
 			enemies.spawn(id, player_pos + Vector2.from_angle(rng.randf() * TAU) * near)
 		else:
-			enemies.spawn(id, enemies.ring_point(player_pos))
+			enemies.spawn(id, spawn_point())
 
 
 ## The hero's bleed (a Thú bite): bleed_dps hp a second while bleed_t lasts; god / invulnerable skip it.
@@ -2423,6 +2431,8 @@ func _gain_xp(amount: float) -> void:
 	xp = r[1]
 	_queue_milestones(before, level)
 	if int(r[2]) > 0:
+		if pace > 0.0:
+			print("PACE level %d %.1f" % [level, clock])
 		pending_levels += int(r[2])
 		_level.log_level("xp %.0f -> +%d level(s), level %d" % [amount, int(r[2]), level])
 		if state == State.PLAYING:
@@ -3999,3 +4009,27 @@ func _draw_shards(view: Rect2) -> void:
 		var r := Rect2(_shard_p[s].round() - Vector2(sz, sz) * 0.5, Vector2(sz, sz))
 		draw_rect(r.grow(1.0), Color(0.08, 0.05, 0.1, 0.8 * (1.0 - u * 0.6)))   # a dark rim: reads on grass and sand
 		draw_rect(r, Color(c, 1.0 - u * 0.6))
+
+
+## Where a wave monster appears: just off the view's edge in the opening (run_config "opening".edge_until s, P1 of
+## plan 2026-12-03-player-feedback: the first minute was slow, monsters walked 16 s from the far ring), then on the
+## far spawn ring.
+func spawn_point() -> Vector2:
+	var op: Dictionary = cfg.get("opening", {})
+	if clock < float(op.get("edge_until", 0.0)):
+		return enemies.edge_point(player_pos, Vector2(640, 360), float(op.get("edge_margin", 40.0)))
+	return enemies.ring_point(player_pos)
+
+
+## The opening burst (run_config "opening".burst): monsters of the stage's first wave just off screen at the start.
+func opening_burst() -> void:
+	var op: Dictionary = cfg.get("opening", {})
+	var n := int(op.get("burst", 0))
+	var waves_l: Array = stage.get("waves", [])
+	if n <= 0 or waves_l.is_empty() or challenge_id != "" or _spawn_only != "" or _crowd > 0 or skill_dps > 0.0 or bench > 0:
+		return
+	var id := String((waves_l[0] as Dictionary).get("monster", "")).get_slice("@", 0)
+	if enemies.kind_of(id) < 0 or bool(enemies.k_extra[enemies.kind_of(id)].get("boss", false)):
+		return
+	for k in n:
+		enemies.spawn(id, enemies.edge_point(player_pos, Vector2(640, 360), float(op.get("edge_margin", 40.0))))

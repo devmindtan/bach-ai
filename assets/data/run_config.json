@@ -428,5 +428,11 @@
       "poison": "8fe04a",
       "bleed": "e0364a"
     }
+  },
+  "opening": {
+    "_doc": "P1 (plan 2026-12-03-player-feedback, target level 2 by 15 s and 5 by 60 s): for edge_until s wave monsters appear edge_margin px outside the view instead of on the far spawn ring, and burst monsters of the stage's first wave appear there at the start (not in challenges, shots or benches).",
+    "edge_until": 60.0,
+    "edge_margin": 40.0,
+    "burst": 6
   }
 }
