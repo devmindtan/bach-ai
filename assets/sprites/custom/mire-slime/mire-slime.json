@@ -1,0 +1,128 @@
+{
+  "frames": 13,
+  "frame_size": [
+    24,
+    24
+  ],
+  "fps": 8.0,
+  "loop": true,
+  "anchor": [
+    12.0,
+    23.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "move",
+      "start": 0,
+      "frames": 4,
+      "fps": 8.0,
+      "loop": true,
+      "durations_ms": [
+        120.0,
+        100.0,
+        140.0,
+        120.0
+      ],
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          11.5,
+          16.0
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 10.5,
+        "half_h": 7.0
+      }
+    },
+    {
+      "name": "attack",
+      "start": 4,
+      "frames": 3,
+      "fps": 10.0,
+      "loop": false,
+      "durations_ms": [
+        160.0,
+        120.0,
+        140.0
+      ],
+      "hitbox": {
+        "shape": "circle",
+        "center": [
+          12.0,
+          23.0
+        ],
+        "active": [
+          1,
+          2
+        ],
+        "radius": 15.0,
+        "inner": 0.0
+      }
+    },
+    {
+      "name": "hurt",
+      "start": 7,
+      "frames": 2,
+      "fps": 12.0,
+      "loop": false,
+      "durations_ms": [
+        80.0,
+        120.0
+      ],
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          11.5,
+          16.5
+        ],
+        "active": [
+          0,
+          1
+        ],
+        "half_w": 10.5,
+        "half_h": 6.5
+      }
+    },
+    {
+      "name": "death",
+      "start": 9,
+      "frames": 4,
+      "fps": 8.0,
+      "loop": false,
+      "durations_ms": [
+        90.0,
+        110.0,
+        200.0,
+        300.0
+      ],
+      "hitbox": {
+        "shape": "rect",
+        "center": [
+          11.5,
+          17.5
+        ],
+        "active": [
+          0,
+          3
+        ],
+        "half_w": 11.5,
+        "half_h": 5.5
+      }
+    }
+  ],
+  "ground": true,
+  "body": {
+    "anim": "move",
+    "center": [
+      12.0,
+      17.0
+    ],
+    "radius": 8.0
+  },
+  "variant_of": "slime",
+  "source": "sprite-lab/sprites/mire-slime"
+}

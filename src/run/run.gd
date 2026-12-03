@@ -729,6 +729,10 @@ func _tick(dt: float) -> void:
 			_absorb_fx.remove_at(i)
 	_step_pools_hazard(dt)
 	_step_bleed(dt)
+	enemies.threats.clear()   # Dơi Đầm dodges the shots in flight
+	for fx: Dictionary in _fx:
+		if fx.has("shot") and fx.has("vel"):
+			enemies.threats.append([_fx_pos(fx), fx["vel"]])
 	enemies.spawn_hp_mul = time_mul(wave_clock(), "hp") * endless_mul("hp")   # stronger each minute (time_scale) / Vòng
 	var contact := enemies.step(dt, player_pos, player_pos + _hit_center) * time_mul(wave_clock(), "damage") * endless_mul("damage")
 	if god and contact > 0.0 and invuln <= 0.0:   # balance runs: count what would have been taken, keep the hp

@@ -55,6 +55,9 @@ func test_waves_reference_existing_monsters() -> void:
 			var m := String(w.get("monster", "")).trim_suffix("@elite")
 			used[m] = true
 			_check(monsters.has(m), "%s: wave monster %s not in monsters.json" % [f, m])
+	for m: String in monsters:   # a death_split child spawns from its parent
+		if monsters[m] is Dictionary and (monsters[m] as Dictionary).get("death_split") is Dictionary:
+			used[String(((monsters[m] as Dictionary)["death_split"] as Dictionary).get("into", ""))] = true
 	for m: String in monsters:
 		if m.begins_with("_"):
 			continue

@@ -600,6 +600,9 @@ func step(delta: float, player_pos: Vector2, player_center: Vector2) -> float:
 		var vel := Vector2.ZERO if stopped else _velocity(n, k, dir, dist, delta) * (slow_mul[n] if slow_t[n] > 0.0 else 1.0)
 		if confuse_t[n] > 0.0 and not stopped:   # Rối loạn: walks its random way at its own speed, not at the hero
 			vel = confuse_dir[n] * vel.length()
+		var dg: Variant = k_extra[k].get("dodge")
+		if dg is Dictionary and not stopped:   # Dơi Đầm: sidesteps a shot flying at it
+			vel = _dodge_vel(n, dg, vel, delta)
 			flip[n] = 1 if confuse_dir[n].x < 0.0 else 0
 		if phase_on[n] == 1 and not stopped:
 			vel *= float(_phase2(n).get("speed_mul", 1.0))
@@ -1384,6 +1387,40 @@ func hit_circle(center: Vector2, radius: float, damage: float, knockback := 90.0
 ## only mul of a hit that comes at it from the front, i.e. from the hero's side (the push [param kb] points away from
 ## the hero within half_angle_deg). A hit with no push (bleed, burn, poison ticks) and hits from the side or the back
 ## land in full. 1.0 for every other monster.
+## Shots in flight this step, set by the run: [[position, velocity], ...] (Dơi Đầm reads them to dodge).
+var threats: Array = []
+var _dodge := {}   # uid -> [seconds left in the sidestep, cooldown, direction]
+
+
+## Dơi Đầm (user 2026-12-03, "quái né đạn"): when a shot within dodge.range is flying at it (its line passes within
+## 18 px of the body), it sidesteps square to the shot at dodge.speed for dodge.time, then waits dodge.cooldown.
+func _dodge_vel(n: int, dg: Dictionary, vel: Vector2, delta: float) -> Vector2:
+	var st: Array = _dodge.get(uid[n], [0.0, 0.0, Vector2.ZERO])
+	st[0] = float(st[0]) - delta
+	st[1] = float(st[1]) - delta
+	if float(st[0]) <= 0.0 and float(st[1]) <= 0.0:
+		var c := center_of(n)
+		for th: Array in threats:
+			var p: Vector2 = th[0]
+			var v: Vector2 = th[1]
+			if v == Vector2.ZERO or p.distance_to(c) > float(dg.get("range", 90.0)):
+				continue
+			var to := c - p
+			if to.dot(v) <= 0.0:   # flying away
+				continue
+			var side := v.normalized().orthogonal()
+			if absf(to.dot(side)) > 18.0:   # its line misses the body
+				continue
+			st[0] = float(dg.get("time", 0.25))
+			st[1] = float(dg.get("cooldown", 1.6))
+			st[2] = side * (1.0 if to.dot(side) >= 0.0 else -1.0)
+			break
+	_dodge[uid[n]] = st
+	if float(st[0]) > 0.0:
+		return (st[2] as Vector2) * float(dg.get("speed", 260.0))
+	return vel
+
+
 func front_guard_mul(i: int, kb: Vector2) -> float:
 	var fg: Variant = k_extra[kind[i]].get("front_guard")
 	if not fg is Dictionary or kb == Vector2.ZERO:
@@ -1458,6 +1495,11 @@ func _damage(i: int, amount: float, kb: Vector2, source := "") -> void:
 		kill_xp.append(k_xp[kind[i]])
 		kill_gold.append(float(k_extra[kind[i]].get("gold_drop", 0)))
 		kill_chest.append(1 if bool(k_extra[kind[i]].get("chest_drop", false)) else 0)
+		var ds: Variant = k_extra[kind[i]].get("death_split")   # Nhầy Đầm (user 2026-12-03): splits into small ones
+		if ds is Dictionary:
+			var into := kind_of(String((ds as Dictionary).get("into", "")))
+			for s in int((ds as Dictionary).get("count", 2)):
+				_split_q.append([into, pos[i] + Vector2.from_angle(s * TAU / float((ds as Dictionary).get("count", 2)) + phase[i]) * 12.0])
 		var ad := _affix_def(i)
 		if ad.has("split_count"):   # Phân thân: plain monsters of its kind pop out
 			var base := kind_of(kind_ids[kind[i]].get_slice("@", 0))
