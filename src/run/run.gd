@@ -551,6 +551,7 @@ func _ready() -> void:
 	base_stats = class_data.get("stats", {})
 	profile = playing_slot.profile if playing_slot != null else prefs.profile()
 	tree_owner = prefs.active_slot
+	_level.reset_actions()   # again, now with the tree's Đổi / Loại / Bỏ qua charges (B3)
 	if prefs.is_fixed():   # shots: --tree=fireball:key_shock,blade_arc:fire buys card-tree nodes on the preview slot
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--tree="):

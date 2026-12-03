@@ -75,9 +75,10 @@ func toggle_view(v: String) -> void:
 ## Charges of Đổi / Loại / Bỏ qua for a new run (run_config.json level_actions, 6C.3).
 func reset_actions() -> void:
 	var la: Dictionary = run.cfg.get("level_actions", {})
-	run.rerolls = int(la.get("reroll", 0))
-	run.banishes = int(la.get("banish", 0))
-	run.skips = int(la.get("skip", 0))
+	var tree: SkillTree = run._tree() if run.tree_owner != null else null   # B3: the tree's row-3 nodes add charges
+	run.rerolls = int(la.get("reroll", 0)) + (tree.bonus(run.tree_owner, "rerolls") if tree != null else 0)
+	run.banishes = int(la.get("banish", 0)) + (tree.bonus(run.tree_owner, "banishes") if tree != null else 0)
+	run.skips = int(la.get("skip", 0)) + (tree.bonus(run.tree_owner, "skips") if tree != null else 0)
 	run.banished.clear()
 
 

@@ -153,6 +153,14 @@ func as_upgrades(slot: Slot) -> Array:
 	return out
 
 
+## Sum of the flat [param key] effect over every bought rank (B3: rerolls / banishes / skips charges).
+func bonus(slot: Slot, key: String) -> int:
+	var out := 0.0
+	for id: String in slot.tree:
+		out += float(node(id).get("effects", {}).get(key, {}).get("add", 0.0))
+	return int(out)
+
+
 func levels(slot: Slot) -> Dictionary:
 	var out := {}
 	for id: String in slot.tree:

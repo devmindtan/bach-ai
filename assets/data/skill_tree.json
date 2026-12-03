@@ -1,5 +1,5 @@
 {
-  "_doc": "Character tree v2 (design/skill-tree-v2.md §1): per class a grid of multi-rank nodes; a rank costs row_cost[row] Tinh hoa, needs every node in requires at rank >= 1, requires_points spent in the tree, no node of excludes bought. Reset: 1 Tẩy Tủy Đan + gold = max(reset_gold_min, reset_gold_per_essence x Tinh hoa spent), every Tinh hoa refunded. legacy_refund: Tinh hoa given back for v1 node ids still in a save. vicon: the node's vector icon, assets/icons/tree/<vicon>.svg (game-icons.net, CC BY 3.0, credited in assets/credits/icons-skill-tree.txt; user 2026-11-21: vector icons instead of pixel ones in the skill tree).",
+  "_doc": "Character tree v2 (design/skill-tree-v2.md §1): per class a grid of multi-rank nodes; a rank costs row_cost[row] Tinh hoa, needs every node in requires at rank >= 1, requires_points spent in the tree, no node of excludes bought. Reset: 1 Tẩy Tủy Đan + gold = max(reset_gold_min, reset_gold_per_essence x Tinh hoa spent), every Tinh hoa refunded. legacy_refund: Tinh hoa given back for v1 node ids still in a save. vicon: the node's vector icon, assets/icons/tree/<vicon>.svg (game-icons.net, CC BY 3.0, credited in assets/credits/icons-skill-tree.txt; user 2026-11-21: vector icons instead of pixel ones in the skill tree). B3 (plan 2026-12-03, after Vampire Survivors Reroll / Banish / Skip): row-3 nodes add level-up action charges per rank (effects rerolls / banishes / skips, read by LevelFlow.reset_actions).",
   "row_cost": [
     3,
     4,
@@ -84,21 +84,21 @@
       },
       {
         "id": "k_b0_3",
-        "name": "Sát khí",
-        "desc": "Sát thương +8% mỗi cấp.",
+        "name": "Gạch tên",
+        "desc": "Mỗi trận thêm 1 lượt Loại thẻ mỗi cấp (bỏ hẳn một thẻ khỏi bộ thẻ của trận).",
         "col": 0,
         "row": 3,
         "max_rank": 2,
         "icon": "sword",
         "effects": {
-          "damage": {
-            "mul": 0.08
+          "banishes": {
+            "add": 1
           }
         },
         "requires": [
           "k_b0_2"
         ],
-        "vicon": "crossed-swords"
+        "vicon": "guillotine"
       },
       {
         "id": "k_b1_1",
@@ -138,21 +138,21 @@
       },
       {
         "id": "k_b1_3",
-        "name": "Tốc chiến",
-        "desc": "Hồi chiêu −5% mỗi cấp.",
+        "name": "Cân nhắc",
+        "desc": "Mỗi trận thêm 1 lượt Đổi thẻ mỗi cấp (chia lại tay thẻ khi lên cấp).",
         "col": 2,
         "row": 3,
         "max_rank": 2,
         "icon": "clock",
         "effects": {
-          "cooldown": {
-            "mul": -0.05
+          "rerolls": {
+            "add": 1
           }
         },
         "requires": [
           "k_b1_2"
         ],
-        "vicon": "stopwatch"
+        "vicon": "juggler"
       },
       {
         "id": "k_b2_1",
@@ -192,21 +192,21 @@
       },
       {
         "id": "k_b2_3",
-        "name": "Mình đồng",
-        "desc": "Máu tối đa +8% mỗi cấp.",
+        "name": "Nhẫn nại",
+        "desc": "Mỗi trận thêm 1 lượt Bỏ qua mỗi cấp (không lấy thẻ, nhận vàng).",
         "col": 4,
         "row": 3,
         "max_rank": 2,
         "icon": "vitality",
         "effects": {
-          "max_hp": {
-            "mul": 0.08
+          "skips": {
+            "add": 1
           }
         },
         "requires": [
           "k_b2_2"
         ],
-        "vicon": "abdominal-armor"
+        "vicon": "hourglass"
       },
       {
         "id": "k_key_0",
@@ -347,21 +347,21 @@
       },
       {
         "id": "m_b0_3",
-        "name": "Cộng hưởng",
-        "desc": "Sát thương +8% mỗi cấp.",
+        "name": "Gạch tên",
+        "desc": "Mỗi trận thêm 1 lượt Loại thẻ mỗi cấp (bỏ hẳn một thẻ khỏi bộ thẻ của trận).",
         "col": 0,
         "row": 3,
         "max_rank": 2,
         "icon": "elemental_resonance",
         "effects": {
-          "damage": {
-            "mul": 0.08
+          "banishes": {
+            "add": 1
           }
         },
         "requires": [
           "m_b0_2"
         ],
-        "vicon": "resonance"
+        "vicon": "guillotine"
       },
       {
         "id": "m_b1_1",
@@ -401,21 +401,21 @@
       },
       {
         "id": "m_b1_3",
-        "name": "Niệm nhanh",
-        "desc": "Hồi chiêu −5% mỗi cấp.",
+        "name": "Cân nhắc",
+        "desc": "Mỗi trận thêm 1 lượt Đổi thẻ mỗi cấp (chia lại tay thẻ khi lên cấp).",
         "col": 2,
         "row": 3,
         "max_rank": 2,
         "icon": "clock",
         "effects": {
-          "cooldown": {
-            "mul": -0.05
+          "rerolls": {
+            "add": 1
           }
         },
         "requires": [
           "m_b1_2"
         ],
-        "vicon": "hourglass"
+        "vicon": "juggler"
       },
       {
         "id": "m_b2_1",
@@ -455,21 +455,21 @@
       },
       {
         "id": "m_b2_3",
-        "name": "Khiên phép",
-        "desc": "Máu tối đa +8% mỗi cấp.",
+        "name": "Nhẫn nại",
+        "desc": "Mỗi trận thêm 1 lượt Bỏ qua mỗi cấp (không lấy thẻ, nhận vàng).",
         "col": 4,
         "row": 3,
         "max_rank": 2,
         "icon": "mana_shield",
         "effects": {
-          "max_hp": {
-            "mul": 0.08
+          "skips": {
+            "add": 1
           }
         },
         "requires": [
           "m_b2_2"
         ],
-        "vicon": "magic-shield"
+        "vicon": "hourglass"
       },
       {
         "id": "m_key_0",

@@ -128,3 +128,33 @@ func test_the_tree_applies_in_a_run() -> void:
 	r._recompute_stats()
 	_check(float(r.stats["damage"]) > plain, "Lưỡi sắc raises damage in the run: %s -> %s" % [plain, r.stats["damage"]])
 	r.free()
+
+
+## B3 (plan 2026-12-03, after Vampire Survivors Reroll / Banish / Skip PowerUps): the row-3 nodes that only
+## repeated a stat give level-up actions instead; a bought rank adds one charge to every run.
+func test_row3_nodes_add_level_up_actions_to_a_run() -> void:
+	var t := SkillTree.load_default()
+	for cls in ["knight", "mage"]:
+		var keys := {}
+		for n: Dictionary in t.nodes(cls):
+			if int(n.get("row", 0)) == 3:
+				for k: String in n.get("effects", {}):
+					keys[k] = true
+		_check(keys.has("rerolls") and keys.has("banishes") and keys.has("skips"),
+			"%s row 3 gives Đổi / Loại / Bỏ qua, got %s" % [cls, keys.keys()])
+	var s := _slot()
+	s.essence = 500
+	var Run := load("res://src/run/run.gd")
+	var r: Node = Run.new()
+	r.cfg = GameData.load_json("res://assets/data/run_config.json")
+	r._level.run = r
+	r._level.reset_actions()
+	var plain := [r.rerolls, r.banishes, r.skips]
+	for id in ["k_root", "k_b0_1", "k_b0_2", "k_b0_3", "k_b1_1", "k_b1_2", "k_b1_3"]:
+		t.buy(s, id)
+	r.tree_owner = s
+	r._level.reset_actions()
+	_check(r.banishes == plain[1] + 1, "Loại +1 from the tree: %d -> %d" % [plain[1], r.banishes])
+	_check(r.rerolls == plain[0] + 1, "Đổi +1 from the tree: %d -> %d" % [plain[0], r.rerolls])
+	_check(r.skips == plain[2], "Bỏ qua unchanged without its node: %d -> %d" % [plain[2], r.skips])
+	r.free()

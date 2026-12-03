@@ -144,3 +144,11 @@ và các nguồn rơi. 4. Bộ thẻ: lưu + trận chỉ lấy thẻ trong bộ
 | **Kiếm sấm** (then chốt) | 3 | 1 | giật điện khi trúng, hồi chiêu −10% | 8 điểm; loại trừ Kiếm lửa |
 
 Tối đa 12 điểm: không mở được hết, phải chọn hướng.
+
+## B3: hàng 3 thành quyền chọn thẻ (2026-12-03)
+
+Người dùng chọn hướng "Quyền chọn thẻ" như PowerUp Reroll / Banish / Skip của Vampire Survivors
+([wiki](https://vampire-survivors.fandom.com/wiki/PowerUp)). Hàng 3 trước chỉ lặp lại chỉ số của hàng 1 (sát thương, hồi
+chiêu, máu %), nay mỗi cấp thêm một lượt cho mọi trận: nhánh trái **Gạch tên** (+1 Loại thẻ), nhánh giữa **Cân nhắc**
+(+1 Đổi thẻ), nhánh phải **Nhẫn nại** (+1 Bỏ qua). Giữ id nút cũ nên save cũ giữ nguyên cấp đã mua. Hades (Mirror of Night,
+nút có bản thay thế) là hướng đã cân nhắc nhưng không chọn.
