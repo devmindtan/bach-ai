@@ -21,15 +21,15 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          17.0,
-          27.5
+          16.5,
+          28.5
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 17.0,
-        "half_h": 10.5
+        "half_w": 16.5,
+        "half_h": 4.5
       }
     },
     {
@@ -41,15 +41,15 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          17.0,
-          27.5
+          16.5,
+          28.5
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 17.0,
-        "half_h": 10.5
+        "half_w": 16.5,
+        "half_h": 4.5
       }
     },
     {
@@ -61,15 +61,15 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          37.5,
+          40.0,
           28.5
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 18.5,
-        "half_h": 11.5
+        "half_w": 16.0,
+        "half_h": 4.5
       }
     },
     {
@@ -82,14 +82,14 @@
         "shape": "rect",
         "center": [
           28.5,
-          37.5
+          40.0
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 11.5,
-        "half_h": 18.5
+        "half_w": 4.5,
+        "half_h": 16.0
       }
     },
     {
@@ -102,14 +102,14 @@
         "shape": "rect",
         "center": [
           28.5,
-          18.0
+          16.5
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 11.5,
-        "half_h": 18.0
+        "half_w": 4.5,
+        "half_h": 16.5
       }
     },
     {
@@ -121,15 +121,15 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          17.0,
-          27.5
+          16.5,
+          28.5
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 17.0,
-        "half_h": 10.5
+        "half_w": 16.5,
+        "half_h": 4.5
       }
     },
     {
@@ -141,15 +141,15 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          17.0,
-          24.0
+          16.5,
+          22.0
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 17.0,
-        "half_h": 14.0
+        "half_w": 16.5,
+        "half_h": 10.0
       }
     },
     {
@@ -161,14 +161,14 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          20.5,
-          20.0
+          16.0,
+          16.0
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 13.5,
+        "half_w": 16.0,
         "half_h": 16.0
       }
     },
@@ -181,15 +181,15 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          22.5,
-          19.0
+          22.0,
+          16.5
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 12.5,
-        "half_h": 17.0
+        "half_w": 10.0,
+        "half_h": 16.5
       }
     },
     {
@@ -202,14 +202,14 @@
         "shape": "rect",
         "center": [
           28.5,
-          18.0
+          16.5
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 11.5,
-        "half_h": 18.0
+        "half_w": 4.5,
+        "half_h": 16.5
       }
     },
     {
@@ -221,15 +221,15 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          31.0,
-          18.5
+          35.0,
+          16.5
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 13.0,
-        "half_h": 18.5
+        "half_w": 10.0,
+        "half_h": 16.5
       }
     },
     {
@@ -241,15 +241,15 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          35.0,
-          20.0
+          40.5,
+          16.0
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 16.0,
-        "half_h": 17.0
+        "half_w": 15.5,
+        "half_h": 16.0
       }
     },
     {
@@ -261,15 +261,15 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          37.5,
-          24.5
+          40.0,
+          22.0
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 18.5,
-        "half_h": 12.5
+        "half_w": 16.0,
+        "half_h": 10.0
       }
     },
     {
@@ -281,15 +281,15 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          37.5,
+          40.0,
           28.5
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 18.5,
-        "half_h": 11.5
+        "half_w": 16.0,
+        "half_h": 4.5
       }
     },
     {
@@ -301,15 +301,15 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          37.5,
-          33.5
+          40.0,
+          35.0
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 18.5,
-        "half_h": 14.5
+        "half_w": 16.0,
+        "half_h": 10.0
       }
     },
     {
@@ -321,15 +321,15 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          36.0,
-          37.5
+          40.5,
+          40.5
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 17.0,
-        "half_h": 16.5
+        "half_w": 15.5,
+        "half_h": 15.5
       }
     },
     {
@@ -341,15 +341,15 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          32.5,
-          37.0
+          35.0,
+          40.0
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 14.5,
-        "half_h": 18.0
+        "half_w": 10.0,
+        "half_h": 16.0
       }
     },
     {
@@ -362,14 +362,14 @@
         "shape": "rect",
         "center": [
           28.5,
-          37.5
+          40.0
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 11.5,
-        "half_h": 18.5
+        "half_w": 4.5,
+        "half_h": 16.0
       }
     },
     {
@@ -381,15 +381,15 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          24.0,
-          37.5
+          22.0,
+          40.0
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 13.0,
-        "half_h": 18.5
+        "half_w": 10.0,
+        "half_h": 16.0
       }
     },
     {
@@ -401,15 +401,15 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          21.0,
-          35.5
+          16.0,
+          40.5
         ],
         "active": [
           0,
           3
         ],
         "half_w": 16.0,
-        "half_h": 16.5
+        "half_h": 15.5
       }
     },
     {
@@ -421,15 +421,15 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          17.0,
-          32.5
+          16.5,
+          35.0
         ],
         "active": [
           0,
           3
         ],
-        "half_w": 17.0,
-        "half_h": 13.5
+        "half_w": 16.5,
+        "half_h": 10.0
       }
     }
   ],
