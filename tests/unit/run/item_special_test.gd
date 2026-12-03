@@ -132,10 +132,23 @@ func test_shield_slam_bursts_when_the_damage_taken_reaches_a_tenth_of_max_hp() -
 	var tenth := float(r.stats["max_hp"]) * 0.1
 	r._retaliate(tenth * 0.6)
 	_check(r._delayed.is_empty(), "60%% of the charge: no burst yet")
+	_check(absf(r.charge_state("shield_orbit") - 0.6) < 0.01, "the HUD reads 60%% charged, got %.2f" % r.charge_state("shield_orbit"))
 	r._retaliate(tenth * 0.6)
 	_check(r._delayed.size() == 1, "charge reached: one burst, delayed %d" % r._delayed.size())
 	r._retaliate(tenth)
 	_check(r._delayed.size() == 2, "another full charge at once bursts again (no cooldown), delayed %d" % r._delayed.size())
+	r.free()
+
+
+## Khiên chấn (user 2026-12-03): a higher level needs less of max hp stored (10% at level 1, 6% at level 5).
+func test_shield_slam_needs_less_charge_at_higher_levels() -> void:
+	var r := _run()
+	r.levels = {"shield_orbit": 1}
+	var low: float = r.charge_need("shield_orbit")
+	r.levels = {"shield_orbit": 5}
+	var high: float = r.charge_need("shield_orbit")
+	_check(is_equal_approx(low, float(r.stats["max_hp"]) * 0.10), "level 1: 10%% of max hp, got %s" % low)
+	_check(is_equal_approx(high, float(r.stats["max_hp"]) * 0.06), "level 5: 6%% of max hp, got %s" % high)
 	r.free()
 
 

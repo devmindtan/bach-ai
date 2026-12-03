@@ -427,8 +427,17 @@ func _draw_skill_bar(font: Font) -> void:
 		# left grey smudges): only dimmed, a clock sweep for the time left, the seconds small in the corner
 		var tex: Texture2D = run.icon_texture(String(si["id"]))
 		if tex != null:
-			draw_texture_rect(tex, Rect2(r.position + Vector2(4, 4), Vector2(32, 32)), false, Color(1, 1, 1, 0.55) if k > 0.0 else Color.WHITE)
-		if k > 0.0:
+			draw_texture_rect(tex, Rect2(r.position + Vector2(4, 4), Vector2(32, 32)), false, Color(1, 1, 1, 0.55) if k > 0.0 and run.charge_state(String(si["id"])) < 0.0 else Color.WHITE)
+		var ch: float = run.charge_state(String(si["id"]))
+		if ch >= 0.0:   # Khiên chấn (user 2026-12-03): no cooldown; the slot fills from the bottom as damage is stored
+			var fh: float = (r.size.y - 4.0) * ch
+			draw_rect(Rect2(r.position.x + 2, r.end.y - 2 - fh, r.size.x - 4, fh), Color(0.35, 0.6, 1.0, 0.35))
+			var t := "%d%%" % roundi(ch * 100.0)
+			var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			var tp := Vector2(roundf(r.end.x - 3 - tw), _mid_baseline(font, r.end.y - 9, 12))
+			draw_string_outline(font, tp, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, SHADOW)
+			draw_string(font, tp, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, TEXT)
+		elif k > 0.0:
 			draw_colored_polygon(cooldown_sweep(r.get_center(), r.size.x * 0.5 - 2.0, k), Color(0, 0, 0, 0.45))
 			if total >= 1.5:
 				var t := ("%.1f" % left) if left < 10.0 else str(ceili(left))

@@ -300,7 +300,7 @@
       "id": "shield_orbit",
       "kind": "skill",
       "name": "Khiên chấn",
-      "desc": "Tích sát thương bạn nhận vào; đủ 10% máu tối đa thì phản chấn: sóng khiên đẩy ra từ người, gây sát thương và đẩy lùi mọi quái gần (không có hồi chiêu). Mỗi cấp: +20% sát thương. Cấp 3: gây choáng ngắn, bung 2 nhịp; cấp 5: 3 nhịp.",
+      "desc": "Tích sát thương bạn nhận vào; đủ ngưỡng thì phản chấn: sóng khiên đẩy ra từ người, gây sát thương và đẩy lùi mọi quái gần (không có hồi chiêu). Ngưỡng tích theo cấp: 10/9/8/7/6% máu tối đa. Mỗi cấp: +20% sát thương. Cấp 3: gây choáng ngắn, bung 2 nhịp; cấp 5: 3 nhịp.",
       "max_level": 5,
       "weight": 2,
       "effects": {
@@ -878,7 +878,13 @@
         3
       ],
       "under_hero": true,
-      "charge_frac": 0.1
+      "charge_frac": [
+        0.1,
+        0.09,
+        0.08,
+        0.07,
+        0.06
+      ]
     },
     "war_cry": {
       "sprite": "roar-cone",

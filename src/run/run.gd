@@ -1752,6 +1752,24 @@ func buff_cooldown_sum() -> float:
 	return out
 
 
+## Damage a charged skill must store before it bursts: charge_frac of max hp (one value, or one per level:
+## user 2026-12-03 "lên cấp cũng giảm % máu cần phải tích"), shrunk by cooldown cards and tree nodes.
+func charge_need(id: String) -> float:
+	var cf: Variant = pool.get("skills", {}).get(id, {}).get("charge_frac", 0.1)
+	var frac := float(cf[clampi(int(levels.get(id, 1)) - 1, 0, (cf as Array).size() - 1)]) if cf is Array else float(cf)
+	return float(stats.get("max_hp", 100.0)) * frac * skill_cooldown(id)
+
+
+## How full a damage-charged skill is (Khiên chấn, user 2026-12-03: "chưa thấy trạng thái tích"): 0..1 of the
+## charge it needs, or -1 for a skill that does not charge.
+func charge_state(id: String) -> float:
+	var ts: Dictionary = pool.get("skills", {}).get(id, {})
+	if not ts.has("charge_frac") or int(levels.get(id, 0)) <= 0:
+		return -1.0
+	var need := charge_need(id)
+	return clampf(float(_hit_charge.get(id, 0.0)) / maxf(0.01, need), 0.0, 1.0)
+
+
 ## Cooldown shown on the HUD: [seconds left, cooldown, active]. active = the skill
 ## is running now (whirlwind spinning).
 func cooldown_state(id: String) -> Array:
@@ -2385,7 +2403,7 @@ func _retaliate(taken := 0.0) -> void:
 			continue
 		if ts.has("charge_frac"):   # Khiên chấn (user 2026-12-02): stores the damage taken, bursts at charge_frac of max hp
 			# cooldown cards / tree nodes shrink the charge needed (no "cooldown" in data: skill_cooldown is the multiplier)
-			var need := float(stats.get("max_hp", 100.0)) * float(ts["charge_frac"]) * skill_cooldown(sid)
+			var need := charge_need(sid)
 			_hit_charge[sid] = float(_hit_charge.get(sid, 0.0)) + taken
 			if float(_hit_charge[sid]) >= need:
 				_hit_charge[sid] = float(_hit_charge[sid]) - need
@@ -3273,6 +3291,7 @@ func _draw() -> void:
 	_draw_fx(false)
 	_draw_pets()
 	_draw_combo()
+	_draw_charge_rings()
 	_draw_mark_reticle()
 	if Prefs.current().monster_hp:
 		_draw_monster_hp(view)
@@ -3771,6 +3790,20 @@ func _step_pet(sid: String, ts: Dictionary, k: int, home: Vector2, dt: float) ->
 ## Liên hoàn (design/rogue-kits.md): the stacks as pips in an arc over the hero, in the card level's colour
 ## (I steel .. V gold); a full stack glows white.
 const COMBO_COLS := [Color("b8c4d8"), Color("6fb7e0"), Color("c38df5"), Color("e0364a"), Color("f2c14e")]
+
+
+## Khiên chấn's charge as a thin shield-blue arc round the hero, from 12 o'clock, filling as damage is stored.
+func _draw_charge_rings() -> void:
+	var k := 0
+	for sid: String in pool.get("skills", {}):
+		var f := charge_state(sid)
+		if f <= 0.0:
+			continue
+		var c := player_pos + _hit_center
+		var r := 26.0 + k * 5.0
+		draw_arc(c, r, 0.0, TAU, 40, Color(0.12, 0.18, 0.35, 0.35), 2.0)
+		draw_arc(c, r, -PI * 0.5, -PI * 0.5 + TAU * f, 40, Color(0.55, 0.75, 1.0, 0.55 + 0.45 * f), 2.5 if f < 1.0 else 3.5)
+		k += 1
 
 
 func _draw_combo() -> void:
