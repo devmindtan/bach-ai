@@ -30,7 +30,7 @@
    "class": "knight",
    "id": "god_hammer",
    "name": "Búa thần",
-   "rarity": "legendary",
+   "rarity": "epic",
    "single": 14.6,
    "crowd": 1160.3
   },
@@ -126,7 +126,7 @@
    "class": "archer",
    "id": "fire_arrow",
    "name": "Tên lửa",
-   "rarity": "epic",
+   "rarity": "legendary",
    "single": 70.9,
    "crowd": 1194.4
   },
@@ -182,7 +182,7 @@
    "class": "assassin",
    "id": "poison_cloud",
    "name": "Độc vụ",
-   "rarity": "epic",
+   "rarity": "legendary",
    "single": 59.1,
    "crowd": 1288.9
   },
@@ -190,7 +190,7 @@
    "class": "assassin",
    "id": "poison_knife",
    "name": "Dao độc",
-   "rarity": "common",
+   "rarity": "rare",
    "single": 80.6,
    "crowd": 724.0
   },
@@ -214,7 +214,7 @@
    "class": "assassin",
    "id": "flurry",
    "name": "Liên trảm",
-   "rarity": "epic",
+   "rarity": "legendary",
    "single": 25.2,
    "crowd": 1306.2
   },

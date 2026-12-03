@@ -109,7 +109,7 @@
           "mul": 0.06
         }
       },
-      "rarity": "epic",
+      "rarity": "legendary",
       "element": "dark"
     },
     {
@@ -139,7 +139,7 @@
           "mul": 0.2
         }
       },
-      "rarity": "common",
+      "rarity": "rare",
       "element": "dark"
     },
     {
@@ -187,7 +187,7 @@
           "mul": 0.2
         }
       },
-      "rarity": "epic",
+      "rarity": "legendary",
       "element": "physical"
     },
     {
