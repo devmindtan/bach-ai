@@ -167,6 +167,7 @@ var _shard_p := PackedVector2Array()   # F3 kill bursts: position, velocity, age
 var _shard_v := PackedVector2Array()
 var _shard_t := PackedFloat32Array()
 var _shard_c := PackedColorArray()
+var guarded: GuardedChest   # P3: the mid-run chest with guards
 var _break_cd := 0.0   # P2: seconds until Thoát vây can fire again
 var hurt_edge := 0.0   # F1: the red screen edge, 1 = full, fades over hurt_feedback.edge_time
 var _rage_t := 0.0                    # seconds the "nổi giận" call still shows
@@ -546,6 +547,7 @@ func _ready() -> void:
 		wave_list = scaled
 	waves = WaveScheduler.new(wave_list)
 	opening_burst()   # P1: something to fight at once
+	guarded = GuardedChest.new(self, cfg.get("guarded_chest", {}))
 	base_stats = class_data.get("stats", {})
 	profile = playing_slot.profile if playing_slot != null else prefs.profile()
 	tree_owner = prefs.active_slot
@@ -738,6 +740,8 @@ func _tick(dt: float) -> void:
 	challenges.step(dt)
 	region_ev.step(dt)
 	map_events.step(dt)
+	if guarded != null:
+		guarded.step()   # P3: Rương có quái canh
 	_hp_min = minf(_hp_min, hp)
 	for i in range(_absorb_fx.size() - 1, -1, -1):
 		_absorb_fx[i]["t"] = float(_absorb_fx[i]["t"]) - dt
@@ -3131,6 +3135,8 @@ func _draw() -> void:
 	challenges.draw()
 	region_ev.draw()
 	map_events.draw()
+	if guarded != null:
+		guarded.draw()
 	_draw_charge_lanes(view)
 	_boss_view.draw_pools(view)
 	_boss_view.draw_root_walls()

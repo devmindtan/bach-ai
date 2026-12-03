@@ -442,5 +442,14 @@
     "radius": 110.0,
     "force": 520.0,
     "cooldown": 8.0
+  },
+  "guarded_chest": {
+    "_doc": "P3 Rương có quái canh (plan 2026-12-03-player-feedback): at s a locked chest appears dist px from the hero, count monsters of the stage's first wave (one its elite) on a ring px circle round it; when all are dead the chest drops.",
+    "at": 150.0,
+    "dist": 260.0,
+    "count": 6,
+    "ring": 44.0,
+    "call": "Một rương báu có quái canh!",
+    "open_call": "Rương đã mở!"
   }
 }
