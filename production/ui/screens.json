@@ -265,6 +265,17 @@
       ]
     },
     {
+      "name": "01i8-deck-long-text",
+      "spec": "design/ux/deck.md",
+      "title": "Bộ thẻ: mô tả thẻ dài (Khiên chấn) không chạm nút Dùng bộ này",
+      "scene": "res://src/front/deck.tscn",
+      "frames": 30,
+      "args": [
+        "--class=knight",
+        "--deck-view=shield_orbit"
+      ]
+    },
+    {
       "name": "01i3-card-tree",
       "spec": "design/ux/card-tree.md",
       "title": "Cây thẻ Chém kiếm (nút có icon + ký hiệu, Mảnh thẻ)",

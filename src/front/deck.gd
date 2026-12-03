@@ -268,6 +268,7 @@ var _why := ""   # why the last add / remove did not happen (shown once under th
 ## The right page "Bộ đang dùng": the skill and stat slots, the rarity points and bar, the viewed card, the card
 ## tree line (T) and the seal "Dùng bộ này".
 func _deck_page(root: Control) -> void:
+	_note = null
 	var v := VBoxContainer.new()
 	v.position = RIGHT_PAGE.position + Vector2(0, -8)
 	v.custom_minimum_size = Vector2(RIGHT_PAGE.size.x, 0)
@@ -339,7 +340,8 @@ func _deck_page(root: Control) -> void:
 	v.add_child(bar)
 	var u := _card(_view)
 	if not u.is_empty():
-		v.add_child(Journal.note(String(u.get("name", _view)), String(u.get("desc", "")), 18))
+		_note = Journal.note(String(u.get("name", _view)), String(u.get("desc", "")), 18)
+		v.add_child(_note)
 		if _why != "":
 			var w := Journal.ink(_why, 17, Journal.INK_RED)
 			w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -373,6 +375,9 @@ func _deck_page(root: Control) -> void:
 	var use := Journal.seal("Dùng bộ này ▶", Vector2(260, 62), 26)
 	use.position = RIGHT_PAGE.end - Vector2(260, 62)
 	use.focus_mode = Control.FOCUS_NONE   # the cards own the arrows; Enter on the seal is the mouse's
+	_page = v
+	_seal = use
+	_fit_note.call_deferred()
 	use.pressed.connect(func() -> void:
 		_save()   # the open deck is the one the runs use (deck_active); back to the journal
 		get_tree().change_scene_to_file(LOBBY_SCENE))
@@ -381,6 +386,34 @@ func _deck_page(root: Control) -> void:
 
 const NAME_MAX := 16
 var _name_edit: LineEdit
+
+
+var _note: RichTextLabel   # the viewed card's text on the right page
+var _page: Control         # the right page's column
+var _seal: Control         # "Dùng bộ này"
+
+
+## User 2026-12-03: a long card text pushed the links into the "Dùng bộ này" seal. The text shrinks a size at a
+## time (18 down to 13) until the column ends above the seal.
+func _fit_note() -> void:
+	if _note == null or not is_instance_valid(_note) or _page == null or not is_instance_valid(_page):
+		return
+	var u := _card(_view)
+	for sz in [17, 16, 15, 14, 13]:
+		if not overlaps_seal():
+			return
+		var tmp := Journal.note(String(u.get("name", _view)), String(u.get("desc", "")), sz)
+		_note.text = tmp.text
+		tmp.free()
+		_note.add_theme_font_size_override("normal_font_size", sz)
+		await get_tree().process_frame
+
+
+## True when the right page's column reaches the seal (tests read it too).
+func overlaps_seal() -> bool:
+	if _page == null or _seal == null or not is_instance_valid(_page):
+		return false
+	return _page.position.y + _page.get_combined_minimum_size().y > _seal.position.y - 14.0
 
 
 func _deck_name(i: int) -> String:
