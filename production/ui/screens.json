@@ -234,6 +234,17 @@
       ]
     },
     {
+      "name": "01n3-album-many-stamps",
+      "spec": "design/ux/album.md",
+      "title": "Bách khoa: quái có 4 nhãn Yếu/Kháng (Ma Trơi) không làm tràn trang",
+      "scene": "res://src/front/album.tscn",
+      "frames": 30,
+      "args": [
+        "--album-sel=5",
+        "--album-all"
+      ]
+    },
+    {
       "name": "01k2-gacha-history",
       "spec": "design/ux/gacha.md",
       "title": "Gacha: tab Lịch sử (lượt quay của banner, mới nhất trước)",

@@ -396,9 +396,12 @@ func _detail(v: VBoxContainer, e: Variant) -> void:
 	var sp: Dictionary = _species.get("species", {}).get(String(m.get("species", "")), {})
 	head.call(String(m.get("name", id)), String(sp.get("name", "—")) + (" · Trùm" if bool(m.get("boss", false)) else ""))
 	var names: Dictionary = _species.get("elements", {})
-	var stamps := HBoxContainer.new()   # weak (green) and resist (red) as tilted ink stamps
-	stamps.alignment = BoxContainer.ALIGNMENT_CENTER
-	stamps.add_theme_constant_override("separation", 8)
+	# weak (green) and resist (red) as ink stamps; they wrap onto a second line (user 2026-12-03: four stamps in one
+	# row widened the page and pushed the ledger's numbers off it)
+	var stamps := HFlowContainer.new()
+	stamps.alignment = FlowContainer.ALIGNMENT_CENTER
+	stamps.add_theme_constant_override("h_separation", 8)
+	stamps.add_theme_constant_override("v_separation", 6)
 	stamps.custom_minimum_size = Vector2(0, 40)
 	v.add_child(stamps)
 	var marks := []
