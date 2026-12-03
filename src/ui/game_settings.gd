@@ -10,7 +10,7 @@ extends Node
 ## window shrunk to 1237x696 by the window manager) blurred text and pixels.
 ##
 ## Example:
-##   if Prefs.current().damage_numbers: draw_numbers()
+##   if Prefs.current().number_mode != Prefs.NUMBERS_OFF: draw_numbers()
 ##   Prefs.current().set_value("fullscreen", true)
 
 signal changed
@@ -28,7 +28,8 @@ var settings_path := PATH
 
 var fullscreen := false
 var scale := 0                      # 0 = auto, else 1..3
-var damage_numbers := true
+var number_mode := 0       # Số sát thương (A1, plan 2026-12-03-player-feedback): NUMBER_MODES index
+var number_size := 1       # Cỡ số: NUMBER_SIZES index (scale NUMBER_SCALES)
 var monster_hp := true
 var skip_confirm: Array = []   # Notice.ask keys the player ticked "Không hỏi lại" for (2026-11-28)
 var screen_shake := true   # Rung màn hình (6C.2)
@@ -37,6 +38,12 @@ var preview_best := 10             # --preview-best=N: stages the preview slot h
 var touch_stick := 0       # Cần điều khiển (J4): 0 Nổi, 1 Cố định, 2 Tắt
 var vfx := 0               # Hiệu ứng: 0 Đầy đủ, 1 Giảm, 2 Tối thiểu (review 2026-11-21: visual clutter late game)
 const VFX_NAMES := ["Đầy đủ", "Giảm", "Tối thiểu"]
+const NUMBER_MODES := ["Tất cả", "Chỉ chí mạng", "Tắt"]
+const NUMBERS_ALL := 0
+const NUMBERS_CRIT := 1
+const NUMBERS_OFF := 2
+const NUMBER_SIZES := ["Nhỏ", "Vừa", "Lớn"]
+const NUMBER_SCALES := [0.8, 1.0, 1.3]
 const VFX_ALPHA := [1.0, 0.7, 0.4]
 var music_volume := _volume_default("music", 60)   # 0..100 %, Music bus (design/audio.md)
 var sfx_volume := _volume_default("sfx", 80)       # 0..100 %, SFX bus
@@ -410,7 +417,10 @@ func _load() -> void:
 		return
 	fullscreen = bool(cfg.get_value("display", "fullscreen", fullscreen))
 	scale = clampi(int(cfg.get_value("display", "scale", scale)), 0, 3)
-	damage_numbers = bool(cfg.get_value("hud", "damage_numbers", damage_numbers))
+	# A1: the old on/off key becomes "Tắt" when it was off; number_mode wins once saved
+	var old_on := bool(cfg.get_value("hud", "damage_numbers", true))
+	number_mode = clampi(int(cfg.get_value("hud", "number_mode", NUMBERS_ALL if old_on else NUMBERS_OFF)), 0, 2)
+	number_size = clampi(int(cfg.get_value("hud", "number_size", number_size)), 0, 2)
 	monster_hp = bool(cfg.get_value("hud", "monster_hp", monster_hp))
 	screen_shake = bool(cfg.get_value("hud", "screen_shake", screen_shake))
 	hitstop = bool(cfg.get_value("hud", "hitstop", hitstop))
@@ -428,7 +438,8 @@ func _save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.set_value("display", "scale", scale)
-	cfg.set_value("hud", "damage_numbers", damage_numbers)
+	cfg.set_value("hud", "number_mode", number_mode)
+	cfg.set_value("hud", "number_size", number_size)
 	cfg.set_value("hud", "monster_hp", monster_hp)
 	cfg.set_value("hud", "screen_shake", screen_shake)
 	cfg.set_value("hud", "hitstop", hitstop)

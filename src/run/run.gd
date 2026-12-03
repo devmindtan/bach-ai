@@ -3233,7 +3233,7 @@ func _draw() -> void:
 	_draw_shards(view)
 	if Prefs.current().monster_hp:
 		_draw_monster_hp(view)
-	if Prefs.current().damage_numbers:
+	if Prefs.current().number_mode != Prefs.NUMBERS_OFF:
 		_draw_damage_numbers(view)
 	_draw_affix_tags()
 	if show_hitboxes:
@@ -3860,6 +3860,17 @@ func _draw_auras(layer: String) -> void:
 		sh.draw(self, "loop", clock, player_pos, _sprite_scale)
 
 
+## Số sát thương (A1): "Chỉ chí mạng" keeps crits and the hero's own losses (tag 3, F1); "Tắt" hides all.
+static func number_shown(mode: int, crit: bool, tag: int) -> bool:
+	if mode == Prefs.NUMBERS_OFF:
+		return false
+	return mode == Prefs.NUMBERS_ALL or crit or tag == 3
+
+
+func shows_number(crit: bool, tag: int) -> bool:
+	return number_shown(Prefs.current().number_mode, crit, tag)
+
+
 func _draw_damage_numbers(view: Rect2) -> void:
 	var font := ThemeDB.fallback_font
 	for i in _num_t.size():
@@ -3870,10 +3881,13 @@ func _draw_damage_numbers(view: Rect2) -> void:
 		var a := 1.0 if u < 0.6 else 1.0 - (u - 0.6) / 0.4
 		var p := (_num_pos[i] - Vector2(30.0, _num_rise * u)).round()
 		var crit := _num_crit[i] == 1
+		if not shows_number(crit, _num_tag[i]):
+			continue
 		var txt := str(maxi(1, roundi(_num_val[i])))   # a crit shows the Gai nổ flash, no "!" (user 2026-11-26)
 		if _num_tag[i] == 3:   # the hero's own loss (F1)
 			txt = "-" + txt
-		var sz := roundi(_num_size * 1.4) if crit else _num_size
+		var base := _num_size * float(Prefs.NUMBER_SCALES[Prefs.current().number_size])   # Cỡ số (A1)
+		var sz := roundi(base * 1.4) if crit else roundi(base)
 		var col := Color(1.0, 0.55, 0.15, a) if crit else Color(1.0, 0.93, 0.6, a)
 		if _num_tag[i] == 1:   # weak element: red (design/species.md)
 			col = Color(1.0, 0.36, 0.42, a)
@@ -3881,7 +3895,7 @@ func _draw_damage_numbers(view: Rect2) -> void:
 			col = Color(0.66, 0.66, 0.7, a)
 		elif _num_tag[i] == 3:
 			col = Color(1.0, 0.22, 0.26, a)
-			sz = roundi(_num_size * 1.2)
+			sz = roundi(base * 1.2)
 		draw_string_outline(font, p, txt, HORIZONTAL_ALIGNMENT_CENTER, 60.0, sz, 5 if crit else 4, Color(0.1, 0.05, 0.08, a))
 		draw_string(font, p, txt, HORIZONTAL_ALIGNMENT_CENTER, 60.0, sz, col)
 

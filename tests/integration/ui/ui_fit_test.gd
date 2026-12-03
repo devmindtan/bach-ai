@@ -38,3 +38,17 @@ func test_deck_long_card_text_stays_above_the_seal() -> void:
 		failures.append("the Bộ thẻ column reaches the Dùng bộ này seal with Khiên chấn's text")
 	deck.queue_free()
 	await _frames(1)
+
+
+## A1 (2026-12-03): adding Cỡ số made the in-run settings column taller than the screen (its frame ran off the top
+## and bottom). The column plus the panel's frame margins must fit 720 px.
+func test_in_run_settings_fit_the_screen() -> void:
+	var col: VBoxContainer = SettingsPanel.build(func() -> void: pass)
+	tree.root.add_child(col)
+	await _frames(2)
+	var h := col.get_combined_minimum_size().y
+	var frame := 2.0 * 26.0   # the pause panel's padding above and below the column
+	if h + frame > 720.0:
+		failures.append("the in-run settings column is %.0f px tall (+%.0f frame), the screen is 720" % [h, frame])
+	col.queue_free()
+	await _frames(1)

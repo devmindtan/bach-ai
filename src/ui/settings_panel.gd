@@ -20,7 +20,7 @@ const SCALE_NAMES := ["Tự động", "×1", "×2", "×3"]
 ## A column with the title, one row per option and a back button.
 static func build(on_back: Callable) -> VBoxContainer:
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 10)
+	col.add_theme_constant_override("separation", 7)   # 12 rows must fit 720 px with the frame (A1 added Cỡ số)
 	col.custom_minimum_size = Vector2(440, 0)
 	var title := _label("Cài đặt", 34, GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -33,8 +33,10 @@ static func build(on_back: Callable) -> VBoxContainer:
 			var shown := ("%d" % roundi(k)) if is_equal_approx(k, roundf(k)) else ("%.2f" % k)
 			return s + (" (×%s)" % shown if Prefs.current().scale == 0 else ""),
 		func() -> void: Prefs.current().set_value("scale", (Prefs.current().scale + 1) % SCALE_NAMES.size()))
-	_row(col, "Số sát thương", func() -> String: return "Hiện" if Prefs.current().damage_numbers else "Ẩn",
-		func() -> void: Prefs.current().set_value("damage_numbers", not Prefs.current().damage_numbers))
+	_row(col, "Số sát thương", func() -> String: return String(Prefs.NUMBER_MODES[Prefs.current().number_mode]),
+		func() -> void: Prefs.current().set_value("number_mode", (Prefs.current().number_mode + 1) % 3))
+	_row(col, "Cỡ số", func() -> String: return String(Prefs.NUMBER_SIZES[Prefs.current().number_size]),
+		func() -> void: Prefs.current().set_value("number_size", (Prefs.current().number_size + 1) % 3))
 	_row(col, "Thanh máu quái", func() -> String: return "Hiện" if Prefs.current().monster_hp else "Ẩn",
 		func() -> void: Prefs.current().set_value("monster_hp", not Prefs.current().monster_hp))
 	_row(col, "Rung màn hình", func() -> String: return "Bật" if Prefs.current().screen_shake else "Tắt",
@@ -73,7 +75,7 @@ static func _row(col: VBoxContainer, name: String, value: Callable, toggle: Call
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(l)
 	var b := _button(value.call(), Callable())
-	b.custom_minimum_size = Vector2(170, 40)
+	b.custom_minimum_size = Vector2(170, 34)
 	b.pressed.connect(func() -> void:
 		toggle.call()
 		b.text = value.call())
@@ -139,8 +141,10 @@ static func build_journal(on_back: Callable) -> Control:
 			var shown := ("%d" % roundi(k)) if is_equal_approx(k, roundf(k)) else ("%.2f" % k)
 			return s + (" (×%s)" % shown if p.scale == 0 else ""),
 			func(d: int) -> void: p.set_value("scale", posmod(p.scale + d, SCALE_NAMES.size()))],
-		["Số sát thương", func() -> String: return "Hiện" if p.damage_numbers else "Ẩn",
-			func(_d: int) -> void: p.set_value("damage_numbers", not p.damage_numbers)],
+		["Số sát thương", func() -> String: return String(Prefs.NUMBER_MODES[p.number_mode]),
+			func(d: int) -> void: p.set_value("number_mode", posmod(p.number_mode + d, 3))],
+		["Cỡ số", func() -> String: return String(Prefs.NUMBER_SIZES[p.number_size]),
+			func(d: int) -> void: p.set_value("number_size", posmod(p.number_size + d, 3))],
 		["Thanh máu quái", func() -> String: return "Hiện" if p.monster_hp else "Ẩn",
 			func(_d: int) -> void: p.set_value("monster_hp", not p.monster_hp)],
 		["Rung màn hình", func() -> String: return "Bật" if p.screen_shake else "Tắt",
