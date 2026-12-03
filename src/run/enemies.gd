@@ -197,7 +197,8 @@ var blast_r := PackedFloat32Array()
 var blast_dmg := PackedFloat32Array()
 var blast_total := PackedFloat32Array()  # its full delay (the ring fills as it counts down)
 var blasts_done := PackedVector2Array()  # blasts that went off this step (the run draws them)
-var blast_root := PackedByteArray()      # 1 = a Mộc Yêu root (drawn as roots, not a burst)
+var blast_root := PackedByteArray()      # 1 = a Mộc Yêu root (drawn as roots, not a burst), 2/3 = a slime drop (3 spawns)
+var blast_into := PackedStringArray()    # the monster each slime drop may leave, in drop order
 var roots_done := PackedVector2Array()
 var heal_pulses: Array = []   # [centre, radius] of Hồn Đầm heals this step (the run draws them)
 # poison pools (Cóc Độc, design 6A): hurt a player standing inside until they dry up
@@ -909,8 +910,14 @@ func _step_blasts(delta: float, player_center: Vector2) -> float:
 			hit = maxf(hit, blast_dmg[b])
 		if blast_root[b] == 1:
 			roots_done.append(blast_pos[b])
+		elif blast_root[b] >= 2:   # a slime drop lands: a splash (the slam ring), maybe a slime
+			slams.append(blast_pos[b])
+			if blast_root[b] == 3:
+				_split_q.append([kind_of(blast_into[0]), blast_pos[b]])
 		else:
 			blasts_done.append(blast_pos[b])
+		if blast_root[b] >= 2:
+			blast_into.remove_at(0)   # drops are queued in order and fall together
 		blast_root.remove_at(b)
 		blast_t.remove_at(b)   # packed arrays are values: remove from each one itself
 		blast_r.remove_at(b)
@@ -1089,6 +1096,16 @@ func _boss_slime(i: int, k: int, dir: Vector2, speed: float, delta: float) -> Ve
 					start_tongue(i)
 				if tongue_t[i] != 0.0:
 					return Vector2.ZERO
+			if phase_on[i] == 1 and not e.has("chain_hops"):   # Vua Nhầy Cuồng Nộ (design/bosses.md)
+				var rn: Dictionary = e.get("slime_rain", {})
+				if not rn.is_empty():   # flee_t (unused by a boss without chain_hops) times the rain
+					flee_t[i] -= delta
+					if flee_t[i] <= 0.0:
+						flee_t[i] = float(rn.get("every", 6.0))
+						slime_rain(rn)
+				var lf := float(e.get("leap_far", 0.0))
+				if lf > 0.0 and pos[i].distance_to(_target) > lf:   # the hero ran: leap at once
+					charge_cd[i] = minf(charge_cd[i], 0.0)
 			charge_cd[i] -= delta
 			if charge_cd[i] <= 0.0:
 				state[i] = WINDUP
@@ -1109,6 +1126,19 @@ func _boss_slime(i: int, k: int, dir: Vector2, speed: float, delta: float) -> Ve
 					for b in n:
 						fire_bolt(i, aim.rotated(spread * (float(b) / maxf(1.0, n - 1) - 0.5)))
 	return dir * speed
+
+
+## Mưa nhầy (Vua Nhầy Cuồng Nộ, design/bosses.md): count drops fall after delay s, one on the hero and the rest
+## within spread of it; each hurts damage within radius; the first spawn drops leave a monster of into.
+func slime_rain(rn: Dictionary) -> void:
+	var n := int(rn.get("count", 7))
+	for d in n:
+		var p := _target
+		if d > 0:
+			p += Vector2.from_angle(_rng.randf() * TAU) * float(rn.get("spread", 160.0)) * sqrt(_rng.randf())
+		_add_blast(p, float(rn.get("delay", 1.0)), float(rn.get("radius", 26.0)), float(rn.get("damage", 16.0)), false)
+		blast_root[blast_root.size() - 1] = 3 if d < int(rn.get("spawn", 0)) else 2
+		blast_into.append(String(rn.get("into", "slime")))
 
 
 ## [param p] moved out of every standing root wall (a body of radius [param r]); unchanged when clear.

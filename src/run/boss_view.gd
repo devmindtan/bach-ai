@@ -177,5 +177,15 @@ func draw_boss_warnings() -> void:
 				var q := p + Vector2.from_angle(t * TAU / 5.0 + float(b)) * r * 0.55
 				run.draw_rect(Rect2(q - Vector2(1.5, 1.5 + 3.0 * k), Vector2(3.0, 3.0 + 3.0 * k)), Color(0.42, 0.27, 0.15))
 			continue
+		if en.blast_root[b] >= 2:   # Mưa nhầy: a green shadow grows while the drop falls on it
+			run.draw_set_transform(p, 0.0, Vector2(1.0, 0.55))
+			run.draw_circle(Vector2.ZERO, r * (0.4 + 0.6 * k), Color(0.1, 0.35, 0.15, 0.35 + 0.25 * k))
+			run.draw_arc(Vector2.ZERO, r, 0.0, TAU, 32, Color(0.5, 1.0, 0.6, 0.45 + 0.45 * k), 2.0)
+			run.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			var drop := p + Vector2(0, -260.0 * (1.0 - k))
+			run.draw_circle(drop, 7.0, Color(0.1, 0.1, 0.15))
+			run.draw_circle(drop, 6.0, Color(0.36, 0.85, 0.5) if en.blast_root[b] == 2 else Color(0.55, 0.95, 0.65))
+			run.draw_circle(drop + Vector2(-2, -2), 2.0, Color(0.85, 1.0, 0.9))
+			continue
 		run.draw_circle(p, r * k, Color(1.0, 0.45, 0.1, 0.22))
 		run.draw_arc(p, r, 0.0, TAU, 40, Color(1.0, 0.55, 0.2, 0.55 + 0.4 * k), 2.0)

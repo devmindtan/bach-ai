@@ -92,7 +92,23 @@ gói asset boss tách riêng animation "vào pha 2" ([goblin boss phase 2](https
 boss có `transform` 12 khung, game trải đều nó trong 1,5 s bất tử (`Enemies.anim_of`), chỉ rung nhẹ, không chớp màu nữa:
 Mộc Yêu rùng mình → tán rách, lá bung → lộ lõi ngọc → rễ co, cuộn thành chân → đứng dậy gầm; Cóc run → mụn đỏ dần → nấm
 phình, hóa tím → bào tử nổ → gầm; Vua Thạch Nhầy run → nháy xanh/đỏ, đỏ dày dần → chớp trắng lúc gồng → đỏ hẳn, dấu giận
-bật ra. Vua Thạch Nhầy có `phase2` không tên (chỉ chuyển pha 1,5 s + đẩy lùi), vẫn báo "nổi giận" như cũ.
+bật ra. Vua Thạch Nhầy có `phase2` tên "Vua Nhầy Cuồng Nộ" (từ 2026-12-03, xem bên dưới).
+
+### Vua Nhầy Cuồng Nộ (Vua Thạch Nhầy pha 2, kế hoạch 2026-12-03 "trùm 2 pha")
+
+Trước đây pha 2 của Vua Thạch Nhầy chỉ đổi màu, nhảy dày hơn và có sóng xung kích. Nay pha 2 có tên và hai đòn mới.
+
+Tham khảo: King Slime của Terraria nhảy dịch chuyển tới chỗ người chơi khi họ chạy quá xa, và đáp vào chỗ người chơi
+đứng lúc bắt đầu nhảy, nên người chơi đang di chuyển thì né được
+([terraria.wiki.gg](https://terraria.wiki.gg/wiki/King_Slime_strategies)). Bản mod Infernum thêm pha mới với đòn từ
+trên cao ([infernummod.wiki.gg](https://infernummod.wiki.gg/ru/wiki/King_Slime)). Học: đòn phải có báo trước và né được
+bằng di chuyển. Tránh: dịch chuyển tức thời không báo. Quyết định: dùng cú nhảy sẵn có (có vòng báo), thêm mưa nhầy.
+
+- **Mưa nhầy** (`slime_rain`): mỗi 6 s rơi 7 giọt sau 1 s báo (bóng xanh to dần, giọt rơi từ trên xuống). Một giọt
+  nhắm đúng chỗ người chơi, các giọt còn lại rải trong 160 px. Mỗi giọt gây 16 sát thương trong 26 px. Hai giọt đầu để
+  lại một Thạch Nhầy.
+- **Nhảy bám** (`leap_far`): người chơi ở xa hơn 340 px thì vua nhảy ngay, không chờ hồi chiêu.
+- Tốc chạy ×1,2. Test: `tests/unit/run/boss_king_phase2_test.gd`.
 
 ### Sprite pha 2 (nâng cấp từ sprite đã duyệt, không vẽ lại)
 
