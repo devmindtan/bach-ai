@@ -235,12 +235,12 @@ func _tile(u: Dictionary) -> Button:
 		var n := Journal.ink(str(Deck.cost(u, _cfg)), 14, Journal.PAPER)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		badge.add_child(n)
-		badge.position = Vector2(-6, -6)
+		badge.position = Vector2(3, 3)   # inside the tile: nothing pokes into the next one (user 2026-12-03)
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(badge)
 	if in_deck:
-		var tick := Journal.ink("✓", 26, Color("2a7a3a"))
-		tick.position = Vector2(TILE.x - 20, -10)
+		var tick := Journal.ink("✓", 20, Color("2a7a3a"))
+		tick.position = Vector2(TILE.x - 19, -2)   # inside the tile's top-right corner
 		b.add_child(tick)
 	Tip.attach(b, String(u.get("name", id)), String(u.get("desc", "")), TIER_INK.get(tier, Journal.INK), id,
 		"%s · %d điểm hiếm" % [UiKit.RARITY_NAME.get(tier, tier), Deck.cost(u, _cfg)])
