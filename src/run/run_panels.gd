@@ -1617,6 +1617,11 @@ func _button(s: String, cb: Callable) -> Button:
 	b.add_theme_color_override("font_disabled_color", PIP_EDGE)
 	if _dark:
 		_raise(b)
+	for k in ["normal", "hover", "focus", "pressed", "disabled"]:   # V6: text never touches the edge (pixel font)
+		var sb := b.get_theme_stylebox(k) as StyleBoxFlat
+		if sb != null:
+			sb.content_margin_left = 10
+			sb.content_margin_right = 10
 	b.pressed.connect(cb)
 	return b
 

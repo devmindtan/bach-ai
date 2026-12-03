@@ -6,12 +6,24 @@ extends RefCounted
 ## as fallbacks of the engine default font, the same on every platform.
 ## Test: tests/unit/ui/glyph_coverage_test.gd.
 
+## The UI font of every screen (plan V6, user 2026-12-04): a pixel font with all Vietnamese marks. OFL licence:
+## assets/credits/font-vt323.txt. The title logo BÁCH ẢI is drawn pixel by pixel (title.gd), not with this font.
+const MAIN := "res://assets/fonts/VT323-Regular.ttf"
 const FALLBACKS := ["res://assets/fonts/DejaVuSans.ttf"]   # Bitstream Vera licence: assets/credits/font-dejavu-sans.txt
 
 
 ## Adds the bundled fallbacks once (Prefs calls it at start).
 static func install() -> void:
 	var base := ThemeDB.fallback_font
+	var main := load(MAIN) as Font
+	if main != null and base != main:
+		if base != null and not main.fallbacks.has(base):
+			main.fallbacks = [base] as Array[Font]
+		ThemeDB.fallback_font = main
+		base = main
+	var theme := ThemeDB.get_default_theme()   # Controls read the default theme's font, not fallback_font
+	if main != null and theme != null and theme.default_font != main:
+		theme.default_font = main
 	if base == null:
 		return
 	var list: Array[Font] = base.fallbacks.duplicate()
