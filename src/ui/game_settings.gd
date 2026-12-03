@@ -99,8 +99,12 @@ func _process(_delta: float) -> void:
 		return
 	var first := _last_scene == null
 	_last_scene = cur
-	if not first and not _fixed and PageTurn.SCENES.has(cur.scene_file_path):
+	if first or _fixed:
+		return
+	if PageTurn.SCENES.has(cur.scene_file_path):
 		PageTurn.play(get_tree())
+	elif ButtonFeel.motion():
+		SceneFade.play(get_tree())
 
 
 ## How far a menu screen moves right on a phone: the screens are laid out on 1280 x 720 and the long phone screen
