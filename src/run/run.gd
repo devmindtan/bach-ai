@@ -3025,6 +3025,8 @@ func open_shop(e: Dictionary) -> void:
 func resume() -> void:
 	_panels.hide_all()
 	state = State.PLAYING
+	if map_events != null:
+		map_events.close_shops()   # a cart that sold something leaves (user 2026-12-03)
 
 
 func restart() -> void:

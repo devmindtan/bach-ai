@@ -108,6 +108,20 @@ func take(e: Dictionary) -> void:
 	e["life"] = minf(float(e["life"]), 2.0)   # it fades soon after
 
 
+## User 2026-12-03 ("khi trao đổi xong với thương nhân thì nó phải mất chứ"): when the run resumes, a trader's
+## cart that sold at least one ware is used up and fades within 2 s, like the altar after its offer; a cart left
+## without a purchase stays for another visit.
+func close_shops() -> void:
+	for e: Dictionary in active:
+		if bool(e["used"]) or not is_shop(e):
+			continue
+		for w: Dictionary in e.get("wares", []):
+			if bool(w.get("sold", false)):
+				e["used"] = true
+				e["life"] = minf(float(e["life"]), 2.0)
+				break
+
+
 ## Pays an offer / ware and gives its rewards (shared by the altar and the trader's shop).
 func apply(o: Dictionary) -> void:
 	if o.has("cost_gold"):
