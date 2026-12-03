@@ -75,3 +75,54 @@ func test_equipment_bag_keeps_room_for_the_first_row_badges() -> void:
 		failures.append("no bag grid found on the equipment screen")
 	eq.queue_free()
 	await _frames(1)
+
+
+## U3 (plan 2026-12-03-player-feedback): every menu screen, laid out at 1280 x 720, keeps each visible text and
+## button inside the screen (a long name or an extra row ran a frame off the edge three times this week).
+const SCREENS := ["res://src/front/album.tscn", "res://src/front/card_tree.tscn", "res://src/front/characters.tscn",
+	"res://src/front/deck.tscn", "res://src/front/equipment.tscn", "res://src/front/gacha.tscn",
+	"res://src/front/missions.tscn", "res://src/front/skill_tree.tscn", "res://src/front/stage_select.tscn",
+	"res://src/lobby/lobby.tscn"]
+
+
+func test_every_screen_keeps_its_text_on_screen() -> void:
+	var view := Rect2(Vector2(-1, -1), Vector2(1282, 722))
+	for path: String in SCREENS:
+		var s: Node = (load(path) as PackedScene).instantiate()
+		tree.root.add_child(s)
+		await _frames(3)
+		for c: Node in s.find_children("*", "", true, false):
+			if not (c is Label or c is Button or c is RichTextLabel) or not (c as Control).is_visible_in_tree():
+				continue
+			var r := _screen_rect(c as Control)   # rotated tabs (album / stage bookmarks) count as drawn
+			if r.size.x <= 0.0 or _scrolled(c as Control):
+				continue
+			if not view.encloses(r):
+				failures.append("%s: %s '%s' at %s runs off the 1280x720 screen" % [path.get_file(), c.get_class(), _text(c), r])
+		s.queue_free()
+		await _frames(1)
+
+
+## Inside a ScrollContainer: off-screen there is fine (it scrolls).
+func _scrolled(c: Control) -> bool:
+	var p := c.get_parent()
+	while p != null:
+		if p is ScrollContainer:
+			return true
+		p = p.get_parent()
+	return false
+
+
+func _text(c: Node) -> String:
+	return String(c.get("text")).left(24) if c.get("text") != null else ""
+
+
+## [param c]'s box as drawn on screen (its global transform applied, so a rotated label is measured upright).
+func _screen_rect(c: Control) -> Rect2:
+	var xf := c.get_global_transform()
+	var s := c.size
+	var pts := [xf * Vector2.ZERO, xf * Vector2(s.x, 0), xf * Vector2(0, s.y), xf * s]
+	var r := Rect2(pts[0], Vector2.ZERO)
+	for p: Vector2 in pts:
+		r = r.expand(p)
+	return r
