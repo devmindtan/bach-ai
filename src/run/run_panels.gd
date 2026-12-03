@@ -441,6 +441,11 @@ func _upgrade_card(i: int, id: String) -> Button:
 		var ml := _label("★ " + String(pv["milestone"]), 14, MILESTONE)
 		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(ml)
+	var syn: Array = run.synergy_line(id, run.enemies.reactions if run.enemies != null else {})   # B1: the reaction
+	if String(syn[0]) != "":
+		var sl := _label(("✦ Hợp build · " if bool(syn[1]) else "⚗ ") + String(syn[0]), 14, MILESTONE if bool(syn[1]) else MUTED)
+		sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(sl)
 	if String(pv.get("tree", "")) != "":
 		var tl := _label("♣ " + String(pv["tree"]), 14, GAIN)
 		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

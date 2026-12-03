@@ -4061,3 +4061,58 @@ func break_out() -> void:
 	_add_fx("stomp-i", "burst", _sprite_scale * 2.2, 0.0, -1.0, c)
 	wave_call = "Thoát vây!"
 	wave_call_t = 1.0
+
+
+## Statuses skill [param sid] can put on a hit (its on_hit list, any level).
+func _skill_statuses(sid: String) -> Array:
+	var out := []
+	for e: Dictionary in pool.get("skills", {}).get(sid, {}).get("on_hit", []):
+		if e.has("status") and not out.has(String(e["status"])):
+			out.append(String(e["status"]))
+	return out
+
+
+## B1 (plan 2026-12-03-player-feedback, players: "synergies are hidden"): the reaction card [param id] takes part
+## in, as [text, fits]: "Gây Bỏng: cùng Trúng độc → Nổ khí độc", fits = an owned skill already puts the partner
+## status. Only partners this class can put at all; "" when the card has none. [param reacts] is statuses.json
+## "reactions" (the run's enemies hold it).
+func synergy_line(id: String, reacts: Dictionary) -> Array:
+	var mine := _skill_statuses(id)
+	if mine.is_empty():
+		return ["", false]
+	var owned := []
+	var possible := []
+	for sid: String in pool.get("skills", {}):
+		for s: String in _skill_statuses(sid):
+			if not possible.has(s):
+				possible.append(s)
+		if sid != id and int(levels.get(sid, 0)) > 0:   # what an owned skill puts at its current level
+			for e: Dictionary in on_hit(sid):
+				if e.has("status") and not owned.has(String(e["status"])):
+					owned.append(String(e["status"]))
+	var best := ["", false]
+	for rid: String in reacts:
+		var r: Variant = reacts[rid]
+		if rid.begins_with("_") or not r is Dictionary:
+			continue
+		var on_v: Variant = (r as Dictionary).get("on", "")
+		var ons: Array = on_v if on_v is Array else [on_v]
+		var needs: Array = (r as Dictionary).get("needs", [])
+		for s: String in mine:
+			var partners := []
+			if ons.has(s):
+				partners.append_array(needs)
+			if needs.has(s):
+				partners.append_array(ons)
+			for p: String in partners:
+				if p == s or not possible.has(p):
+					continue
+				var text := "Gây %s: cùng %s → %s" % [_status_name(s), _status_name(p), String(r.get("name", rid))]
+				var fits := owned.has(p)
+				if best[0] == "" or (fits and not bool(best[1])):
+					best = [text, fits]
+	return best
+
+
+func _status_name(s: String) -> String:
+	return String(status_defs.get(s, {}).get("name", s))
