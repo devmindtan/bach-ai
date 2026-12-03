@@ -9,36 +9,36 @@ những chỗ có nhiều hướng, theo AGENTS.md.
 
 | # | Việc | Trạng thái |
 |---|---|---|
-| A1 | Công cụ đo: cờ `--skill-dps=<id>:<cấp>` chạy một chiêu một mình trên bãi quái cố định, in DPS; script `tools/skill_dps.py` chạy mọi chiêu, ghi `production/balance/skill-dps.md` | |
-| A2 | Đọc bảng, đặt dải mục tiêu DPS theo độ hiếm; chỉnh `damage_mul`/hồi chiêu các chiêu lệch dải (Sóng kiếm…) | |
-| A3 | Test chặn: mọi chiêu ở cấp 5 nằm trong dải DPS của độ hiếm (đọc bảng đã đo) | |
-| A4 | Phân bố độ hiếm mỗi lớp về cùng khung (3 Thường / 4 Hiếm / 4 Sử thi / 3–4 Huyền thoại): agent chọn theo số đo DPS (người dùng 2026-12-03), báo danh sách | |
+| A1 | Công cụ đo: cờ `--skill-dps=<id>:<cấp>` chạy một chiêu một mình trên bãi quái cố định, in DPS; script `tools/skill_dps.py` chạy mọi chiêu, ghi `production/balance/skill-dps.md` | xong (0582768a) |
+| A2 | Đọc bảng, đặt dải mục tiêu DPS theo độ hiếm; chỉnh `damage_mul`/hồi chiêu các chiêu lệch dải (Sóng kiếm…) | xong (0582768a) |
+| A3 | Test chặn: mọi chiêu ở cấp 5 nằm trong dải DPS của độ hiếm (đọc bảng đã đo) | xong (0582768a) |
+| A4 | Phân bố độ hiếm mỗi lớp về cùng khung (3 Thường / 4 Hiếm / 4 Sử thi / 3–4 Huyền thoại): agent chọn theo số đo DPS (người dùng 2026-12-03), báo danh sách | xong (85caa062) |
 
 ## B. Kỹ thuật
 
 | # | Việc | Trạng thái |
 |---|---|---|
-| B1 | Tách `run.gd`: các kiểu ra chiêu mới (beam, lob, rain, wire, pet) ra file riêng `src/run/casts/*.gd` | |
-| B2 | Test bố cục UI chạy thật: gamekit hỗ trợ test có chờ khung hình (`await`), kiểm chữ không tràn khung trên các màn Bộ thẻ, Bách khoa, Vượt ải | |
+| B1 | Tách `run.gd`: các kiểu ra chiêu mới (beam, lob, rain, wire, pet) ra file riêng `src/run/casts/*.gd` | xong: wires/lobs/beam → run_throws.gd (0582768a) |
+| B2 | Test bố cục UI chạy thật: gamekit hỗ trợ test có chờ khung hình (`await`), kiểm chữ không tràn khung trên các màn Bộ thẻ, Bách khoa, Vượt ải | xong (cc433667, gamekit 1.31.0) |
 
 ## C. Hình ảnh
 
 | # | Việc | Trạng thái |
 |---|---|---|
-| C1 | Số sát thương gộp: cùng chiêu trên cùng quái trong 0,25 s cộng dồn thành một số | |
-| C2 | Hiệu ứng hạt cho băng (Đóng băng) và độc (Trúng độc) giống lửa | |
+| C1 | Số sát thương gộp: cùng chiêu trên cùng quái trong 0,25 s cộng dồn thành một số | xong (0582768a) |
+| C2 | Hiệu ứng hạt cho băng (Đóng băng) và độc (Trúng độc) giống lửa | xong: Trúng độc dạng hạt; Đóng băng giữ khối băng (e96c85fe) |
 
 ## D. Giao diện
 
 | # | Việc | Trạng thái |
 |---|---|---|
-| D1 | Bộ thẻ: lọc theo độ hiếm (phím) | |
+| D1 | Bộ thẻ: lọc theo độ hiếm (phím) | xong (b09d560a) |
 
 ## E. Lối chơi / nội dung (cần người dùng chọn hướng)
 
 | # | Việc | Trạng thái |
 |---|---|---|
-| E1 | Phản ứng Bỏng + Độc = Nổ khí độc (người dùng chọn) | |
-| E2 | Quái khiên trước: chặn đòn phía trước (người dùng chọn) | |
+| E1 | Phản ứng Bỏng + Độc = Nổ khí độc (người dùng chọn) | xong (e96c85fe) |
+| E2 | Quái khiên trước: chặn đòn phía trước (người dùng chọn) | xong (e96c85fe) |
 | E3 | Chiêu mới cho Kiếm sĩ | bỏ (người dùng: không thêm) |
-| E4 | Biểu đồ sát thương theo thời gian ở màn Vượt ải | |
+| E4 | Biểu đồ sát thương theo thời gian ở màn Vượt ải | xong (b09d560a) |
