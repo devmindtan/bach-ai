@@ -425,10 +425,71 @@ func _detail(v: VBoxContainer, e: Variant) -> void:
 		st.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		st.rotation = 0.0   # straight: a rotated label blurs (user 2026-11-26)
 		stamps.add_child(st)
-	v.add_child(Journal.ledger("", "Máu (ải 1)", str(roundi(float(m.get("hp", 0)))), 20))
-	v.add_child(Journal.ledger("", "Sát thương", str(roundi(float(m.get("damage", 0)))), 20))
-	v.add_child(Journal.ledger("", "Tốc độ", str(roundi(float(m.get("speed", 0)))), 20))
+	# every number the monster has (user 2026-12-03: armour, run speed... were missing), two columns to fit the page
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 2)
+	v.add_child(grid)
+	for f: Array in monster_facts(m):
+		var cell := Journal.ledger("", String(f[0]), String(f[1]), 19)
+		cell.custom_minimum_size = Vector2((RIGHT_PAGE.size.x - 24) / 2.0, 0)
+		var name_label: Label = cell.get_child(0).get_child(0)   # a long label shortens (…) instead of widening the page
+		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name_label.clip_text = true
+		grid.add_child(cell)
+	var skills := monster_skills(m, _monsters)
+	if skills != "":
+		var sk := Journal.ink("Đặc tính: " + skills, 18)
+		sk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sk.custom_minimum_size = Vector2(RIGHT_PAGE.size.x, 0)
+		v.add_child(sk)
 	v.add_child(Journal.ink("Đã hạ: %d · Gặp ở: %s" % [int(_slot.bestiary.get(id, 0)), _where.get(id, "—")], 18, Journal.INK_SOFT))
+
+
+## How each behaviour fights, as the album names it (monsters.json behaviour).
+const BEHAVIOURS := {"chase": "Đuổi theo", "swarm": "Bầy đàn", "charge": "Lao tới", "shoot": "Bắn xa", "zigzag": "Lượn chữ chi",
+	"hop": "Nhảy vồ", "support": "Hỗ trợ", "flee": "Bỏ chạy", "boss_slime": "Nhảy dậm", "boss_tree": "Rễ cây"}
+
+
+## The album's number rows of monster [param m] ([label, value]); armour is the shield's front guard.
+static func monster_facts(m: Dictionary) -> Array:
+	var guard: Dictionary = m.get("front_guard", {})
+	var out := [["Máu (ải 1)", str(roundi(float(m.get("hp", 0))))], ["Sát thương", str(roundi(float(m.get("damage", 0))))],
+		["Tốc độ chạy", str(roundi(float(m.get("speed", 0))))],
+		["Giáp", ("−%d%% phía trước" % roundi((1.0 - float(guard.get("mul", 1.0))) * 100.0)) if not guard.is_empty() else "0"],
+		["Kinh nghiệm", str(roundi(float(m.get("xp", 0))))], ["Cách đánh", String(BEHAVIOURS.get(String(m.get("behaviour", "")), "—"))]]
+	if m.has("dash_speed"):
+		out.append(["Tốc độ lao", str(roundi(float(m["dash_speed"])))])
+	if m.has("bolt_damage"):
+		out.append(["Sát thương đạn", str(roundi(float(m["bolt_damage"])))])
+	if m.has("shoot_range"):
+		out.append(["Tầm bắn", str(roundi(float(m["shoot_range"])))])
+	return out
+
+
+## What else monster [param m] does, one sentence ("" when nothing); [param all] names split children.
+static func monster_skills(m: Dictionary, all: Dictionary) -> String:
+	var out: Array[String] = []
+	if m.has("explode"):
+		out.append("nổ khi chết (%d sát thương)" % roundi(float(m["explode"].get("damage", 0))))
+	if m.has("pool"):
+		out.append("để lại vũng độc (%d sát thương)" % roundi(float(m["pool"].get("damage", 0))))
+	if m.has("death_split"):
+		var ds: Dictionary = m["death_split"]
+		out.append("chết tách thành %d %s" % [int(ds.get("count", 2)), String(all.get(String(ds.get("into", "")), {}).get("name", "con nhỏ"))])
+	if m.has("dodge"):
+		out.append("né đòn khi bị áp sát")
+	if m.has("heal_pct"):
+		out.append("hồi %d%% máu cho quái quanh nó" % roundi(float(m["heal_pct"]) * 100.0))
+	if m.has("front_guard"):
+		out.append("khiên chặn đòn đánh từ phía trước")
+	if m.has("gold_drop"):
+		out.append("rơi %d vàng nếu hạ kịp trước khi nó trốn" % int(m["gold_drop"]))
+	if m.has("summon"):
+		out.append("gọi thêm quái")
+	var s := ", ".join(out)
+	return s.left(1).to_upper() + s.substr(1) + ("." if s != "" else "")
 
 
 func _row(k: String, val: String) -> HBoxContainer:
