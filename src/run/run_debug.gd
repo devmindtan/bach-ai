@@ -17,6 +17,7 @@ var _frames := 0
 var _tick_us: PackedInt64Array = []
 var _frame_us: PackedInt64Array = []
 var _bench_last_us := 0
+var _draw_calls := 0   # most 2D draw calls in one bench frame (the GPU cost a software-rendered Xvfb frame time hides)
 
 
 func _init(p_run: Node) -> void:
@@ -30,6 +31,7 @@ func bench_sample() -> void:
 	if _frames > 61:
 		_frame_us.append(now - _bench_last_us)
 	_bench_last_us = now
+	_draw_calls = maxi(_draw_calls, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 	if _frames < 660:
 		return
 	var tick := Array(_tick_us)
@@ -44,9 +46,9 @@ func bench_sample() -> void:
 	for v: int in frame:
 		avg_frame += v
 	avg_frame /= maxf(1.0, frame.size())
-	print("BENCH enemies=%d living=%d sim_ms avg=%.2f p95=%.2f frame_ms avg=%.2f p95=%.2f fps=%.0f" % [
+	print("BENCH enemies=%d living=%d sim_ms avg=%.2f p95=%.2f frame_ms avg=%.2f p95=%.2f fps=%.0f draw_calls_max=%d" % [
 		run.bench, run.enemies.living(), avg_tick / 1000.0, tick[int(tick.size() * 0.95)] / 1000.0,
-		avg_frame / 1000.0, frame[int(frame.size() * 0.95)] / 1000.0, 1000000.0 / avg_frame])
+		avg_frame / 1000.0, frame[int(frame.size() * 0.95)] / 1000.0, 1000000.0 / avg_frame, _draw_calls])
 	run.get_tree().quit()
 
 

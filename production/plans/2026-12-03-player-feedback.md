@@ -66,6 +66,13 @@ nhàm; kết hợp (synergy) bị khoá sau cày cuốc.
 | T2 | Bench hiệu năng 500 quái + nhiều hiệu ứng (Halls of Torment bị chê crash/giật): mục tiêu ≥ 60 fps | ổn định |
 | T3 | Test dữ liệu: mọi thẻ có mô tả khớp `on_hit`/`zone` (hiệu ứng ghi trong mô tả phải có trong dữ liệu) | mô tả đúng |
 
+**Kết quả T2 (2026-12-03, `--bench`, Xvfb vẽ bằng CPU):** game giới hạn 200 quái sống cùng lúc (`run_config.max_enemies`), nên
+`--bench=500` thực tế giữ ~190 quái. Logic (sim) với mọi chiêu cấp 5: hiệp sĩ avg 3,1 / p95 6,9 ms; pháp sư 2,4 / 8,6;
+cung thủ 1,6 / 6,9; sát thủ 1,2 / 7,2 ms, đều dưới ngân sách 16,6 ms của 60 fps. Thời gian khung trên Xvfb (60–140 ms) là
+vẽ bằng CPU, không đại diện cho GPU. Bench giờ in thêm `draw_calls_max`: sân trống 479, 200 quái 1.372 (~4,5 lệnh vẽ mỗi
+quái, vì quái khác loại xen nhau nên không gộp lô được). Tuỳ chọn, chỉ làm khi bạn muốn: vẽ quái gom theo loại để gộp lô
+(có ích nhất cho bản web).
+
 ## 7. Trình bày ngoài gameplay (người dùng 2026-12-03: "icon game, UI… những thứ ngoài lề cũng phải nâng cấp")
 
 Người chơi đánh giá game qua icon, ảnh cửa hàng và màn tiêu đề trước khi chơi. Mọi mục thiết kế lại đi theo skill
