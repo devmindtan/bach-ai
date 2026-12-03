@@ -45,7 +45,8 @@
       "desc": "Quái cháy, mất máu mỗi 0,5 giây.",
       "tile": true,
       "alpha": 0.6,
-      "priority": 4
+      "priority": 4,
+      "particles": true
     },
     "shock": {
       "name": "Giật điện",

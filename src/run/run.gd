@@ -2021,29 +2021,9 @@ func _draw_zones() -> void:
 ## dạng cố định"): soft particles rise from it, drifting sideways and shrinking, white-yellow at the base to orange
 ## then red as they climb and fade; each patch has its own seed so no two flicker alike. It swells in when laid and
 ## dies down over its last 0.6 s.
-const FLAME_COLS := [Color("ffe080"), Color("ffa830"), Color("f06a1a"), Color("c8301a"), Color("6a1008")]
-
-
 func _draw_flames(z: Dictionary) -> void:
-	var c: Vector2 = z["pos"]
-	var r := float(z["r"])
-	var seed := float(z.get("seed", 0.0))
 	var life_k := clampf(float(z["t"]) / 0.6, 0.0, 1.0) * clampf((float(z["life"]) - float(z["t"])) / float(z["zd"].get("grow", 0.2)), 0.3, 1.0)
-	draw_circle(c + Vector2(0, 2), r * 0.7 * life_k, Color(0.48, 0.08, 0.06, 0.35 * life_k))   # glowing bed
-	var n := 12
-	for i in n:
-		var rate := 1.3 + fmod(seed * 3.1 + i * 0.77, 0.9)
-		var ph := fposmod(clock * rate + i / float(n) + seed, 1.0)   # 0 = just born at the bed, 1 = burnt out on top
-		var sx := sin(seed * 5.0 + i * 2.3) * r * 0.6
-		var drift := sin(clock * 3.0 + i * 1.9 + seed) * r * 0.25 * ph
-		var p := c + Vector2(sx + drift, -ph * r * 1.6 * life_k)
-		var size := r * 0.3 * (1.0 - ph * 0.8) * life_k
-		var idx := ph * float(FLAME_COLS.size() - 1)
-		var col: Color = (FLAME_COLS[int(idx)] as Color).lerp(FLAME_COLS[mini(int(idx) + 1, FLAME_COLS.size() - 1)], idx - floorf(idx))
-		col.a = (1.0 - ph * ph) * 0.9 * life_k
-		draw_set_transform(p, sin(clock * 4.0 + i) * 0.25, Vector2(0.65, 1.5))   # a tongue, taller than wide, swaying
-		draw_circle(Vector2.ZERO, size, col)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	FlameFx.patch(self, z["pos"], float(z["r"]), float(z.get("seed", 0.0)), clock, life_k)
 
 
 func _fx_pos(fx: Dictionary) -> Vector2:
@@ -3897,11 +3877,30 @@ func _draw_fx(under: bool) -> void:
 		if bool(fx.get("under", false)) != under or bool(fx.get("ground", false)):
 			continue
 		var sh: SpriteSheet = fx["sheet"]
+		if bool(pool.get("skills", {}).get(String(fx.get("source", "")), {}).get("flames_draw", false)):
+			_draw_fire_wall(fx)   # Tường lửa (user 2026-12-03): living particle fire along the wall, not a sprite
+			continue
 		var looping: bool = fx["anim"] == "spin" or fx.has("shot")
 		var t := fmod(float(fx["t"]), sh.duration(fx["anim"])) if looping else float(fx["t"])
 		sh.draw(self, fx["anim"], t, _fx_pos(fx), float(fx["scale"]), false, Color(1, 1, 1, _vfx_alpha))
 
 
+
+
+## Tường lửa as living fire: a line of particle flames along the wall's own hitbox (its turned "line" box), swelling
+## up when cast and dying down over its last 0.6 s.
+func _draw_fire_wall(fx: Dictionary) -> void:
+	var hb := SpriteHitbox.of(fx["sheet"], fx["anim"], _fx_pos(fx), float(fx["scale"]))
+	if hb == null:
+		return
+	var u := hb.dir * hb.half_w
+	var t := float(fx["t"])
+	var k := clampf(t / 0.25, 0.3, 1.0) * clampf((float(fx["life"]) - t) / 0.6, 0.0, 1.0) * _vfx_alpha
+	var seed := float(fx.get("seed", 0.0))
+	if not fx.has("seed"):
+		seed = fposmod(hb.center.x * 0.13 + hb.center.y * 0.07, 10.0)
+		fx["seed"] = seed
+	FlameFx.line(self, hb.center - u, hb.center + u, maxf(14.0, hb.half_h * 1.4), seed, clock, k, 9.0)
 
 
 ## The bolt sprite of the shooter kinds (pops are drawn with the first one found).

@@ -1031,7 +1031,8 @@
         }
       ],
       "duration": 2.5,
-      "anim_prefix": "fly_"
+      "anim_prefix": "fly_",
+      "flames_draw": true
     },
     "black_hole": {
       "sprite": "black-hole",
