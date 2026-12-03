@@ -36,6 +36,7 @@ var screen_shake := true   # Rung màn hình (6C.2)
 var hitstop := true        # Khựng hình: the short freeze on heavy hits (F2, plan 2026-12-03-player-feedback)
 var preview_best := 10             # --preview-best=N: stages the preview slot has won
 var touch_stick := 0       # Cần điều khiển (J4): 0 Nổi, 1 Cố định, 2 Tắt
+var vfx_opacity := 100     # Độ đậm hiệu ứng (A2): 10..100 %, times the Hiệu ứng level's alpha
 var vfx := 0               # Hiệu ứng: 0 Đầy đủ, 1 Giảm, 2 Tối thiểu (review 2026-11-21: visual clutter late game)
 const VFX_NAMES := ["Đầy đủ", "Giảm", "Tối thiểu"]
 const NUMBER_MODES := ["Tất cả", "Chỉ chí mạng", "Tắt"]
@@ -333,8 +334,14 @@ func _apply_slot(id: String) -> bool:
 
 ## Changes one setting, saves and applies it.
 ## Opacity of the player's skill / status effects at the chosen "Hiệu ứng" level.
+## The next Độ đậm hiệu ứng value a step of [param d] (±1 = ±10 %) gives, 10..100; past either end it wraps.
+static func next_opacity(v: int, d: int) -> int:
+	var n := v + 10 * d
+	return 10 if n > 100 else (100 if n < 10 else n)
+
+
 func vfx_alpha() -> float:
-	return float(VFX_ALPHA[clampi(vfx, 0, 2)])
+	return float(VFX_ALPHA[clampi(vfx, 0, 2)]) * clampi(vfx_opacity, 10, 100) / 100.0
 
 
 func set_value(key: String, value: Variant) -> void:
@@ -421,6 +428,7 @@ func _load() -> void:
 	var old_on := bool(cfg.get_value("hud", "damage_numbers", true))
 	number_mode = clampi(int(cfg.get_value("hud", "number_mode", NUMBERS_ALL if old_on else NUMBERS_OFF)), 0, 2)
 	number_size = clampi(int(cfg.get_value("hud", "number_size", number_size)), 0, 2)
+	vfx_opacity = clampi(int(cfg.get_value("hud", "vfx_opacity", vfx_opacity)), 10, 100)
 	monster_hp = bool(cfg.get_value("hud", "monster_hp", monster_hp))
 	screen_shake = bool(cfg.get_value("hud", "screen_shake", screen_shake))
 	hitstop = bool(cfg.get_value("hud", "hitstop", hitstop))
@@ -440,6 +448,7 @@ func _save() -> void:
 	cfg.set_value("display", "scale", scale)
 	cfg.set_value("hud", "number_mode", number_mode)
 	cfg.set_value("hud", "number_size", number_size)
+	cfg.set_value("hud", "vfx_opacity", vfx_opacity)
 	cfg.set_value("hud", "monster_hp", monster_hp)
 	cfg.set_value("hud", "screen_shake", screen_shake)
 	cfg.set_value("hud", "hitstop", hitstop)

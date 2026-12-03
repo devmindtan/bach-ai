@@ -45,6 +45,8 @@ static func build(on_back: Callable) -> VBoxContainer:
 		func() -> void: Prefs.current().set_value("hitstop", not Prefs.current().hitstop))   # F2: the freeze on heavy hits
 	_row(col, "Hiệu ứng", func() -> String: return String(Prefs.VFX_NAMES[Prefs.current().vfx]),
 		func() -> void: Prefs.current().set_value("vfx", (Prefs.current().vfx + 1) % 3))   # fewer effects in busy late game
+	_row(col, "Độ đậm hiệu ứng", func() -> String: return "%d%%" % Prefs.current().vfx_opacity,
+		func() -> void: Prefs.current().set_value("vfx_opacity", Prefs.next_opacity(Prefs.current().vfx_opacity, 1)))   # A2
 	_row(col, "Hỏi trước khi làm", func() -> String: return "Luôn" if Prefs.current().skip_confirm.is_empty() else "Bỏ qua %d" % Prefs.current().skip_confirm.size(),
 		func() -> void: Prefs.current().set_value("skip_confirm", []))
 	if DisplayServer.is_touchscreen_available() or "--touch" in OS.get_cmdline_user_args():   # phones only (J4)
@@ -141,6 +143,15 @@ static func build_journal(on_back: Callable) -> Control:
 			var shown := ("%d" % roundi(k)) if is_equal_approx(k, roundf(k)) else ("%.2f" % k)
 			return s + (" (×%s)" % shown if p.scale == 0 else ""),
 			func(d: int) -> void: p.set_value("scale", posmod(p.scale + d, SCALE_NAMES.size()))],
+		# Notice.ask "Không hỏi lại" ticks: Luôn = every confirm shows; Bỏ qua N = N kinds skipped, change it to ask again
+		["Hỏi trước khi làm", func() -> String: return "Luôn" if p.skip_confirm.is_empty() else "Bỏ qua %d" % p.skip_confirm.size(),
+			func(_d: int) -> void: p.set_value("skip_confirm", [])],
+	]
+	if DisplayServer.is_touchscreen_available() or "--touch" in OS.get_cmdline_user_args():   # phones only (J4)
+		opts.append(["Cần điều khiển", func() -> String: return String(Prefs.TOUCH_NAMES[p.touch_stick]),
+			func(d: int) -> void: p.set_value("touch_stick", posmod(p.touch_stick + d, 3))])
+	# U2 (plan 2026-12-03-player-feedback): what the run shows, gathered on one page under "Trong trận"
+	var play := [
 		["Số sát thương", func() -> String: return String(Prefs.NUMBER_MODES[p.number_mode]),
 			func(d: int) -> void: p.set_value("number_mode", posmod(p.number_mode + d, 3))],
 		["Cỡ số", func() -> String: return String(Prefs.NUMBER_SIZES[p.number_size]),
@@ -153,13 +164,9 @@ static func build_journal(on_back: Callable) -> Control:
 			func(_d: int) -> void: p.set_value("hitstop", not p.hitstop)],
 		["Hiệu ứng", func() -> String: return String(Prefs.VFX_NAMES[p.vfx]),
 			func(d: int) -> void: p.set_value("vfx", posmod(p.vfx + d, 3))],
-		# Notice.ask "Không hỏi lại" ticks: Luôn = every confirm shows; Bỏ qua N = N kinds skipped, change it to ask again
-		["Hỏi trước khi làm", func() -> String: return "Luôn" if p.skip_confirm.is_empty() else "Bỏ qua %d" % p.skip_confirm.size(),
-			func(_d: int) -> void: p.set_value("skip_confirm", [])],
+		["Độ đậm hiệu ứng", func() -> String: return "%d%%" % p.vfx_opacity,
+			func(d: int) -> void: p.set_value("vfx_opacity", Prefs.next_opacity(p.vfx_opacity, d))],
 	]
-	if DisplayServer.is_touchscreen_available() or "--touch" in OS.get_cmdline_user_args():   # phones only (J4)
-		opts.append(["Cần điều khiển", func() -> String: return String(Prefs.TOUCH_NAMES[p.touch_stick]),
-			func(d: int) -> void: p.set_value("touch_stick", posmod(p.touch_stick + d, 3))])
 	var sound := [
 		["Nhạc", func() -> String: return "%d%%" % p.music_volume, func(d: int) -> void: p.set_value("music_volume", step_volume(p.music_volume, d)), "music_volume"],
 		["Hiệu ứng âm thanh", func() -> String: return "%d%%" % p.sfx_volume, func(d: int) -> void: p.set_value("sfx_volume", step_volume(p.sfx_volume, d)), "sfx_volume"],
@@ -188,12 +195,17 @@ static func build_journal(on_back: Callable) -> Control:
 	var rows: Array[Button] = []
 	for o: Array in opts:
 		rows.append(_journal_row(left, o, ""))
-	for o: Array in sound:
-		rows.append(_journal_row(right, o, String(o[3])))
 	var note := Journal.ink("Tỉ lệ hiển thị là số nguyên để pixel sắc nét; cửa sổ nhỏ hơn 1280×720 thì thu cả khung.", 20, Journal.INK_SOFT)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(470, 0)
-	right.add_child(note)
+	left.add_child(note)
+	for o: Array in sound:
+		rows.append(_journal_row(right, o, String(o[3])))
+	var h3 := Journal.ink("Trong trận", 32)
+	h3.add_theme_stylebox_override("normal", under)
+	right.add_child(h3)
+	for o: Array in play:
+		rows.append(_journal_row(right, o, ""))
 	Journal.back_tab(root, on_back)   # "Trở lại" (web .back-tab)
 	var hint := Journal.ink("↑ ↓ chọn · ← → đổi · Esc về sổ", 15, Journal.PAPER)
 	hint.position = Vector2(Journal.BOOK.position.x, Journal.BOOK.end.y + 14)
