@@ -14,6 +14,7 @@ const DELAY := 0.2
 const FADE := 0.12
 const MAX_W := 320.0
 const GAP := 8.0
+const FOOT := 44.0   # the key-hint strip at the bottom of the screens: a tooltip never covers it (user 2026-12-03)
 
 static var _card: PanelContainer
 static var _owner: Control
@@ -146,9 +147,9 @@ static func _show(target: Variant) -> void:
 		var vp := tt.get_viewport().get_visible_rect().size
 		var r := tt.get_global_rect()
 		var pos := Vector2(r.position.x, r.end.y + GAP)
-		if pos.y + sz.y > vp.y - GAP:   # no room below: above
+		if pos.y + sz.y > vp.y - FOOT:   # no room below (the key hints stay readable): above
 			pos.y = r.position.y - sz.y - GAP
 		pos.x = clampf(pos.x, GAP, maxf(GAP, vp.x - sz.x - GAP))
-		pos.y = clampf(pos.y, GAP, maxf(GAP, vp.y - sz.y - GAP))
+		pos.y = clampf(pos.y, GAP, maxf(GAP, vp.y - sz.y - FOOT))
 		tc.position = pos
 		tc.create_tween().tween_property(tc, "modulate:a", 1.0, FADE)).call_deferred()

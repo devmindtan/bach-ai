@@ -187,11 +187,16 @@ func _list() -> Array:
 	var out := []
 	for u: Dictionary in _ups:
 		if String(u.get("kind", "")) == kind and Deck.is_deck_card(u):
-			if _start.has(String(u["id"])):
-				out.push_front(u)
-			else:
-				out.append(u)
-	return out
+			out.append(u)
+	# user 2026-12-03: by rarity (the starting skill first, then common -> legendary), the data order within a rarity
+	var order := {"common": 1, "rare": 2, "epic": 3, "legendary": 4}
+	var keyed := []
+	for k in out.size():
+		var u: Dictionary = out[k]
+		var rank := 0 if _start.has(String(u["id"])) else int(order.get(String(u.get("rarity", "common")), 5))
+		keyed.append([rank, k, u])
+	keyed.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
+	return keyed.map(func(e: Array) -> Dictionary: return e[2])
 
 
 func _set_kind(i: int) -> void:
@@ -219,6 +224,20 @@ func _tile(u: Dictionary) -> Button:
 		ic.modulate = Journal.PAPER if on else Journal.INK
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(ic)
+	if not _start.has(id):   # user 2026-12-03: the card's points in the top-left corner, to count the deck at a glance
+		var badge := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = TIER_INK.get(tier, Journal.INK)
+		sb.set_corner_radius_all(9)
+		sb.content_margin_left = 5
+		sb.content_margin_right = 5
+		badge.add_theme_stylebox_override("panel", sb)
+		var n := Journal.ink(str(Deck.cost(u, _cfg)), 14, Journal.PAPER)
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		badge.add_child(n)
+		badge.position = Vector2(-6, -6)
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(badge)
 	if in_deck:
 		var tick := Journal.ink("✓", 26, Color("2a7a3a"))
 		tick.position = Vector2(TILE.x - 20, -10)
