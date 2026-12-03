@@ -77,6 +77,7 @@ func _draw() -> void:
 		return
 	var font := ThemeDB.fallback_font
 	var w := size.x
+	_draw_hurt_edge()
 	_draw_wave_call(font)
 	# design-web screen-hud-hp-badge (B "Huy hiệu cấp", chosen 2026-11-29 "B đi"): a round level badge top-left with
 	# the xp as a ring around it; beside it the name and a thick hp bar. Nothing across the top edge.
@@ -469,3 +470,21 @@ func _centered(font: Font, baseline_center: Vector2, s: String, sz: int) -> void
 func _text(font: Font, p: Vector2, s: String, sz: int, col := TEXT) -> void:
 	draw_string(font, p + Vector2(2, 2), s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, SHADOW)
 	draw_string(font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
+
+
+## F1 (plan 2026-12-03-player-feedback): when the hero is hit, a red band fades in from every screen edge, its
+## strength the share of hp lost (run.hurt_edge), so a hit reads even inside a crowd.
+func _draw_hurt_edge() -> void:
+	var k := float(run.get("hurt_edge")) if run.get("hurt_edge") != null else 0.0
+	if k <= 0.0:
+		return
+	var bands := 8
+	var depth := 70.0
+	for b in bands:
+		var d := depth * float(b) / bands
+		var col := Color(0.85, 0.05, 0.1, 0.55 * k * (1.0 - float(b) / bands))
+		var s := depth / bands
+		draw_rect(Rect2(d, d, size.x - 2.0 * d, s), col)
+		draw_rect(Rect2(d, size.y - d - s, size.x - 2.0 * d, s), col)
+		draw_rect(Rect2(d, d + s, s, size.y - 2.0 * d - 2.0 * s), col)
+		draw_rect(Rect2(size.x - d - s, d + s, s, size.y - 2.0 * d - 2.0 * s), col)

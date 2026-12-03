@@ -400,5 +400,12 @@
     "check_every": 30.0,
     "chance": 0.05,
     "shop_size": 4
+  },
+  "hurt_feedback": {
+    "_doc": "F1 (plan 2026-12-03-player-feedback): red screen edge when hit: edge_min + share of max hp lost x edge_per_share (capped at 1), fading over edge_time s; number: the hp lost in red over the hero.",
+    "edge_min": 0.35,
+    "edge_per_share": 4.0,
+    "edge_time": 0.6,
+    "number": true
   }
 }

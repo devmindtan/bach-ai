@@ -163,6 +163,7 @@ var _affix_tags: Array = []
 var _absorb_fx: Array = []   # [{a, b, t}] Hấp thụ đệ tethers fading out
 var _hp_min := INF                  # lowest hp this run (the balance log)
 var _knock := Vector2.ZERO          # px/s the hero is being pushed (boss transition, shockwave), decays
+var hurt_edge := 0.0   # F1: the red screen edge, 1 = full, fades over hurt_feedback.edge_time
 var _rage_t := 0.0                    # seconds the "nổi giận" call still shows
 var _rage_seen := false
 var _boss_hp_share := -1.0
@@ -175,7 +176,7 @@ var _num_val := PackedFloat32Array()
 var mark_style := "ring"   # run_config marks.style (roadmap F); --mark-style= in shots
 var _marks_cfg := {}
 var _sil_cache := {}       # sprite name -> white silhouette SpriteSheet (outline mark)
-var _num_tag := PackedByteArray()    # 1 = weak element (red), 2 = resisted (grey): design/species.md
+var _num_tag := PackedByteArray()    # 1 = weak element (red), 2 = resisted (grey): design/species.md; 3 = the hero hit (F1)
 var _num_crit := PackedByteArray()   # 1 = that number is a crit (bigger, orange; the flash marks it)
 var shake := ScreenShake.new()       # camera shake (6C.2); Cài đặt can turn it off
 const REACT_S := 0.6   # s a reaction ring and its name stay up
@@ -728,6 +729,7 @@ func _tick(dt: float) -> void:
 		if float(_absorb_fx[i]["t"]) <= 0.0:
 			_absorb_fx.remove_at(i)
 	_step_pools_hazard(dt)
+	hurt_edge = maxf(0.0, hurt_edge - dt / maxf(0.05, float(cfg.get("hurt_feedback", {}).get("edge_time", 0.6))))
 	_step_bleed(dt)
 	enemies.threats.clear()   # Dơi Đầm dodges the shots in flight
 	for fx: Dictionary in _fx:
@@ -1051,6 +1053,25 @@ func _take_hit(amount: float, src := "monster") -> void:
 	Sfx.play("hurt")
 	_retaliate(taken)
 	_play_action("hurt")
+	hurt_feedback(taken)
+
+
+## F1 (plan 2026-12-03-player-feedback): a red edge on the screen, stronger the larger the share of max hp lost,
+## and the hp lost in red over the hero's head (run_config.json "hurt_feedback").
+func hurt_feedback(taken: float) -> void:
+	if taken <= 0.0:
+		return
+	var hf: Dictionary = cfg.get("hurt_feedback", {})
+	var share := taken / maxf(1.0, float(stats.get("max_hp", 100.0)))
+	hurt_edge = maxf(hurt_edge, clampf(float(hf.get("edge_min", 0.35)) + share * float(hf.get("edge_per_share", 4.0)), 0.0, 1.0))
+	if _num_t.is_empty() or not bool(hf.get("number", true)):
+		return
+	_num_pos[_num_next] = player_pos + _hit_center + Vector2(0, -26)
+	_num_val[_num_next] = taken
+	_num_crit[_num_next] = 0
+	_num_tag[_num_next] = 3   # the hero's own loss: red with a minus
+	_num_t[_num_next] = 0.0
+	_num_next = (_num_next + 1) % _num_t.size()
 
 
 ## Tinh hoa a kill drops: run_config.json "essence" (elite / boss), else 0.
@@ -3842,12 +3863,17 @@ func _draw_damage_numbers(view: Rect2) -> void:
 		var p := (_num_pos[i] - Vector2(30.0, _num_rise * u)).round()
 		var crit := _num_crit[i] == 1
 		var txt := str(maxi(1, roundi(_num_val[i])))   # a crit shows the Gai nổ flash, no "!" (user 2026-11-26)
+		if _num_tag[i] == 3:   # the hero's own loss (F1)
+			txt = "-" + txt
 		var sz := roundi(_num_size * 1.4) if crit else _num_size
 		var col := Color(1.0, 0.55, 0.15, a) if crit else Color(1.0, 0.93, 0.6, a)
 		if _num_tag[i] == 1:   # weak element: red (design/species.md)
 			col = Color(1.0, 0.36, 0.42, a)
 		elif _num_tag[i] == 2:   # resisted: grey
 			col = Color(0.66, 0.66, 0.7, a)
+		elif _num_tag[i] == 3:
+			col = Color(1.0, 0.22, 0.26, a)
+			sz = roundi(_num_size * 1.2)
 		draw_string_outline(font, p, txt, HORIZONTAL_ALIGNMENT_CENTER, 60.0, sz, 5 if crit else 4, Color(0.1, 0.05, 0.08, a))
 		draw_string(font, p, txt, HORIZONTAL_ALIGNMENT_CENTER, 60.0, sz, col)
 
