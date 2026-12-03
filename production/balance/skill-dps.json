@@ -1,0 +1,430 @@
+{
+ "level": 5,
+ "secs": 60.0,
+ "rows": [
+  {
+   "class": "knight",
+   "id": "ground_slam",
+   "name": "Dậm đất",
+   "rarity": "epic",
+   "single": 55.0,
+   "crowd": 1125.0
+  },
+  {
+   "class": "knight",
+   "id": "holy_column",
+   "name": "Cột thánh quang",
+   "rarity": "epic",
+   "single": 24.4,
+   "crowd": 1092.4
+  },
+  {
+   "class": "knight",
+   "id": "solar_ray",
+   "name": "Kiếm mặt trời",
+   "rarity": "legendary",
+   "single": 53.8,
+   "crowd": 1195.9
+  },
+  {
+   "class": "knight",
+   "id": "god_hammer",
+   "name": "Búa thần",
+   "rarity": "legendary",
+   "single": 14.6,
+   "crowd": 1160.3
+  },
+  {
+   "class": "knight",
+   "id": "judgement",
+   "name": "Phán quyết",
+   "rarity": "legendary",
+   "single": 60.5,
+   "crowd": 1317.1
+  },
+  {
+   "class": "mage",
+   "id": "arcane_bolt",
+   "name": "Tia phép",
+   "rarity": "common",
+   "single": 99.6,
+   "crowd": 601.9
+  },
+  {
+   "class": "mage",
+   "id": "frost_nova",
+   "name": "Băng nổ",
+   "rarity": "epic",
+   "single": 10.7,
+   "crowd": 1125.1
+  },
+  {
+   "class": "mage",
+   "id": "thunder_javelin",
+   "name": "Giáo sấm",
+   "rarity": "epic",
+   "single": 44.9,
+   "crowd": 1058.9
+  },
+  {
+   "class": "mage",
+   "id": "meteor",
+   "name": "Mưa thiên thạch",
+   "rarity": "epic",
+   "single": 12.4,
+   "crowd": 758.4
+  },
+  {
+   "class": "mage",
+   "id": "blizzard",
+   "name": "Bão tuyết",
+   "rarity": "legendary",
+   "single": 12.2,
+   "crowd": 936.6
+  },
+  {
+   "class": "mage",
+   "id": "ice_spikes",
+   "name": "Gai băng",
+   "rarity": "common",
+   "single": 42.1,
+   "crowd": 799.3
+  },
+  {
+   "class": "mage",
+   "id": "arcane_orbs",
+   "name": "Cầu phép rơi",
+   "rarity": "rare",
+   "single": 16.2,
+   "crowd": 607.3
+  },
+  {
+   "class": "mage",
+   "id": "fire_wall",
+   "name": "Tường lửa",
+   "rarity": "epic",
+   "single": 23.2,
+   "crowd": 1049.2
+  },
+  {
+   "class": "mage",
+   "id": "black_hole",
+   "name": "Hố đen",
+   "rarity": "legendary",
+   "single": 59.4,
+   "crowd": 1293.5
+  },
+  {
+   "class": "archer",
+   "id": "quick_arrow",
+   "name": "Tên nhanh",
+   "rarity": "common",
+   "single": 70.5,
+   "crowd": 633.8
+  },
+  {
+   "class": "archer",
+   "id": "fire_arrow",
+   "name": "Tên lửa",
+   "rarity": "epic",
+   "single": 70.9,
+   "crowd": 1194.4
+  },
+  {
+   "class": "archer",
+   "id": "ricochet",
+   "name": "Tên nảy",
+   "rarity": "epic",
+   "single": 35.3,
+   "crowd": 793.4
+  },
+  {
+   "class": "archer",
+   "id": "hunter_mark",
+   "name": "Đánh dấu",
+   "rarity": "rare",
+   "single": 0.0,
+   "crowd": 0.0
+  },
+  {
+   "class": "archer",
+   "id": "net_shot",
+   "name": "Lưới",
+   "rarity": "epic",
+   "single": 2.3,
+   "crowd": 53.3
+  },
+  {
+   "class": "archer",
+   "id": "piercing_arrow",
+   "name": "Tên xuyên",
+   "rarity": "common",
+   "single": 28.5,
+   "crowd": 585.2
+  },
+  {
+   "class": "assassin",
+   "id": "smoke_bomb",
+   "name": "Bom khói",
+   "rarity": "rare",
+   "single": 0.0,
+   "crowd": 10.3
+  },
+  {
+   "class": "assassin",
+   "id": "shadow_strike",
+   "name": "Ám kích",
+   "rarity": "legendary",
+   "single": 21.2,
+   "crowd": 1147.9
+  },
+  {
+   "class": "assassin",
+   "id": "poison_cloud",
+   "name": "Độc vụ",
+   "rarity": "epic",
+   "single": 59.1,
+   "crowd": 1288.9
+  },
+  {
+   "class": "assassin",
+   "id": "poison_knife",
+   "name": "Dao độc",
+   "rarity": "common",
+   "single": 80.6,
+   "crowd": 724.0
+  },
+  {
+   "class": "assassin",
+   "id": "bomb",
+   "name": "Bom nổ",
+   "rarity": "rare",
+   "single": 30.7,
+   "crowd": 645.2
+  },
+  {
+   "class": "assassin",
+   "id": "wire_trap",
+   "name": "Dây thép",
+   "rarity": "rare",
+   "single": 265.8,
+   "crowd": 1070.9
+  },
+  {
+   "class": "assassin",
+   "id": "flurry",
+   "name": "Liên trảm",
+   "rarity": "epic",
+   "single": 25.2,
+   "crowd": 1306.2
+  },
+  {
+   "class": "knight",
+   "id": "earth_strike",
+   "name": "Đất nứt",
+   "rarity": "rare",
+   "single": 10.7,
+   "crowd": 900.0
+  },
+  {
+   "class": "knight",
+   "id": "cleave_wave",
+   "name": "Sóng kiếm",
+   "rarity": "rare",
+   "single": 40.7,
+   "crowd": 900.0
+  },
+  {
+   "class": "knight",
+   "id": "earthquake",
+   "name": "Địa chấn",
+   "rarity": "legendary",
+   "single": 83.2,
+   "crowd": 1350.0
+  },
+  {
+   "class": "knight",
+   "id": "sweep_slash",
+   "name": "Chém quét",
+   "rarity": "common",
+   "single": 20.0,
+   "crowd": 675.2
+  },
+  {
+   "class": "knight",
+   "id": "shield_orbit",
+   "name": "Khiên chấn",
+   "rarity": "rare",
+   "single": 35.5,
+   "crowd": 899.9
+  },
+  {
+   "class": "knight",
+   "id": "war_cry",
+   "name": "Tiếng hét chiến",
+   "rarity": "rare",
+   "single": 35.1,
+   "crowd": 900.0
+  },
+  {
+   "class": "mage",
+   "id": "fireball",
+   "name": "Cầu lửa",
+   "rarity": "rare",
+   "single": 39.3,
+   "crowd": 900.7
+  },
+  {
+   "class": "mage",
+   "id": "lightning",
+   "name": "Sét đánh",
+   "rarity": "rare",
+   "single": 1.2,
+   "crowd": 686.1
+  },
+  {
+   "class": "mage",
+   "id": "void_orb",
+   "name": "Cầu hư không",
+   "rarity": "legendary",
+   "single": 454.3,
+   "crowd": 1349.9
+  },
+  {
+   "class": "mage",
+   "id": "storm",
+   "name": "Bão sét",
+   "rarity": "legendary",
+   "single": 2.2,
+   "crowd": 1346.4
+  },
+  {
+   "class": "mage",
+   "id": "chain_lightning",
+   "name": "Xích sét",
+   "rarity": "rare",
+   "single": 5.6,
+   "crowd": 899.5
+  },
+  {
+   "class": "archer",
+   "id": "arrow_rain",
+   "name": "Mưa tên",
+   "rarity": "epic",
+   "single": 59.0,
+   "crowd": 1125.0
+  },
+  {
+   "class": "archer",
+   "id": "thorn_trap",
+   "name": "Bẫy gai",
+   "rarity": "rare",
+   "single": 43.9,
+   "crowd": 899.9
+  },
+  {
+   "class": "archer",
+   "id": "hawk",
+   "name": "Chim ưng",
+   "rarity": "legendary",
+   "single": 68.1,
+   "crowd": 1350.0
+  },
+  {
+   "class": "archer",
+   "id": "charged_shot",
+   "name": "Phát tên xuyên trời",
+   "rarity": "legendary",
+   "single": 105.2,
+   "crowd": 1350.0
+  },
+  {
+   "class": "archer",
+   "id": "fan_shot",
+   "name": "Tên quạt",
+   "rarity": "rare",
+   "single": 53.6,
+   "crowd": 899.8
+  },
+  {
+   "class": "archer",
+   "id": "frost_arrow",
+   "name": "Tên băng",
+   "rarity": "rare",
+   "single": 92.8,
+   "crowd": 900.2
+  },
+  {
+   "class": "archer",
+   "id": "land_mine",
+   "name": "Mìn nổ",
+   "rarity": "epic",
+   "single": 52.2,
+   "crowd": 1125.3
+  },
+  {
+   "class": "archer",
+   "id": "thunder_arrow",
+   "name": "Lôi tiễn",
+   "rarity": "legendary",
+   "single": 2.3,
+   "crowd": 910.7
+  },
+  {
+   "class": "assassin",
+   "id": "throw_knife",
+   "name": "Phi đao",
+   "rarity": "common",
+   "single": 69.3,
+   "crowd": 675.2
+  },
+  {
+   "class": "assassin",
+   "id": "blade_ring",
+   "name": "Lốc dao",
+   "rarity": "epic",
+   "single": 26.6,
+   "crowd": 1124.9
+  },
+  {
+   "class": "assassin",
+   "id": "boomerang",
+   "name": "Dao hồi",
+   "rarity": "epic",
+   "single": 35.6,
+   "crowd": 1124.9
+  },
+  {
+   "class": "assassin",
+   "id": "shuriken",
+   "name": "Phi tiêu",
+   "rarity": "common",
+   "single": 58.7,
+   "crowd": 675.0
+  },
+  {
+   "class": "assassin",
+   "id": "shuriken_storm",
+   "name": "Mưa phi tiêu",
+   "rarity": "epic",
+   "single": 62.8,
+   "crowd": 1124.7
+  },
+  {
+   "class": "assassin",
+   "id": "death_sigil",
+   "name": "Ấn tử",
+   "rarity": "epic",
+   "single": 72.7,
+   "crowd": 1125.0
+  },
+  {
+   "class": "assassin",
+   "id": "shadow_crow",
+   "name": "Quạ bóng",
+   "rarity": "legendary",
+   "single": 107.5,
+   "crowd": 1350.2
+  }
+ ]
+}

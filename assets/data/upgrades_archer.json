@@ -565,7 +565,7 @@
       "cast": "crowd",
       "crowd_radius": 60.0,
       "anim": "burst",
-      "damage_mul": 1.0,
+      "damage_mul": 12.635,
       "size_mul": 1.0,
       "cooldown": 5.0,
       "cast_range": 320.0,
@@ -588,7 +588,7 @@
       "sprite": "thorn-trap-i",
       "cast": "trap",
       "anim": "burst",
-      "damage_mul": 0.8,
+      "damage_mul": 3.284,
       "size_mul": 1.0,
       "cooldown": 4.0,
       "cast_range": 200.0,
@@ -634,7 +634,7 @@
       ],
       "cast": "pet",
       "anim": "strike",
-      "damage_mul": 4.5,
+      "damage_mul": 15.094,
       "size_mul": 1.0,
       "cooldown": 4.5,
       "cast_range": 360.0,
@@ -702,7 +702,8 @@
         0.4,
         0.5
       ],
-      "duration": 1.0
+      "duration": 1.0,
+      "utility": true
     },
     "charged_shot": {
       "sprite": "sky-arrow",
@@ -714,7 +715,7 @@
         "sky-arrow-v"
       ],
       "cast": "beam",
-      "damage_mul": 5.0,
+      "damage_mul": 14.733,
       "size_mul": 1.0,
       "cooldown": 5.0,
       "charge": 0.8,
@@ -793,7 +794,8 @@
           "status": "stun",
           "time": 1.6
         }
-      ]
+      ],
+      "utility": true
     },
     "piercing_arrow": {
       "sprite": "long-arrow",
@@ -831,7 +833,7 @@
       "sprite": "fan-arrow",
       "cast": "projectile",
       "anim_prefix": "fly_",
-      "damage_mul": 0.4,
+      "damage_mul": 1.027,
       "size_mul": 1.0,
       "cooldown": 2.0,
       "speed": 560.0,
@@ -856,7 +858,7 @@
       "sprite": "frost-arrow",
       "cast": "projectile",
       "anim_prefix": "fly_",
-      "damage_mul": 0.8,
+      "damage_mul": 1.647,
       "size_mul": 1.0,
       "cooldown": 1.6,
       "speed": 560.0,
@@ -893,7 +895,7 @@
     "land_mine": {
       "sprite": "land-mine",
       "cast": "trap",
-      "damage_mul": 2.4,
+      "damage_mul": 1.46,
       "size_mul": 1.0,
       "cooldown": 3.5,
       "trap_life": 0.0,
@@ -927,7 +929,7 @@
       "sprite": "thunder-arrow",
       "cast": "nearest",
       "anim": "burst",
-      "damage_mul": 1.5,
+      "damage_mul": 0.235,
       "size_mul": 1.0,
       "cooldown": 4.0,
       "cast_range": 320.0,

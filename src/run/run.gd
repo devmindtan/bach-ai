@@ -194,6 +194,7 @@ var _num_size := 16
 var demo := false
 var sim_steps := 1
 var bench := 0
+var skill_dps := 0.0   # --skill-dps=S: after S s print each source's damage and quit (tools/skill_dps.py)
 var show_hitboxes := false
 var auto_pick := true
 var offer: Array[String] = []   # forced cards for the first level-up (--offer)
@@ -236,6 +237,8 @@ var _status_all: Array[String] = []   # --status-all=a,b (shots: every monster g
 var _status_all_t := 0.0
 var damage_taken := 0.0   # end-of-run table
 var healed := 0.0
+var dmg_timeline: Array = []   # [[seconds, {source: total damage so far}], ...] every TIMELINE_STEP s (plan E4)
+const TIMELINE_STEP := 10.0
 var end_tab := "dealt"   # --end-tab=dealt|taken|heal (shots): the end report view shown first
 var escape_sprite := ""   # monsters.json escape_sprite: drawn where a fleeing monster got away
 var taken_by := {}     # end report (roadmap B, 2026-11-22): hp lost by source ("monster", "pool", "event.*")
@@ -469,9 +472,6 @@ func _ready() -> void:
 	if challenge_id == "" and bench == 0:   # the region's props, seeded by the stage (same map every time)
 		obstacles = Obstacles.new(stages.region(stage_number).get("obstacles", {}), _arena_half, stage_number * 7919 + 13)
 		enemies.obstacles = obstacles
-	for k in _crowd:   # skill clips: a ring of monsters so every special has targets
-		var ring_r := 80.0 + 30.0 * (k % 5)
-		enemies.spawn(String(cfg.get("clip_monster", "slime")), player_pos + Vector2.from_angle(TAU * k / maxf(1.0, _crowd) + k * 0.37) * ring_r)
 	if _pool_here and obstacles != null:
 		obstacles.pools.append({"p": player_pos, "r": 60.0})
 		obstacles.pool_dps = maxf(obstacles.pool_dps, 1.0)
@@ -482,6 +482,11 @@ func _ready() -> void:
 		enemies.k_xp[k] *= float(bal.get("xp_mul", 1.0))
 	for k in enemies.k_hp.size():
 		enemies.k_hp[k] *= monster_hp_mul
+	# skill clips / shots / the DPS bench: a ring of monsters so every special has targets. Spawned after the hp
+	# scaling (bug 2026-12-03: spawned before it, --monster-hp never reached them and they died at the first hit)
+	for k in _crowd:
+		var ring_r := 80.0 + 30.0 * (k % 5)
+		enemies.spawn(String(cfg.get("clip_monster", "slime")), player_pos + Vector2.from_angle(TAU * k / maxf(1.0, _crowd) + k * 0.37) * ring_r)
 	enemies.vs_status_mul = passive_vs_status()
 	enemies.far_mul = float(passive().get("far_mul", 0.0))   # Mắt ưng (archer)
 	enemies.far_px = float(passive().get("far_px", 200.0))
@@ -611,6 +616,11 @@ func _process(delta: float) -> void:
 	for _i in sim_steps:
 		_tick((STEP if sim_steps > 1 or bench > 0 else minf(delta, 0.05)) * slow)
 	var sim_us := Time.get_ticks_usec() - t0
+	if skill_dps > 0.0 and clock >= skill_dps:   # balance tool (tools/skill_dps.py): damage by source, then quit
+		for src: String in enemies.damage_by:
+			print("SKILLDPS %s %.1f %.2f" % [src, float(enemies.damage_by[src]), clock])
+		get_tree().quit()
+		return
 	if bench > 0 or _debug != null:
 		_dbg().add_tick(sim_us)
 	var cc: Dictionary = cfg.get("camera", {})
@@ -693,6 +703,8 @@ func _tick(dt: float) -> void:
 		_hitstop -= dt
 		return
 	clock += dt
+	if enemies != null and floori(clock / TIMELINE_STEP) > floori((clock - dt) / TIMELINE_STEP):   # end report chart
+		dmg_timeline.append([clock, enemies.damage_by.duplicate()])
 	if pause_at >= 0.0 and clock >= pause_at:
 		pause_at = -1.0
 		open_pause()
@@ -995,6 +1007,8 @@ func _autopilot() -> Vector2:
 
 
 func _spawn(t0: float, t1: float) -> void:
+	if skill_dps > 0.0:   # the DPS bench keeps only its fixed field (--crowd)
+		return
 	if bench > 0:
 		while enemies.living() < bench and enemies.count < enemies.capacity:
 			enemies.spawn(enemies.kind_ids[rng.randi() % enemies.kind_ids.size()], enemies.ring_point(player_pos))
@@ -3440,6 +3454,21 @@ func kill_feel(boss: bool) -> void:
 
 ## Turns this frame's hits into floating numbers (a fixed ring: the oldest is
 ## reused when full) and ages them.
+## User 2026-12-03 (numbers piled up in crowds): a hit landing where a number appeared less than NUM_MERGE_T s ago
+## (within NUM_MERGE_PX, same crit kind) adds to that number instead of opening a new one. True when merged.
+const NUM_MERGE_T := 0.25
+const NUM_MERGE_PX := 14.0
+
+
+func merge_number(at: Vector2, val: float, crit: int) -> bool:
+	for j in _num_t.size():
+		if _num_t[j] >= 0.0 and _num_t[j] < NUM_MERGE_T and _num_crit[j] == crit \
+				and absf(_num_pos[j].x - at.x) <= NUM_MERGE_PX and absf(_num_pos[j].y - at.y) <= NUM_MERGE_PX:
+			_num_val[j] += val
+			return true
+	return false
+
+
 func _step_damage_numbers(dt: float) -> void:
 	for i in _num_t.size():
 		if _num_t[i] >= 0.0:
@@ -3459,6 +3488,9 @@ func _step_damage_numbers(dt: float) -> void:
 			_add_fx(String(_crit_cfg.sprite), String(_crit_cfg.get("anim", "c")), _sprite_scale * float(_crit_cfg.get("scale", 1.0)),
 				0.0, -1.0, enemies.hit_pos[k] + Vector2(0, 6))
 		if _num_t.is_empty():   # no number slots (a headless test run)
+			continue
+		var crit_k: int = enemies.hit_crit[k] if k < enemies.hit_crit.size() else 0
+		if merge_number(enemies.hit_pos[k], enemies.hit_val[k], crit_k):
 			continue
 		_num_pos[_num_next] = enemies.hit_pos[k] + Vector2(rng.randf_range(-6.0, 6.0), 0.0)
 		_num_val[_num_next] = enemies.hit_val[k]
@@ -3566,154 +3598,40 @@ func _step_traps(dt: float) -> void:
 			i += 1
 
 
-## Dây thép: each wire cuts a monster touching it (once per rehit s per monster), on_hit statuses with it; it snaps
-## after its cuts or its life.
+## Wires, lobs and the drawn arrow live in RunThrows (plan B1): these keep the names the rest of the run and the
+## tests call.
+const WIRE_SET_TIME := RunThrows.WIRE_SET_TIME
+var _throws_obj: RunThrows
+
+
+func _throws() -> RunThrows:
+	if _throws_obj == null:
+		_throws_obj = RunThrows.new(self)
+	return _throws_obj
+
+
 func _step_wires(dt: float) -> void:
-	var i := 0
-	while i < _wires.size():
-		var w: Dictionary = _wires[i]
-		w["t"] = float(w["t"]) + dt
-		w["life"] = float(w["life"]) - dt
-		var a: Vector2 = w["a"]
-		var b: Vector2 = w["b"]
-		var cd: Dictionary = w["cd"]
-		for key: Variant in cd.keys():
-			cd[key] = float(cd[key]) - dt
-			if float(cd[key]) <= 0.0:
-				cd.erase(key)
-		if float(w["t"]) >= WIRE_SET_TIME:   # armed once the stakes are in
-			for e in enemies.living_within((a + b) * 0.5, a.distance_to(b) * 0.5 + 24.0):
-				var p := enemies.center_of(e)
-				var on := Geometry2D.get_closest_point_to_segment(p, a, b)
-				if p.distance_to(on) > WIRE_REACH or cd.has(enemies.uid[e]) or int(w["cuts"]) <= 0:
-					continue
-				cd[enemies.uid[e]] = float(w["rehit"])
-				w["cuts"] = int(w["cuts"]) - 1
-				enemies.hit_circle(p, 2.0, float(w["dmg"]), float(w["kb"]), String(w["sid"]), on_hit(String(w["sid"])))
-		if float(w["life"]) <= 0.0 or int(w["cuts"]) <= 0:
-			_wires.remove_at(i)
-		else:
-			i += 1
-
-
-const WIRE_SET_TIME := 0.25   # the stakes' "set" animation
-const WIRE_REACH := 12.0      # how close to the wire a monster's centre must come to be cut
-
-
-## Wires: two stakes and a taut steel line between their coils, glinting; the line shivers in its last second.
-func _step_lobs(dt: float) -> void:
-	var k := 0
-	while k < _lobs.size():
-		var l: Dictionary = _lobs[k]
-		l["t"] = float(l["t"]) + dt
-		if float(l["t"]) >= float(l["flight"]) + float(l["fuse"]):
-			_add_fx(String(l["sprite"]), String(l["anim"]), float(l["sc"]), float(l["dmg"]), -1.0, l["to"], String(l["sid"]), float(l["kb"]))
-			_lobs.remove_at(k)
-			continue
-		k += 1
-
-
-## The bomb in its arc (a shadow under it on the ground), then fizzing where it landed, with one small bounce.
-func _draw_lobs() -> void:
-	for l: Dictionary in _lobs:
-		var sh: SpriteSheet = sheets.get(String(l["sprite"]))
-		if sh == null:
-			continue
-		var sc := float(l["sc"]) * float(sh.meta.get("px_scale", 1.0))
-		var t := float(l["t"])
-		var fl := float(l["flight"])
-		var to: Vector2 = l["to"]
-		if t < fl:
-			var q := t / fl
-			var ground: Vector2 = (l["from"] as Vector2).lerp(to, q)
-			draw_set_transform(ground + Vector2(0, 6), 0.0, Vector2(1.0, 0.45))
-			draw_circle(Vector2.ZERO, 5.0 + 3.0 * q, Color(0, 0, 0, 0.3))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			if sh.has_animation("fly"):
-				sh.draw(self, "fly", t, ground - Vector2(0, sin(PI * q) * float(l["height"])), sc)
-		elif sh.has_animation("fuse"):
-			var b := t - fl
-			var hop := sin(PI * clampf(b / 0.15, 0.0, 1.0)) * 6.0   # a small bounce on landing
-			sh.draw(self, "fuse", b, to - Vector2(0, hop), sc)
-
-
-func _step_beams(dt: float) -> void:
-	var k := 0
-	while k < _beams.size():
-		var b: Dictionary = _beams[k]
-		b["t"] = float(b["t"]) + dt
-		if float(b["t"]) < 0.0:   # still drawing: the shot leaves from wherever the hero is when it looses
-			b["at"] = player_pos + _hit_center
-			k += 1
-			continue
-		if not bool(b["fired"]):
-			b["fired"] = true
-			b["at"] = player_pos + _hit_center
-			b["once"] = {}
-			b["done_len"] = 0.0
-			Sfx.skill(String(b["sid"]))
-		# user 2026-12-03 ("giống chưởng, không giống tên"): a real arrow flying fast along the line, hitting each
-		# monster once as it passes (discs from where it was to where it is now)
-		var a: Vector2 = b["at"]
-		var d: Vector2 = b["dir"]
-		var reach := minf(float(b["len"]), float(b["t"]) * float(b.get("speed", 1500.0)))
-		var step := maxf(6.0, float(b["w"]))
-		var s := float(b["done_len"])
-		var trail: Dictionary = pool.get("skills", {}).get(String(b["sid"]), {}).get("fire_trail", {})
-		while s <= reach:
-			enemies.hit_circle_once(a + d * s, float(b["w"]), float(b["dmg"]), float(b["kb"]), String(b["sid"]), on_hit(String(b["sid"])), b["once"])
-			if not trail.is_empty():   # user 2026-12-03: a blazing line of fire on the ground where it flew
-				var tl := float(trail.get("time", 2.0))
-				zones.append({"kind": "burn", "pos": a + d * s, "r": float(trail.get("radius", 20.0)), "wait": 0.0, "t": tl, "life": tl,
-					"tick": 0.0, "src": String(b["sid"]), "dmg": float(b["dmg"]) * float(trail.get("damage_mul", 0.1)),
-					"zd": {"tick": 0.5, "burn": {"time": 1.0, "dps_mul": 1.0}, "flames": true, "grow": 0.2}, "seed": s * 0.37 + float(b["t"])})
-			s += step
-		b["done_len"] = s
-		if reach >= float(b["len"]) and float(b["t"]) >= float(b["len"]) / float(b.get("speed", 1500.0)) + 0.45:
-			_beams.remove_at(k)
-			continue
-		k += 1
-
-
-func _draw_beams() -> void:
-	for b: Dictionary in _beams:
-		var sh: SpriteSheet = sheets.get(String(b["sprite"]))
-		if sh == null:
-			continue
-		var sc := float(b["sc"]) * float(sh.meta.get("px_scale", 1.0))
-		var a: Vector2 = b.get("at", player_pos + _hit_center)
-		var d: Vector2 = b["dir"]
-		if float(b["t"]) < 0.0:   # the draw: the arrow nocked, turned to the target
-			draw_set_transform(a, d.angle(), Vector2.ONE)
-			sh.draw(self, "charge", sh.duration("charge") + float(b["t"]), Vector2.ZERO, sc)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			continue
-		var reach := minf(float(b["len"]), float(b["t"]) * float(b.get("speed", 1500.0)))
-		var fade := 1.0 if reach < float(b["len"]) else clampf(1.0 - (float(b["t"]) - float(b["len"]) / float(b.get("speed", 1500.0))) / 0.45, 0.0, 1.0)
-		if reach < float(b["len"]):
-			draw_set_transform(a + d * reach, d.angle(), Vector2.ONE)
-			sh.draw(self, "arrow", float(b["t"]), Vector2.ZERO, sc)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_throws().step_wires(dt)
 
 
 func _draw_wires() -> void:
-	var post: SpriteSheet = sheets.get(String(pool.get("skills", {}).get(String(_wires[0]["sid"]) if not _wires.is_empty() else "", {}).get("post_sprite", "wire-post")))
-	for w: Dictionary in _wires:
-		var a: Vector2 = w["a"]
-		var b: Vector2 = w["b"]
-		var sc := 2.0 * (float(post.meta.get("px_scale", 1.0)) if post != null else 1.0)
-		var lift := Vector2(0, -16.0)   # the coil at the top of a stake
-		var t := float(w["t"])
-		if t >= WIRE_SET_TIME:
-			var wob := Vector2(0, sin(t * 60.0) * 1.5) if float(w["life"]) < 1.0 else Vector2.ZERO
-			draw_line(a + lift, b + lift + wob, Color("4a5468"), 3.0)
-			draw_line(a + lift, b + lift + wob, Color("e8eef8"), 1.0)
-			var g := fposmod(t * 0.8, 1.0)   # a glint running along it
-			draw_circle((a + lift).lerp(b + lift, g), 2.0, Color.WHITE)
-		if post != null:
-			var anim := "set" if t < WIRE_SET_TIME else "idle"
-			post.draw(self, anim, t, a, sc)
-			post.draw(self, anim, t, b, sc)
+	_throws().draw_wires()
+
+
+func _step_lobs(dt: float) -> void:
+	_throws().step_lobs(dt)
+
+
+func _draw_lobs() -> void:
+	_throws().draw_lobs()
+
+
+func _step_beams(dt: float) -> void:
+	_throws().step_beams(dt)
+
+
+func _draw_beams() -> void:
+	_throws().draw_beams()
 
 
 ## Armed traps lie on the ground as the burst's opening frame (the cracked ring), blinking in their last second.

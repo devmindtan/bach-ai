@@ -110,6 +110,8 @@ static func apply(run) -> void:
 			run.toggle_debug_overlay.call_deferred()
 		elif a.begins_with("--sim-steps="):
 			run.sim_steps = maxi(1, int(a.get_slice("=", 1)))
+		elif a.begins_with("--skill-dps="):   # balance: tools/skill_dps.py
+			run.skill_dps = float(a.get_slice("=", 1))
 		elif a.begins_with("--bench="):
 			run.bench = maxi(1, int(a.get_slice("=", 1)))
 			run.demo = true

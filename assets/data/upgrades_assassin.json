@@ -512,7 +512,7 @@
       "sprite": "knife-a",
       "cast": "projectile",
       "anim_prefix": "fly_",
-      "damage_mul": 0.75,
+      "damage_mul": 0.497,
       "size_mul": 1.0,
       "cooldown": 0.55,
       "speed": 560.0,
@@ -608,7 +608,8 @@
         "confuse": {
           "time": 1.5
         }
-      }
+      },
+      "utility": true
     },
     "blade_ring": {
       "sprite": "blade-orbit-i",
@@ -621,7 +622,7 @@
       ],
       "cast": "orbit",
       "anim": "spin",
-      "damage_mul": 0.5,
+      "damage_mul": 1.834,
       "size_mul": 1.8,
       "cooldown": 6.0,
       "duration": [
@@ -693,7 +694,7 @@
       "cast": "projectile",
       "anim_prefix": "fly_",
       "impact": "impact",
-      "damage_mul": 0.9,
+      "damage_mul": 0.551,
       "size_mul": 1.0,
       "cooldown": 2.6,
       "speed": 420.0,
@@ -737,7 +738,7 @@
       "cast": "crowd",
       "crowd_radius": 60.0,
       "anim": "burst",
-      "damage_mul": 0.5,
+      "damage_mul": 3.125,
       "size_mul": 1.0,
       "cooldown": 6.5,
       "cast_range": 300.0,
@@ -774,7 +775,7 @@
       "sprite": "throw-star",
       "cast": "projectile",
       "anim_prefix": "fly_",
-      "damage_mul": 0.6,
+      "damage_mul": 1.037,
       "size_mul": 1.0,
       "cooldown": 0.9,
       "speed": 600.0,
@@ -869,7 +870,7 @@
     "wire_trap": {
       "sprite": "steel-wire",
       "cast": "wire",
-      "damage_mul": 0.9,
+      "damage_mul": 5.625,
       "size_mul": 1.0,
       "cooldown": 5.0,
       "count": [
@@ -921,7 +922,7 @@
       "cast": "nearest",
       "at_target": true,
       "anim": "burst",
-      "damage_mul": 0.45,
+      "damage_mul": 2.812,
       "size_mul": 1.0,
       "cooldown": 3.2,
       "cast_range": 220.0,
@@ -952,7 +953,7 @@
       ],
       "cast": "rain",
       "anim": "drop",
-      "damage_mul": 0.35,
+      "damage_mul": 1.003,
       "size_mul": 1.0,
       "cooldown": 6.0,
       "duration": [
@@ -980,7 +981,7 @@
       "sprite": "curse-sigil",
       "cast": "crowd",
       "anim": "burst",
-      "damage_mul": 1.8,
+      "damage_mul": 7.102,
       "size_mul": 1.0,
       "cooldown": 5.0,
       "cast_range": 300.0,
@@ -1006,7 +1007,7 @@
       "sprite": "crow-dive",
       "cast": "nearest",
       "anim": "burst",
-      "damage_mul": 1.6,
+      "damage_mul": 2.656,
       "size_mul": 1.0,
       "cooldown": 2.2,
       "cast_range": 360.0,
