@@ -1,5 +1,5 @@
 {
-  "_doc": "Region Đầm Lầy Độc (stages 21-29, stages.json): goblins and elites make most of the stage; slimes and bats thin out early. Rates are scaled by the stage (stages.json scale). Same wave rules as stage_001. Cóc Độc (toad, hops and leaves poison pools) from 30 s; a swarm at 120 s. Hồn Đầm (bog_spirit, heals monsters around it) from 60 s: few, so the player hunts them. Nhầy Đầm (mire_slime, user 2026-12-03 \"quái chia đôi\") comes mid-stage (100-220 s) and splits into two Nhầy Con; Dơi Đầm (marsh_bat, \"quái né đạn\") takes half the late bats and sidesteps shots; a flight at 240 s.",
+  "_doc": "Region Đầm Lầy Độc (stages 21-29, stages.json): goblins and elites make most of the stage; slimes and bats thin out early. Rates are scaled by the stage (stages.json scale). Same wave rules as stage_001. Cóc Độc (toad, hops and leaves poison pools) from 30 s; a swarm at 120 s. Hồn Đầm (bog_spirit, heals monsters around it) from 60 s: few, so the player hunts them. Đỉa Mẹ (mire_slime, user 2026-12-03 \"quái chia đôi\") comes mid-stage (100-220 s) and splits into two Đỉa Con; Chuồn Chuồn Đầm (marsh_bat, \"quái né đạn\") takes half the late bats and sidesteps shots; a flight at 240 s.",
   "name": "Đầm Lầy Độc",
   "duration": 300.0,
   "waves": [

@@ -644,7 +644,7 @@ func step(delta: float, player_pos: Vector2, player_center: Vector2) -> float:
 		if confuse_t[n] > 0.0 and not stopped:   # Rối loạn: walks its random way at its own speed, not at the hero
 			vel = confuse_dir[n] * vel.length()
 		var dg: Variant = k_extra[k].get("dodge")
-		if dg is Dictionary and not stopped:   # Dơi Đầm: sidesteps a shot flying at it
+		if dg is Dictionary and not stopped:   # Chuồn Chuồn Đầm: sidesteps a shot flying at it
 			vel = _dodge_vel(n, dg, vel, delta)
 			flip[n] = 1 if confuse_dir[n].x < 0.0 else 0
 		if phase_on[n] == 1 and not stopped:
@@ -1459,12 +1459,12 @@ func hit_circle(center: Vector2, radius: float, damage: float, knockback := 90.0
 ## only mul of a hit that comes at it from the front, i.e. from the hero's side (the push [param kb] points away from
 ## the hero within half_angle_deg). A hit with no push (bleed, burn, poison ticks) and hits from the side or the back
 ## land in full. 1.0 for every other monster.
-## Shots in flight this step, set by the run: [[position, velocity], ...] (Dơi Đầm reads them to dodge).
+## Shots in flight this step, set by the run: [[position, velocity], ...] (Chuồn Chuồn Đầm reads them to dodge).
 var threats: Array = []
 var _dodge := {}   # uid -> [seconds left in the sidestep, cooldown, direction]
 
 
-## Dơi Đầm (user 2026-12-03, "quái né đạn"): when a shot within dodge.range is flying at it (its line passes within
+## Chuồn Chuồn Đầm (user 2026-12-03, "quái né đạn"): when a shot within dodge.range is flying at it (its line passes within
 ## 18 px of the body), it sidesteps square to the shot at dodge.speed for dodge.time, then waits dodge.cooldown.
 func _dodge_vel(n: int, dg: Dictionary, vel: Vector2, delta: float) -> Vector2:
 	var st: Array = _dodge.get(uid[n], [0.0, 0.0, Vector2.ZERO])
@@ -1568,7 +1568,7 @@ func _damage(i: int, amount: float, kb: Vector2, source := "") -> void:
 		kill_xp.append(k_xp[kind[i]])
 		kill_gold.append(float(k_extra[kind[i]].get("gold_drop", 0)))
 		kill_chest.append(1 if bool(k_extra[kind[i]].get("chest_drop", false)) else 0)
-		var ds: Variant = k_extra[kind[i]].get("death_split")   # Nhầy Đầm (user 2026-12-03): splits into small ones
+		var ds: Variant = k_extra[kind[i]].get("death_split")   # Đỉa Mẹ (user 2026-12-03): splits into small ones
 		if ds is Dictionary:
 			var into := kind_of(String((ds as Dictionary).get("into", "")))
 			for s in int((ds as Dictionary).get("count", 2)):

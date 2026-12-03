@@ -1,5 +1,5 @@
 extends RefCounted
-## User 2026-12-03 ("quái chia đôi + né đạn"): Nhầy Đầm splits into two Nhầy Con when it dies; Dơi Đầm sidesteps a
+## User 2026-12-03 ("quái chia đôi + né đạn"): Đỉa Mẹ splits into two Đỉa Con when it dies; Chuồn Chuồn Đầm sidesteps a
 ## shot flying at it and keeps still about a shot that misses its line.
 
 var failures: Array[String] = []
@@ -28,7 +28,7 @@ func test_mire_slime_splits_into_two_small_ones() -> void:
 		if e.state[i] != Enemies.DYING and e.kind_ids[e.kind[i]] == "mire_slimelet":
 			small += 1
 	if small != 2:
-		failures.append("Nhầy Đầm should leave 2 Nhầy Con, left %d" % small)
+		failures.append("Đỉa Mẹ should leave 2 Đỉa Con, left %d" % small)
 
 
 func test_marsh_bat_sidesteps_a_shot_flying_at_it() -> void:

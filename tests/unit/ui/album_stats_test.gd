@@ -24,5 +24,5 @@ func test_every_monster_lists_its_core_numbers_and_specials() -> void:
 			"%s: its behaviour has an album name" % id)
 	var guard: Array = Album.monster_facts(all["shield_goblin"]).filter(func(f: Array) -> bool: return f[0] == "Giáp")
 	_check(String(guard[0][1]) == "−75% phía trước", "shield goblin armour reads its front guard: %s" % [guard])
-	_check(Album.monster_skills(all["mire_slime"], all).contains("Nhầy Con"), "Nhầy Đầm names what it splits into")
-	_check(Album.monster_skills(all["marsh_bat"], all).to_lower().contains("né đòn"), "Dơi Đầm dodges")
+	_check(Album.monster_skills(all["mire_slime"], all).contains("Đỉa Con"), "Đỉa Mẹ names what it splits into")
+	_check(Album.monster_skills(all["marsh_bat"], all).to_lower().contains("né đòn"), "Chuồn Chuồn Đầm dodges")
