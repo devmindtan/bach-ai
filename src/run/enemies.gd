@@ -541,6 +541,34 @@ func edge_point(center: Vector2, half: Vector2, margin: float) -> Vector2:
 	return (center + p).clamp(Vector2(-arena_half, -arena_half), Vector2(arena_half, arena_half))
 
 
+## P2 (plan 2026-12-03-player-feedback, "bị vây kín không thoát được"): how many of the 4 quarters round
+## [param c] hold a living monster within [param r] px.
+func sides_blocked(c: Vector2, r: float) -> int:
+	var q := [false, false, false, false]
+	for i in count:
+		if state[i] == DYING:
+			continue
+		var off := center_of(i) - c
+		if off.length() > r:
+			continue
+		q[posmod(int(floor((off.angle() + PI * 0.25) / (PI * 0.5))), 4)] = true
+	return q.count(true)
+
+
+## Throws every plain monster within [param r] px of [param c] straight out at [param force] px/s (bosses and
+## rooted monsters hold). Returns how many moved.
+func knock_ring(c: Vector2, r: float, force: float) -> int:
+	var n := 0
+	for i in count:
+		if state[i] == DYING or k_boss[kind[i]] == 1 or has_trait(kind[i], "rooted"):
+			continue
+		var off := center_of(i) - c
+		if off.length() <= r:
+			knock[i] = (off.normalized() if off.length() > 0.1 else Vector2.RIGHT) * force
+			n += 1
+	return n
+
+
 ## Body centre of monster [param i] in the world (mirrored with the sprite).
 func center_of(i: int) -> Vector2:
 	var c := k_center[kind[i]]

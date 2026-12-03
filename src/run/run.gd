@@ -167,6 +167,7 @@ var _shard_p := PackedVector2Array()   # F3 kill bursts: position, velocity, age
 var _shard_v := PackedVector2Array()
 var _shard_t := PackedFloat32Array()
 var _shard_c := PackedColorArray()
+var _break_cd := 0.0   # P2: seconds until Thoát vây can fire again
 var hurt_edge := 0.0   # F1: the red screen edge, 1 = full, fades over hurt_feedback.edge_time
 var _rage_t := 0.0                    # seconds the "nổi giận" call still shows
 var _rage_seen := false
@@ -744,6 +745,7 @@ func _tick(dt: float) -> void:
 			_absorb_fx.remove_at(i)
 	_step_pools_hazard(dt)
 	_step_shards(dt)
+	_break_cd = maxf(0.0, _break_cd - dt)
 	hurt_edge = maxf(0.0, hurt_edge - dt / maxf(0.05, float(cfg.get("hurt_feedback", {}).get("edge_time", 0.6))))
 	_step_bleed(dt)
 	enemies.threats.clear()   # Dơi Đầm dodges the shots in flight
@@ -1069,6 +1071,7 @@ func _take_hit(amount: float, src := "monster") -> void:
 	_retaliate(taken)
 	_play_action("hurt")
 	hurt_feedback(taken)
+	break_out()
 
 
 ## F1 (plan 2026-12-03-player-feedback): a red edge on the screen, stronger the larger the share of max hp lost,
@@ -4033,3 +4036,22 @@ func opening_burst() -> void:
 		return
 	for k in n:
 		enemies.spawn(id, enemies.edge_point(player_pos, Vector2(640, 360), float(op.get("edge_margin", 40.0))))
+
+
+## P2 (plan 2026-12-03-player-feedback): Thoát vây. When a hit lands while monsters touch the hero from at least
+## min_sides of 4 sides, every plain monster within radius is thrown out (a stomp burst shows it), then it rests
+## cooldown s (run_config "break_out").
+func break_out() -> void:
+	var bo: Dictionary = cfg.get("break_out", {})
+	if bo.is_empty() or _break_cd > 0.0 or enemies == null:
+		return
+	var c := player_pos + _hit_center
+	if enemies.sides_blocked(c, float(bo.get("touch", 48.0))) < int(bo.get("min_sides", 3)):
+		return
+	_break_cd = float(bo.get("cooldown", 8.0))
+	enemies.knock_ring(c, float(bo.get("radius", 110.0)), float(bo.get("force", 520.0)))
+	shake.add(4.0)
+	Sfx.play("boss_slam")
+	_add_fx("stomp-i", "burst", _sprite_scale * 2.2, 0.0, -1.0, c)
+	wave_call = "Thoát vây!"
+	wave_call_t = 1.0

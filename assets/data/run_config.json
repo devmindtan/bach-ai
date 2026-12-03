@@ -434,5 +434,13 @@
     "edge_until": 60.0,
     "edge_margin": 40.0,
     "burst": 6
+  },
+  "break_out": {
+    "_doc": "P2 Thoát vây (plan 2026-12-03-player-feedback, players: surrounded with no way out): a hit taken while living monsters are within touch px on at least min_sides of the 4 sides throws every plain monster within radius px out at force px/s; then cooldown s.",
+    "touch": 48.0,
+    "min_sides": 3,
+    "radius": 110.0,
+    "force": 520.0,
+    "cooldown": 8.0
   }
 }
