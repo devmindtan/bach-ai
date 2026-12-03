@@ -287,6 +287,17 @@
       ]
     },
     {
+      "name": "01i9-deck-filter",
+      "spec": "design/ux/deck.md",
+      "title": "Bộ thẻ lọc theo độ hiếm (phím F): chỉ thẻ Sử thi",
+      "scene": "res://src/front/deck.tscn",
+      "frames": 30,
+      "args": [
+        "--deck-filter=epic",
+        "--deck-view=whirlwind"
+      ]
+    },
+    {
       "name": "01i3-card-tree",
       "spec": "design/ux/card-tree.md",
       "title": "Cây thẻ Chém kiếm (nút có icon + ký hiệu, Mảnh thẻ)",
@@ -561,6 +572,19 @@
         "--seed=1",
         "--sim-steps=8",
         "--god"
+      ]
+    },
+    {
+      "name": "07b-win-chart",
+      "title": "Vượt ải: tab Theo thời gian (sát thương 4 chiêu mạnh nhất mỗi 10 giây)",
+      "scene": "res://src/run/run.tscn",
+      "frames": 2400,
+      "args": [
+        "--demo",
+        "--seed=1",
+        "--sim-steps=8",
+        "--god",
+        "--end-tab=time"
       ]
     },
     {

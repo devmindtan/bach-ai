@@ -1291,7 +1291,7 @@ func _end_tabs(report: Array) -> VBoxContainer:
 	var holder := VBoxContainer.new()
 	holder.custom_minimum_size = Vector2(620, 300)
 	box.add_child(holder)
-	var views := {"dealt": "Gây ra", "taken": "Nhận vào", "heal": "Hồi máu"}
+	var views := {"dealt": "Gây ra", "taken": "Nhận vào", "heal": "Hồi máu", "time": "Theo thời gian"}
 	var show := func(which: String) -> void:
 		for ch in holder.get_children():
 			ch.queue_free()
@@ -1301,10 +1301,57 @@ func _end_tabs(report: Array) -> VBoxContainer:
 	for v: String in views:
 		var b := _button(String(views[v]), func() -> void: show.call(v))
 		b.set_meta("view", v)
-		b.custom_minimum_size = Vector2(150, 34)
+		b.custom_minimum_size = Vector2(140, 34)
 		tabs.add_child(b)
 	show.call(String(run.end_tab) if String(run.end_tab) in views else "dealt")
 	return box
+
+
+## Plan E4 (2026-12-03): damage per 10 s of the four strongest sources over the run, one line each, a legend on
+## top (which skill carries the start, which the end).
+const CHART_COLS := [Color("f2c14e"), Color("6fb7e0"), Color("e0604a"), Color("8ae05a")]
+
+
+func _damage_chart(report: Array) -> Control:
+	var v := VBoxContainer.new()
+	var top: Array = report.slice(0, 4)
+	var legend := HBoxContainer.new()
+	legend.add_theme_constant_override("separation", 14)
+	v.add_child(legend)
+	for k in top.size():
+		legend.add_child(_label("■ " + String(top[k]["name"]), 14, CHART_COLS[k]))
+	var chart := Control.new()
+	chart.custom_minimum_size = Vector2(600, 240)
+	v.add_child(chart)
+	var tl: Array = run.dmg_timeline
+	chart.draw.connect(func() -> void:
+		var r := Rect2(Vector2(30, 6), chart.size - Vector2(36, 26))
+		chart.draw_rect(r, Color(1, 1, 1, 0.05))
+		if tl.size() < 2 or top.is_empty():
+			chart.draw_string(ThemeDB.fallback_font, r.position + Vector2(10, 24), "Chưa đủ dữ liệu", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, MUTED)
+			return
+		var series := []
+		var peak := 1.0
+		for k in top.size():
+			var id := String(top[k]["id"])
+			var pts := []
+			var prev := 0.0
+			for e: Array in tl:
+				var now := float((e[1] as Dictionary).get(id, 0.0))
+				pts.append(now - prev)
+				peak = maxf(peak, now - prev)
+				prev = now
+			series.append(pts)
+		var n := tl.size()
+		for k in series.size():
+			var line := PackedVector2Array()
+			for j in n:
+				line.append(Vector2(r.position.x + r.size.x * j / float(n - 1), r.end.y - r.size.y * float(series[k][j]) / peak))
+			chart.draw_polyline(line, CHART_COLS[k], 2.0, true)
+		for m in range(0, int(float(tl[n - 1][0])) + 1, 60):   # a tick each minute
+			var x := r.position.x + r.size.x * (m / maxf(1.0, float(tl[n - 1][0])))
+			chart.draw_string(ThemeDB.fallback_font, Vector2(x - 6, r.end.y + 16), "%d:00" % (m / 60), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MUTED))
+	return v
 
 
 func _end_view(which: String, report: Array) -> Control:
@@ -1317,6 +1364,8 @@ func _end_view(which: String, report: Array) -> Control:
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			v.add_child(l)
 		return v
+	if which == "time":
+		return _damage_chart(report)
 	if which == "taken":
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 40)

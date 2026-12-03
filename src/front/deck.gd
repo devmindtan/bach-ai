@@ -42,6 +42,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--deck-view="):
 			_view = a.get_slice("=", 1)
+		if a.begins_with("--deck-filter="):   # shots: one rarity only
+			_filter = a.get_slice("=", 1)
 	if _view == "":
 		_view = String(_start[0]) if not _start.is_empty() else ""
 	_build()
@@ -92,6 +94,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_name_edit.select_all.call_deferred()
 		elif k == KEY_C:
 			_copy_deck()
+		elif k == KEY_F:
+			_next_filter()
 
 
 func _save() -> void:
@@ -123,7 +127,7 @@ func _build() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(root)
 	Journal.back_tab(root, func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE))   # "Trở lại" (web .back-tab)
-	var hint := Journal.ink("←↑↓→ chọn thẻ · Q / E chiêu / chỉ số · Enter thêm / bỏ · T cây thẻ · N đặt tên · C chép bộ · Esc về sổ", 15, Journal.PAPER)
+	var hint := Journal.ink("←↑↓→ chọn thẻ · Q / E chiêu / chỉ số · F lọc · Enter thêm / bỏ · T cây thẻ · N đặt tên · C chép bộ · Esc về sổ", 15, Journal.PAPER)
 	hint.position = Vector2(Journal.BOOK.position.x, Journal.BOOK.end.y + 14)
 	root.add_child(hint)
 	# the decks are bookmark ribbons (web screen-deck-journal)
@@ -163,6 +167,16 @@ func _build() -> void:
 			t.add_theme_color_override(k, Journal.PAPER if i == _kind else Journal.INK)
 		t.pressed.connect(func() -> void: _set_kind(i))
 		tabs.add_child(t)
+	# user 2026-12-03 (review): filter the cards by rarity, F cycles all -> common -> ... -> legendary
+	var flt := Button.new()
+	flt.text = "Lọc: %s (F)" % ("Tất cả" if _filter == "" else UiKit.RARITY_NAME.get(_filter, _filter))
+	flt.focus_mode = Control.FOCUS_NONE
+	flt.flat = true
+	flt.add_theme_font_size_override("font_size", 16)
+	for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+		flt.add_theme_color_override(k, TIER_INK.get(_filter, Journal.INK) if _filter != "" else Journal.INK_SOFT)
+	flt.pressed.connect(_next_filter)
+	tabs.add_child(flt)
 	var grid := GridContainer.new()
 	grid.columns = 5
 	grid.add_theme_constant_override("h_separation", 8)
@@ -196,7 +210,22 @@ func _list() -> Array:
 		var rank := 0 if _start.has(String(u["id"])) else int(order.get(String(u.get("rarity", "common")), 5))
 		keyed.append([rank, k, u])
 	keyed.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
-	return keyed.map(func(e: Array) -> Dictionary: return e[2])
+	var sorted: Array = keyed.map(func(e: Array) -> Dictionary: return e[2])
+	if _filter != "":
+		sorted = sorted.filter(func(u: Dictionary) -> bool: return String(u.get("rarity", "common")) == _filter)
+	return sorted
+
+
+const FILTERS := ["", "common", "rare", "epic", "legendary"]
+var _filter := ""   # "" = every rarity
+
+
+func _next_filter() -> void:
+	_filter = FILTERS[(FILTERS.find(_filter) + 1) % FILTERS.size()]
+	var l := _list()
+	if not l.is_empty() and not l.any(func(u: Dictionary) -> bool: return String(u["id"]) == _view):
+		_view = String(l[0]["id"])
+	_rebuild()
 
 
 func _set_kind(i: int) -> void:
