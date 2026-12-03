@@ -137,6 +137,7 @@ var kill_elite := PackedByteArray()   # 1 = the kill was an elite (drops a chest
 var kill_boss := PackedByteArray()
 var kill_gold := PackedFloat32Array()   # coins the kill drops (gold_drop, Yêu tinh vàng)
 var kill_chest := PackedByteArray()     # 1 = the kill drops a chest (elites, chest_drop)
+var kill_elem := PackedStringArray()    # the element of the finishing blow (F3: the death burst's colour)
 var gold_trail := PackedVector2Array()  # coins dropped by fleeing monsters this step
 var escaped := PackedVector2Array()     # where fleeing monsters escaped through their portal this step
 ## Boss landings since the last drain (positions, for the run to draw the dust).
@@ -1522,6 +1523,7 @@ func _damage(i: int, amount: float, kb: Vector2, source := "") -> void:
 		_corrode_burst(i)
 		kill_boss.append(k_boss[kind[i]])
 		kill_pos.append(pos[i])
+		kill_elem.append(String(element_of.get(source, source)))   # a status kill (burn, poison…) keeps its own name
 		kill_xp.append(k_xp[kind[i]])
 		kill_gold.append(float(k_extra[kind[i]].get("gold_drop", 0)))
 		kill_chest.append(1 if bool(k_extra[kind[i]].get("chest_drop", false)) else 0)
@@ -1781,6 +1783,7 @@ func drain_hits() -> void:
 
 ## Clears the kill buffers (call after turning them into drops).
 func drain_kills() -> void:
+	kill_elem.clear()
 	kill_gold.clear()
 	kill_chest.clear()
 	kill_pos.clear()

@@ -407,5 +407,26 @@
     "edge_per_share": 4.0,
     "edge_time": 0.6,
     "number": true
+  },
+  "kill_burst": {
+    "_doc": "F3 (plan 2026-12-03-player-feedback): a killed monster bursts into count shards flying at speed px/s for life s, coloured by the finishing blow's element (or status); at most max shards at once.",
+    "count": 6,
+    "speed": 150.0,
+    "life": 0.35,
+    "max": 300,
+    "colors": {
+      "physical": "f2e6c8",
+      "fire": "ff8a2a",
+      "burn": "ff8a2a",
+      "ice": "8fe0ff",
+      "lightning": "ffe55a",
+      "shock": "ffe55a",
+      "light": "fff3b0",
+      "holy_mark": "fff3b0",
+      "dark": "b46cff",
+      "arcane": "d38cff",
+      "poison": "8fe04a",
+      "bleed": "e0364a"
+    }
   }
 }

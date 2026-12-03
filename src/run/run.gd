@@ -163,6 +163,10 @@ var _affix_tags: Array = []
 var _absorb_fx: Array = []   # [{a, b, t}] Hấp thụ đệ tethers fading out
 var _hp_min := INF                  # lowest hp this run (the balance log)
 var _knock := Vector2.ZERO          # px/s the hero is being pushed (boss transition, shockwave), decays
+var _shard_p := PackedVector2Array()   # F3 kill bursts: position, velocity, age, colour of each shard
+var _shard_v := PackedVector2Array()
+var _shard_t := PackedFloat32Array()
+var _shard_c := PackedColorArray()
 var hurt_edge := 0.0   # F1: the red screen edge, 1 = full, fades over hurt_feedback.edge_time
 var _rage_t := 0.0                    # seconds the "nổi giận" call still shows
 var _rage_seen := false
@@ -731,6 +735,7 @@ func _tick(dt: float) -> void:
 		if float(_absorb_fx[i]["t"]) <= 0.0:
 			_absorb_fx.remove_at(i)
 	_step_pools_hazard(dt)
+	_step_shards(dt)
 	hurt_edge = maxf(0.0, hurt_edge - dt / maxf(0.05, float(cfg.get("hurt_feedback", {}).get("edge_time", 0.6))))
 	_step_bleed(dt)
 	enemies.threats.clear()   # Dơi Đầm dodges the shots in flight
@@ -3225,6 +3230,7 @@ func _draw() -> void:
 	_draw_combo()
 	_draw_charge_rings()
 	_draw_mark_reticle()
+	_draw_shards(view)
 	if Prefs.current().monster_hp:
 		_draw_monster_hp(view)
 	if Prefs.current().damage_numbers:
@@ -3925,3 +3931,55 @@ func _draw_combo() -> void:
 
 func _draw_mark_reticle() -> void:
 	_pets_mgr().draw_mark_reticle()
+
+
+## F3 (plan 2026-12-03-player-feedback): a killed monster bursts into shards in the colour of the finishing
+## blow's element (run_config.json kill_burst; status kills use the status name). Halved on Hiệu ứng "Giảm",
+## none on "Tối thiểu", and never more than kill_burst.max shards at once.
+func kill_burst(p: Vector2, elem: String) -> void:
+	var kb: Dictionary = cfg.get("kill_burst", {})
+	if kb.is_empty() or Prefs.current().vfx >= 2:
+		return
+	var n := int(kb.get("count", 6))
+	if Prefs.current().vfx == 1:
+		n = n / 2
+	n = mini(n, int(kb.get("max", 300)) - _shard_p.size())
+	var cols: Dictionary = kb.get("colors", {})
+	var col := Color(String(cols.get(elem, cols.get("physical", "f2e6c8"))))
+	var sp := float(kb.get("speed", 140.0))
+	for s in n:
+		var a := TAU * (float(s) + rng.randf() * 0.6) / maxf(1.0, n)
+		_shard_p.append(p + Vector2(0, -8))
+		_shard_v.append(Vector2.from_angle(a) * sp * (0.6 + 0.6 * rng.randf()))
+		_shard_t.append(0.0)
+		_shard_c.append(col)
+
+
+func _step_shards(dt: float) -> void:
+	var life := float(cfg.get("kill_burst", {}).get("life", 0.35))
+	var s := 0
+	while s < _shard_p.size():
+		_shard_t[s] += dt
+		if _shard_t[s] >= life:
+			_shard_p.remove_at(s)
+			_shard_v.remove_at(s)
+			_shard_t.remove_at(s)
+			_shard_c.remove_at(s)
+			continue
+		_shard_p[s] += _shard_v[s] * dt
+		_shard_v[s] *= maxf(0.0, 1.0 - 6.0 * dt)   # they fly out and slow down
+		s += 1
+
+
+func _draw_shards(view: Rect2) -> void:
+	var life := float(cfg.get("kill_burst", {}).get("life", 0.35))
+	for s in _shard_p.size():
+		if not view.has_point(_shard_p[s]):
+			continue
+		var u := _shard_t[s] / life
+		var sz := 5.0 if u < 0.5 else 3.0   # a square that shrinks, plus a short streak behind it
+		var c := _shard_c[s]
+		draw_line(_shard_p[s], _shard_p[s] - _shard_v[s] * 0.04, Color(c, 0.6 * (1.0 - u)), 2.0)
+		var r := Rect2(_shard_p[s].round() - Vector2(sz, sz) * 0.5, Vector2(sz, sz))
+		draw_rect(r.grow(1.0), Color(0.08, 0.05, 0.1, 0.8 * (1.0 - u * 0.6)))   # a dark rim: reads on grass and sand
+		draw_rect(r, Color(c, 1.0 - u * 0.6))
