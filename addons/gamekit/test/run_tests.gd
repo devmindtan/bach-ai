@@ -3,7 +3,8 @@ extends SceneTree
 ## Usage: gamekit test <game>   (or: godot --headless --path <game> -s res://addons/gamekit/test/run_tests.gd)
 ## Loads every script under res://src (a parse error fails the run), then
 ## runs every `test_*` method in every `*_test.gd` under res://tests (unit + integration),
-## prints PASS/FAIL per test and exits with code 1 on any failure.
+## prints PASS/FAIL per test and exits with code 1 on any failure. A test may await (a suite with `var tree: SceneTree`
+## gets the tree to add scenes to and wait frames on).
 ## A test stopped by a script error (bad call, out-of-range index) fails too: before, it returned early with no
 ## failures recorded and printed PASS (lesson 2026-11-23).
 
@@ -19,7 +20,10 @@ class _ScriptErrors extends Logger:
 			last = "%s (%s:%d %s)" % [rationale if rationale != "" else code, file.get_file(), line, function]
 
 
-func _init() -> void:
+## Runs from _initialize, not _init (2026-12-03): the main loop is up, so a test may be a coroutine that adds a scene
+## to [member root] and awaits frames (layout checks after the UI has laid out). A suite with a "tree" property gets
+## this SceneTree in it.
+func _initialize() -> void:
 	var files: Array[String] = []
 	_collect("res://tests", files)
 	var passed := 0
@@ -48,8 +52,10 @@ func _init() -> void:
 			if not name.begins_with("test_"):
 				continue
 			var suite: Object = script.new()
+			if "tree" in suite:
+				suite.set("tree", self)
 			var before := script_errors.count
-			suite.call(name)
+			await suite.call(name)
 			var errs: Array = (suite.get("failures") as Array).duplicate()
 			if script_errors.count > before:
 				errs.append("script error: " + script_errors.last)
