@@ -52,3 +52,26 @@ func test_in_run_settings_fit_the_screen() -> void:
 		failures.append("the in-run settings column is %.0f px tall (+%.0f frame), the screen is 720" % [h, frame])
 	col.queue_free()
 	await _frames(1)
+
+
+## User 2026-12-03 ("bị đè"): the worn tick sits 6 px above a bag cell and the bag's scroll clipped it on the first
+## row. The bag grid must sit inside the scroll with at least that much room above and to the left.
+func test_equipment_bag_keeps_room_for_the_first_row_badges() -> void:
+	var eq: Node = (load("res://src/front/equipment.tscn") as PackedScene).instantiate()
+	tree.root.add_child(eq)
+	await _frames(3)
+	var found := false
+	for sc: Node in eq.find_children("*", "ScrollContainer", true, false):
+		var grid: Array = sc.find_children("*", "GridContainer", true, false)
+		if grid.is_empty():
+			continue
+		found = true
+		var g: Control = grid[0]
+		var top := g.global_position.y - (sc as Control).global_position.y
+		var left := g.global_position.x - (sc as Control).global_position.x
+		if top < 6.0 or left < 4.0:
+			failures.append("the bag grid starts %.0f px below / %.0f px right of its scroll; the worn tick sticks out 6 / 4 px" % [top, left])
+	if not found:
+		failures.append("no bag grid found on the equipment screen")
+	eq.queue_free()
+	await _frames(1)

@@ -255,6 +255,7 @@ const TABS := [["all", "Tất cả"], ["head", "Mũ"], ["chest", "Áo"], ["legs"
 const ORDER := ["legendary", "epic", "rare", "common"]
 const MIXED := Color("f2c14e")
 const GOLD_COLOR_FALLBACK := Color("c9a65a")
+const BAG_PAD := Vector2i(6, 8)   # room for the badges that stick out of the first row / column
 const BAG_COLS := 6
 const BAG_GAP := 12
 const BAG_CELL := Vector2(64, 64)
@@ -326,7 +327,13 @@ func _bag(root: Control) -> void:
 	list.columns = BAG_COLS
 	list.add_theme_constant_override("h_separation", BAG_GAP)
 	list.add_theme_constant_override("v_separation", BAG_GAP)
-	scroll.add_child(list)
+	# user 2026-12-03 ("bị đè"): the worn tick sits 6 px above a cell's corner and the scroll clipped it (and the
+	# first row's top edge); a pad inside the scroll keeps the badges of the first row and column in view
+	var pad := MarginContainer.new()
+	pad.add_theme_constant_override("margin_top", BAG_PAD.y)
+	pad.add_theme_constant_override("margin_left", BAG_PAD.x)
+	pad.add_child(list)
+	scroll.add_child(pad)
 	for id: String in ids:
 		list.add_child(_bag_cell(id))
 	scroll.scroll_vertical = _bag_scroll
@@ -336,7 +343,7 @@ func _bag(root: Control) -> void:
 ## The bag's height on the page: the header, tabs and sort, then its rows of cells (1..2; more scroll).
 func _bag_height() -> float:
 	var rows := clampi(ceili(_bag_ids().size() / float(BAG_COLS)), 1, 2)
-	return 126.0 + rows * (BAG_CELL.y + BAG_GAP)
+	return 126.0 + BAG_PAD.y + rows * (BAG_CELL.y + BAG_GAP)
 
 
 ## Owned items the class can wear in the current tab, in the current order
