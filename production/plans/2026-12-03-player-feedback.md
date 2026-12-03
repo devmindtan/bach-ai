@@ -66,12 +66,31 @@ nhàm; kết hợp (synergy) bị khoá sau cày cuốc.
 | T2 | Bench hiệu năng 500 quái + nhiều hiệu ứng (Halls of Torment bị chê crash/giật): mục tiêu ≥ 60 fps | ổn định |
 | T3 | Test dữ liệu: mọi thẻ có mô tả khớp `on_hit`/`zone` (hiệu ứng ghi trong mô tả phải có trong dữ liệu) | mô tả đúng |
 
+## 7. Trình bày ngoài gameplay (người dùng 2026-12-03: "icon game, UI… những thứ ngoài lề cũng phải nâng cấp")
+
+Người chơi đánh giá game qua icon, ảnh cửa hàng và màn tiêu đề trước khi chơi. Mọi mục thiết kế lại đi theo skill
+`ui-redesign`: tham khảo ≥ 2 game, dựng 2–3 hướng trên `design-web/`, bạn chọn rồi mới port. Icon và logo dùng nhân vật
+minifig do bạn vẽ, không tự tạo nhân vật mới.
+
+| # | Việc | Hiện trạng → mục tiêu |
+|---|---|---|
+| V1 | Icon game: bản riêng cho 16/32/48/256 px (đầu + mũ đỏ, nền tròn) | `icon.png` là cả người hiệp sĩ, ở 32 px không còn nhận ra |
+| V2 | Favicon web, icon `.ico` cho Windows, màn khởi động (boot splash) theo màu game | đang dùng mặc định |
+| V3 | Logo chữ "BÁCH ẢI" vẽ pixel (nét, viền, bóng) thay chữ font thường ở màn tiêu đề | chữ font mịn, lệch phong cách pixel |
+| V4 | Màn tiêu đề sống động: mây/chim bay, cổng lồng đèn đung đưa, nhân vật đứng gió thổi | nền tĩnh |
+| V5 | Chuyển màn (mờ/quét) và hiệu ứng nút khi chọn (nảy nhẹ, tiếng "tách") ở mọi menu | đổi màn tức thì, nút chỉ đổi màu |
+| V6 | Một bộ font pixel có dấu tiếng Việt cho mọi màn (tiêu đề, số, nội dung) | trộn font mịn và font pixel |
+| V7 | Rà bộ icon chiêu/thẻ/vật phẩm: cùng cỡ, cùng kiểu viền, khung theo độ hiếm | icon vẽ ở nhiều đợt, viền và cỡ chưa đều |
+| V8 | Màn tải: mẹo chơi + hình nhân vật/quái; con trỏ chuột pixel; màn Credits trau chuốt | màn tải chỉ có thanh |
+| V9 | Ảnh cửa hàng (capsule, 5 ảnh chụp, GIF ngắn) từ `gamekit ui-shots` | tuỳ chọn, chỉ làm khi bạn muốn phát hành |
+
 ## Thứ tự đề xuất
 
 1. Đã chọn: quái chia đôi + né đạn → trùm 2 pha.
 2. F1–F3 (cảm giác đánh) và A1–A3 (rối mắt): người chơi chê nhiều nhất, làm nhanh.
 3. P1–P3 (nhịp trận), B1–B2 (đọc build).
-4. U1–U3, T1–T3, B3.
+4. V1–V3 (ấn tượng đầu: icon, logo), rồi U1–U3, V4–V8.
+5. T1–T3, B3; V9 tuỳ chọn.
 
 ## Nguồn
 
