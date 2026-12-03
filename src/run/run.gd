@@ -1927,135 +1927,26 @@ func _add_fx(sprite: String, anim: String, sc: float, damage: float, life := -1.
 
 
 
-# --- lasting zones (user 2026-11-18): what a skill leaves on the field -------------
+# --- lasting zones: in RunZones (run_zones.gd, plan 2026-12-03); these keep the names callers and tests use ----
+var _zones_obj: RunZones
 
-## A zone where an effect lands: its centre, radius and start come from the
-## effect sprite's own hitbox (no typed numbers), zd from the skill's "zone":
-## burn: every "tick" s puts "burn" on monsters inside for "time" s (scorch drawn);
-## pull: drags monsters inside toward the centre at "strength" px/s while the
-## effect's damaging frames play (bosses are not moved).
+
+func _zones() -> RunZones:
+	if _zones_obj == null:
+		_zones_obj = RunZones.new(self)
+	return _zones_obj
+
+
 func spawn_zone(zd: Dictionary, sheet: SpriteSheet, anim: String, sc: float, at: Vector2, src: String, dmg: float) -> void:
-	var hb := SpriteHitbox.of(sheet, anim, at, sc)
-	if hb == null:
-		return
-	var a := sheet.animation(anim)
-	var act: Array = a.get("hitbox", {}).get("active", [0, 0])
-	var start := SpriteHitbox.frame_time(a, int(act[0]))
-	var hits := SpriteHitbox.frame_time(a, int(act[1]) + 1) - start
-	var kind := String(zd.get("kind", "burn"))
-	var z := {"kind": kind, "pos": hb.center, "r": hb.radius * float(zd.get("radius_mul", 1.0)),
-		"wait": start, "t": float(zd.get("time", hits)), "life": float(zd.get("time", hits)),
-		"tick": 0.0, "src": src, "dmg": dmg, "zd": zd}
-	if kind == "smoke":   # Bom khói (user 2026-12-02): starts small and spreads out to full size over "spread" s
-		z["r_max"] = z["r"]
-		z["r0"] = float(z["r"]) * float(zd.get("grow_from", 0.35))
-		z["r"] = z["r0"]
-	if kind == "pulse":   # Bão sét (user 2026-11-22): pulses = the tier's bolt columns, evenly over the zone's time
-		var pl: Array = zd.get("pulses", [2])
-		var n := maxi(1, int(pl[clampi(int(levels.get(src, 1)) - 1, 0, pl.size() - 1)]))
-		z["every"] = float(z["life"]) / n
-		z["tick"] = float(z["every"]) * 0.5   # mid-slot: the last pulse lands before the zone ends
-		z["sheet"] = sheet
-		z["sc"] = sc
-		z["at"] = at
-	zones.append(z)
+	_zones().spawn_zone(zd, sheet, anim, sc, at, src, dmg)
 
 
 func step_zones(dt: float) -> void:
-	var k := 0
-	while k < zones.size():
-		var z: Dictionary = zones[k]
-		if float(z["wait"]) > 0.0:
-			z["wait"] = float(z["wait"]) - dt
-			k += 1
-			continue
-		z["t"] = float(z["t"]) - dt
-		if float(z["t"]) <= 0.0:
-			zones.remove_at(k)
-			continue
-		var zd: Dictionary = z["zd"]
-		var c: Vector2 = z["pos"]
-		if z["kind"] == "burn":
-			z["tick"] = float(z["tick"]) - dt
-			if float(z["tick"]) <= 0.0:
-				z["tick"] = float(zd.get("tick", 0.5))
-				for i in enemies.living_within(c, float(z["r"])):
-					enemies.apply_status(i, "burn", zd.get("burn", {"time": 1.0, "dps_mul": 0.15}), float(z["dmg"]), String(z["src"]))
-		elif z["kind"] == "poison":   # Độc vụ (design/rogue-kits.md): corrode + slow what stands in it, every tick
-			z["tick"] = float(z["tick"]) - dt
-			if float(z["tick"]) <= 0.0:
-				z["tick"] = float(zd.get("tick", 0.5))
-				for i in enemies.living_within(c, float(z["r"])):
-					enemies.apply_status(i, "poison", zd.get("poison", {"time": 1.5, "dps_mul": 0.4}), float(z["dmg"]), String(z["src"]))   # user 2026-12-02: it poisons
-					enemies.apply_status(i, "corrode", {}, float(z["dmg"]), String(z["src"]))
-					enemies.apply_status(i, "slow", zd.get("slow", {"mul": 0.6, "time": 0.7}), float(z["dmg"]), String(z["src"]))
-		elif z["kind"] == "smoke":   # Rối loạn on what stands in it (no damage); the cloud keeps spreading
-			var grow := clampf((float(z["life"]) - float(z["t"])) / maxf(0.01, float(zd.get("spread", 3.0))), 0.0, 1.0)
-			z["r"] = lerpf(float(z["r0"]), float(z["r_max"]), grow)
-			z["tick"] = float(z["tick"]) - dt
-			if float(z["tick"]) <= 0.0:
-				z["tick"] = float(zd.get("tick", 0.4))
-				for i in enemies.living_within(c, float(z["r"])):
-					enemies.apply_status(i, "confuse", zd.get("confuse", {"time": 1.5}), 0.0, String(z["src"]))
-		elif z["kind"] == "rain":   # Mưa phi tiêu: one shuriken lands every "every" s at a random spot in the zone
-			z["tick"] = float(z["tick"]) - dt
-			while float(z["tick"]) <= 0.0:
-				z["tick"] = float(z["tick"]) + float(zd.get("every", 0.1))
-				var at := c + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * float(z["r"])
-				_add_fx(String(z["sprite"]), "drop", float(z["sc"]), float(z["dmg"]), -1.0, at, String(z["src"]), float(z["kb"]))
-		elif z["kind"] == "pulse":
-			z["tick"] = float(z["tick"]) - dt
-			if float(z["tick"]) <= 0.0:
-				z["tick"] = float(z["tick"]) + float(z["every"])
-				enemies.hit_circle(c, float(z["r"]), float(z["dmg"]) * float(zd.get("damage_mul", 0.35)), 30.0,
-					String(z["src"]), on_hit(String(z["src"])))
-				Sfx.play("zap")
-		elif z["kind"] == "pull":
-			var pull := float(zd.get("strength", 60.0)) * dt
-			for i in enemies.living_within(c, float(z["r"])):
-				if enemies.k_boss[enemies.kind[i]] == 1:
-					continue
-				var d := c - enemies.center_of(i)
-				if d.length() > 2.0:
-					enemies.pos[i] += d.normalized() * minf(pull, d.length())
-		k += 1
+	_zones().step_zones(dt)
 
 
-## Burn zones drawn as scorched ground under the monsters, fading out at the end.
 func _draw_zones() -> void:
-	for z in zones:
-		if z["kind"] == "pulse" and float(z["wait"]) <= 0.0:   # the storm cloud lingers, bolts flickering
-			var ps: SpriteSheet = z["sheet"]
-			if ps.has_animation("linger"):
-				var fade_p := clampf(float(z["t"]) / 0.4, 0.0, 1.0)
-				ps.draw(self, "linger", float(z["life"]) - float(z["t"]), z["at"], float(z["sc"]), false, Color(1, 1, 1, fade_p))
-			continue
-		if not ["burn", "poison", "smoke"].has(z["kind"]) or float(z["wait"]) > 0.0:
-			continue
-		if bool(z["zd"].get("flames", false)):   # user 2026-12-03: fire has no fixed shape: drawn as rising particles
-			_draw_flames(z)
-			continue
-		var tiers: Array = z["zd"].get("sprite_tiers", [])
-		var zname := String(tiers[clampi(int(levels.get(String(z["src"]), 1)) - 1, 0, tiers.size() - 1)]) if not tiers.is_empty() \
-			else String(z["zd"].get("sprite", "scorch"))
-		var sh: SpriteSheet = sheets.get(zname)
-		if sh == null:
-			continue
-		var fade := clampf(float(z["t"]) / 0.6, 0.0, 1.0)
-		var grow := 1.0
-		if z["zd"].has("grow"):   # the arrow's fire streak swells up where it passes (no pop-in)
-			grow = clampf((float(z["life"]) - float(z["t"])) / float(z["zd"]["grow"]), 0.3, 1.0)
-		var pos: Vector2 = z["pos"]
-		sh.draw(self, "loop", clock + pos.x * 0.013 + pos.y * 0.007, pos, float(z["r"]) / (sh.frame_size.x * 0.5) * grow, false, Color(1, 1, 1, fade))
-
-
-## A patch of living fire (Phát tên xuyên trời's ground streak, user 2026-12-03: "hừng hực… mượt mà… làm gì có hình
-## dạng cố định"): soft particles rise from it, drifting sideways and shrinking, white-yellow at the base to orange
-## then red as they climb and fade; each patch has its own seed so no two flicker alike. It swells in when laid and
-## dies down over its last 0.6 s.
-func _draw_flames(z: Dictionary) -> void:
-	var life_k := clampf(float(z["t"]) / 0.6, 0.0, 1.0) * clampf((float(z["life"]) - float(z["t"])) / float(z["zd"].get("grow", 0.2)), 0.3, 1.0)
-	FlameFx.patch(self, z["pos"], float(z["r"]), float(z.get("seed", 0.0)), clock, life_k)
+	_zones().draw_zones()
 
 
 func _fx_pos(fx: Dictionary) -> Vector2:
@@ -3643,129 +3534,26 @@ func _draw_traps() -> void:
 		sheet.draw(self, "burst", 0.25, tr["pos"], float(tr["sc"]) * float(sheet.meta.get("px_scale", 1.0)))
 
 
-## Chim ưng (design/rogue-kits.md): every owned "pet" skill keeps its companion by the hero; a dive flies to its
-## target at dive_speed, rakes it (the strike fx deals the damage) and flies back.
-## The key of hawk [param k] of pet skill [param sid] in _pets (the first keeps the skill id).
+## Chim ưng's hawks live in RunPets (run_pets.gd, plan 2026-12-03); these keep the names callers and tests use.
+var _pets_obj: RunPets
+
+
+func _pets_mgr() -> RunPets:
+	if _pets_obj == null:
+		_pets_obj = RunPets.new(self)
+	return _pets_obj
+
+
 static func _pet_key(sid: String, k: int) -> String:
-	return sid if k == 0 else "%s#%d" % [sid, k]
+	return RunPets.pet_key(sid, k)
 
 
 func _step_pets(dt: float) -> void:
-	var home := player_pos + _hit_center
-	for sid: String in pool.get("skills", {}):
-		var ts: Dictionary = pool["skills"][sid]
-		if String(ts.get("cast", "")) != "pet" or int(levels.get(sid, 0)) <= 0:
-			continue
-		for k in _skill_count(sid, ts):
-			_step_pet(sid, ts, k, home, dt)
-
-
-## One hawk (user 2026-12-03, "nhiều chim thì đậu ở đâu"): each extra cast is one more hawk; they all circle high
-## above the head, evenly spaced.
-func _step_pet(sid: String, ts: Dictionary, k: int, home: Vector2, dt: float) -> void:
-		var key := _pet_key(sid, k)
-		if not _pets.has(key):
-			_pets[key] = {"pos": home + Vector2(0, -60), "state": "idle", "t": 0.0, "sprite": _skill_sprite(sid, ts)}
-		var pet: Dictionary = _pets[key]
-		pet["t"] = float(pet["t"]) + dt
-		var t := float(pet["t"])
-		# user 2026-12-03 (chose "bay lượn vòng trên cao"): no hawk sits on the hero; all of them circle high above
-		# the head, evenly spaced round the ring
-		var n := maxi(1, _skill_count(sid, ts))
-		var a := t * 1.2 + k * TAU / n
-		var perch := home + Vector2(cos(a) * 34.0, -60.0 + sin(a) * 10.0)
-		var speed := float(ts.get("dive_speed", 700.0)) * dt
-		var pos: Vector2 = pet["pos"]
-		match String(pet["state"]):
-			"wait":   # the later hawks leave a beat after the first
-				pet["delay"] = float(pet.get("delay", 0.0)) - dt
-				pos = pos.lerp(perch, minf(1.0, dt * 8.0))
-				if float(pet["delay"]) <= 0.0:
-					pet["state"] = "climb"
-			"climb":   # user 2026-12-03: it climbs high above the target first, then stoops diagonally
-				var sky: Vector2 = pet["sky"]
-				pos = pos.move_toward(sky, float(ts.get("climb_speed", 900.0)) * dt)
-				if pos.distance_to(sky) <= 6.0:
-					pet["state"] = "dive"
-			"dive":
-				var to: Vector2 = pet["target"]
-				pos = pos.move_toward(to, speed)
-				if pos.distance_to(to) <= 4.0:
-					var fx := _add_fx(String(pet["sprite"]), String(ts.get("anim", "strike")), float(pet["sc"]), float(pet["dmg"]), -1.0, to, sid, float(pet.get("kb", 140.0)))
-					if not fx.is_empty():
-						fx["effects"] = on_hit(sid)
-					pet["state"] = "back"
-			"back":
-				pos = pos.move_toward(perch, speed)
-				if pos.distance_to(perch) <= 10.0:
-					pet["state"] = "idle"
-			_:
-				pos = pos.lerp(perch, minf(1.0, dt * 8.0))
-		pet["face"] = signf((pos - (pet["pos"] as Vector2)).x) if absf((pos - (pet["pos"] as Vector2)).x) > 0.01 else float(pet.get("face", 1.0))
-		pet["pos"] = pos
-
-
-## Liên hoàn (design/rogue-kits.md): the stacks as pips in an arc over the hero, in the card level's colour
-## (I steel .. V gold); a full stack glows white.
-const COMBO_COLS := [Color("b8c4d8"), Color("6fb7e0"), Color("c38df5"), Color("e0364a"), Color("f2c14e")]
-
-
-## Khiên chấn's charge as a thin shield-blue arc round the hero, from 12 o'clock, filling as damage is stored.
-func _draw_charge_rings() -> void:
-	var k := 0
-	for sid: String in pool.get("skills", {}):
-		var f := charge_state(sid)
-		if f <= 0.0:
-			continue
-		var c := player_pos + _hit_center
-		var r := 26.0 + k * 5.0
-		draw_arc(c, r, 0.0, TAU, 40, Color(0.12, 0.18, 0.35, 0.35), 2.0)
-		draw_arc(c, r, -PI * 0.5, -PI * 0.5 + TAU * f, 40, Color(0.55, 0.75, 1.0, 0.55 + 0.45 * f), 2.5 if f < 1.0 else 3.5)
-		k += 1
-
-
-func _draw_combo() -> void:
-	if enemies == null or enemies.combo_per <= 0.0 or enemies.combo <= 0:
-		return
-	var col: Color = COMBO_COLS[clampi(int(levels.get("combo", 1)) - 1, 0, 4)]
-	var full := enemies.combo >= enemies.combo_max
-	var top := player_pos + _hit_center + Vector2(0, -44)
-	for k in enemies.combo_max:
-		var a := PI + PI * (float(k) + 0.5) / float(enemies.combo_max)
-		var p := (top + Vector2(cos(a), sin(a) * 0.5) * 22.0).round()
-		draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color(0.05, 0.03, 0.08, 0.8))
-		if k < enemies.combo:
-			draw_rect(Rect2(p - Vector2(1, 1), Vector2(2, 2)), Color.WHITE if full else col)
-
-
-func _draw_mark_reticle() -> void:
-	if _mark_sprite == "" or enemies == null or enemies.mark_uid < 0:
-		return
-	var i := enemies.index_of_uid(enemies.mark_uid)
-	var sheet: SpriteSheet = sheets.get(_mark_sprite)
-	if i < 0 or sheet == null:
-		return
-	sheet.draw(self, "mark", clock, enemies.center_of(i), _sprite_scale * float(sheet.meta.get("px_scale", 1.0)))
+	_pets_mgr().step_pets(dt)
 
 
 func _draw_pets() -> void:
-	for sid: String in _pets:
-		var pet: Dictionary = _pets[sid]
-		var sheet: SpriteSheet = sheets.get(String(pet["sprite"]))
-		if sheet == null or not sheet.has_animation("fly"):
-			continue
-		var psc := _sprite_scale * float(sheet.meta.get("px_scale", 1.0))
-		if String(pet["state"]) == "climb":   # a shadow marks where it will land
-			var tg: Vector2 = pet["target"]
-			var k := clampf(1.0 - (pet["pos"] as Vector2).distance_to(pet["sky"]) / 260.0, 0.2, 1.0)
-			draw_set_transform(tg + Vector2(0, 6), 0.0, Vector2(1.0, 0.45))
-			draw_circle(Vector2.ZERO, 6.0 + 12.0 * k, Color(0, 0, 0, 0.35 * k))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		if String(pet["state"]) == "dive" and sheet.has_animation("dive"):   # wings folded, a dart heading down
-			var tg2: Vector2 = pet["target"]
-			sheet.draw(self, "dive", float(pet["t"]), pet["pos"], psc, tg2.x < (pet["pos"] as Vector2).x)
-			continue
-		sheet.draw(self, "fly", float(pet["t"]), pet["pos"], psc, float(pet.get("face", 1.0)) < 0.0)
+	_pets_mgr().draw_pets()
 
 
 ## True while a shot of skill [param sid] is still flying (Dao hồi waits for its daggers to come back).
@@ -4092,3 +3880,16 @@ func _draw_hitboxes(view: Rect2) -> void:
 
 
 
+
+
+## Moved with the pets (run_pets.gd): Khiên chấn's charge arc, Liên hoàn's pips, Đánh dấu's reticle.
+func _draw_charge_rings() -> void:
+	_pets_mgr().draw_charge_rings()
+
+
+func _draw_combo() -> void:
+	_pets_mgr().draw_combo()
+
+
+func _draw_mark_reticle() -> void:
+	_pets_mgr().draw_mark_reticle()
