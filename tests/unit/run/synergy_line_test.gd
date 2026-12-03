@@ -47,3 +47,11 @@ func test_plain_card_has_no_line() -> void:
 	var r := _run({})
 	_check(String(r.synergy_line("plain", REACTS)[0]) == "", "a skill without statuses shows nothing")
 	r.free()
+
+
+func test_build_summary_lists_statuses_and_reactions() -> void:
+	var r := _run({"fire": 1, "venom": 1})
+	var bs: Array = r.build_summary(REACTS)
+	_check((bs[0] as Array).has("Bỏng") and (bs[0] as Array).has("Trúng độc"), "statuses: %s" % [bs[0]])
+	_check((bs[1] as Array) == ["Nổ khí độc"], "reactions: %s" % [bs[1]])
+	r.free()

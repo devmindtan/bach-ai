@@ -658,6 +658,15 @@ func show_pause() -> void:
 			grid.add_child(_owned_tile(o, info))
 	cards.add_child(info)
 	_show_owned_info(info, owned[0])
+	var bs: Array = run.build_summary(run.enemies.reactions if run.enemies != null else {})   # B2: read the build
+	var st: Array = bs[0]
+	var rs: Array = bs[1]
+	var sum := _label("Gây ra: %s" % (", ".join(st) if not st.is_empty() else "chưa có trạng thái"), 14, TEXT)
+	sum.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cards.add_child(sum)
+	var rl := _label("Phản ứng kích được: %s" % (", ".join(rs) if not rs.is_empty() else "chưa có (cần hai trạng thái hợp nhau)"), 14, MILESTONE if not rs.is_empty() else MUTED)
+	rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cards.add_child(rl)
 
 
 const OWNED_TILE := 52

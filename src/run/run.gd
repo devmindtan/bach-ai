@@ -4116,3 +4116,34 @@ func synergy_line(id: String, reacts: Dictionary) -> Array:
 
 func _status_name(s: String) -> String:
 	return String(status_defs.get(s, {}).get("name", s))
+
+
+## B2 (plan 2026-12-03-player-feedback, players: "cannot read my build mid-run"): the statuses the owned skills put
+## at their current levels, and the reactions those statuses can set off together, as [statuses, reactions]
+## (Vietnamese names). [param reacts] is statuses.json "reactions".
+func build_summary(reacts: Dictionary) -> Array:
+	var put := []
+	for sid: String in pool.get("skills", {}):
+		if int(levels.get(sid, 0)) <= 0:
+			continue
+		for e: Dictionary in on_hit(sid):
+			if e.has("status") and not put.has(String(e["status"])):
+				put.append(String(e["status"]))
+	var names := []
+	for s: String in put:
+		names.append(_status_name(s))
+	var rs := []
+	for rid: String in reacts:
+		var r: Variant = reacts[rid]
+		if rid.begins_with("_") or not r is Dictionary:
+			continue
+		var on_v: Variant = (r as Dictionary).get("on", "")
+		var ons: Array = on_v if on_v is Array else [on_v]
+		for o: String in ons:
+			var hit := false
+			for n: String in (r as Dictionary).get("needs", []):
+				if n != o and put.has(o) and put.has(n):
+					hit = true
+			if hit and not rs.has(String(r.get("name", rid))):
+				rs.append(String(r.get("name", rid)))
+	return [names, rs]
