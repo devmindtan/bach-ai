@@ -25,6 +25,7 @@ var _sheets := {}
 var _tab := 0
 var _sel := 0
 var _all := false
+var _right: VBoxContainer   # the right page column (ui_fit_test reads its width)
 var _layer: CanvasLayer
 var _cells: Array = []
 var _cls := 0   # Kỹ năng: the class shown (Z / C)
@@ -245,6 +246,7 @@ func _build() -> void:
 	right.custom_minimum_size = Vector2(RIGHT_PAGE.size.x, 0)
 	right.add_theme_constant_override("separation", 2)
 	root.add_child(right)
+	_right = right
 	if not list.is_empty():
 		_detail(right, list[_sel])
 	var foot := Journal.ink("←↑↓→ chọn · %s đổi dải%s · %s về sổ" % ["Q / E" if not UiKit.using_pad() else "LB / RB",
