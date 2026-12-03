@@ -1219,48 +1219,57 @@ func _end_side(won: bool, rr: Dictionary, total: float) -> VBoxContainer:
 			tiles.append(["essence", "+%d" % int(rr["essence"]), "Tinh hoa"])
 		if int(rr.get("shards", 0)) > 0:
 			tiles.append(["shard", "+%d" % int(rr["shards"]), "Mảnh thẻ"])
+	# user 2026-12-03 ("làm chỗ nhận được gọn lại"): the currencies on one row of small chips (icon + number, the
+	# name in the tooltip), the won gear as small chips two to a row below
+	var cur := HBoxContainer.new()
+	cur.add_theme_constant_override("separation", 5)
+	v.add_child(cur)
+	for tl in tiles:
+		var ct := _end_tile(String(tl[0]), String(tl[1]), "", PIP_EDGE, true)
+		Tip.attach(ct, String(tl[2]), String(tl[1]))
+		cur.add_child(ct)
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 6)
+	grid.add_theme_constant_override("h_separation", 5)
+	grid.add_theme_constant_override("v_separation", 5)
 	v.add_child(grid)
-	for tl in tiles:
-		grid.add_child(_end_tile(String(tl[0]), String(tl[1]), String(tl[2]), PIP_EDGE))
 	if bool(rr.get("endless_record", false)):
 		v.add_child(_label("Kỷ lục mới!", 16, BORDER))
 	# won gear joins the same two-column grid, framed in its rarity colour (user 2026-12-02: one tile per row
 	# pushed the column into the buttons); the name alone, the frame says it is gear
 	for id: String in run.won_items:
 		var d: Dictionary = run.profile.defs.get(id, {})
-		var gt := _end_tile(String(d.get("icon", id)), String(d.get("name", id)), "", RARITY.get(String(d.get("rarity", "common")), TEXT))
+		var gt := _end_tile(String(d.get("icon", id)), String(d.get("name", id)), "", RARITY.get(String(d.get("rarity", "common")), TEXT), true)
 		Tip.attach(gt, String(d.get("name", id)), String(d.get("desc", "")))
 		grid.add_child(gt)
 	return v
 
 
 ## One "Nhận được" tile: icon, value, a small caption on the right, framed in [param edge].
-func _end_tile(icon: String, value: String, caption: String, edge: Color) -> PanelContainer:
+func _end_tile(icon: String, value: String, caption: String, edge: Color, small := false) -> PanelContainer:
 	var p := PanelContainer.new()
 	var sb := _style(CARD, edge)
 	sb.set_border_width_all(1)
-	sb.content_margin_left = 8
-	sb.content_margin_right = 8
-	sb.content_margin_top = 5
-	sb.content_margin_bottom = 5
+	sb.content_margin_left = 5 if small else 8
+	sb.content_margin_right = 6 if small else 8
+	sb.content_margin_top = 2 if small else 5
+	sb.content_margin_bottom = 2 if small else 5
 	p.add_theme_stylebox_override("panel", sb)
-	p.custom_minimum_size = Vector2(157, 34)
+	p.custom_minimum_size = Vector2(0, 26) if small else Vector2(157, 34)
+	if small:
+		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
 	p.add_child(h)
 	var ic := TextureRect.new()
 	ic.texture = UiIcons.texture(icon)
-	ic.custom_minimum_size = Vector2(22, 22)
+	ic.custom_minimum_size = Vector2(18, 18) if small else Vector2(22, 22)
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(ic)
-	var val := _label(value, 16, TEXT)
+	var val := _label(value, 14 if small else 16, TEXT)
 	val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	val.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(val)
