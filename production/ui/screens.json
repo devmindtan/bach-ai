@@ -20,6 +20,14 @@
       "args": []
     },
     {
+      "name": "00d-credits",
+      "spec": "design/ux/front-end.md",
+      "title": "Ghi công (cuộn trước cổng)",
+      "scene": "res://src/front/credits.tscn",
+      "frames": 90,
+      "args": []
+    },
+    {
       "name": "00b-characters",
       "spec": "design/ux/front-end.md",
       "title": "Chọn nhân vật",

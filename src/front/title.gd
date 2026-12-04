@@ -12,6 +12,7 @@ extends Node2D
 
 const CHARACTERS_SCENE := "res://src/front/characters.tscn"
 const LOBBY_SCENE := "res://src/lobby/lobby.tscn"
+const CREDITS_SCENE := "res://src/front/credits.tscn"
 const SKY := ["1a1030", "2e1640", "4a1c48", "7a2a44", "b0443a", "e0703a", "f2a04a"]
 const RIDGES := ["8a3a48", "62283e", "421c32", "2a1224"]
 const NIGHT := Color("140a14")
@@ -30,6 +31,7 @@ const BIRDS := [[200.0, 160.0], [232.0, 176.0], [260.0, 150.0]]
 const GATE := Vector2i(232, 80)   # the gate's art-pixel origin (screen 928, 320)
 
 var _t := 0.0
+var show_name := true   # Credits (same scene behind the roll) hides the pixel name
 var _layer: CanvasLayer
 var _menu: Control
 var _name_cells: Array = []   # the pixel name, built once: [stroke cells, outline cells, drop cells]
@@ -99,7 +101,7 @@ func _draw() -> void:
 		pts.append(Vector2(size.x - ox, size.y))
 		pts.append(Vector2(-ox, size.y))
 		draw_colored_polygon(pts, col)
-	for bd: Array in BIRDS:   # a few birds gliding across, wings flapping
+	for bd: Array in (BIRDS if show_name else []):   # a few birds (not behind the credits roll) gliding across, wings flapping
 		var bx := floorf(fmod(bd[0] + _t * 50.0, size.x + 100.0) / P)
 		var by := floorf((bd[1] + sin(_t / 0.7 + bd[0]) * 6.0) / P)
 		var up := int(_t / 0.25 + bd[0]) % 2
@@ -120,7 +122,8 @@ func _draw() -> void:
 	for k in 30:   # an oval wash behind the name and the menu, fading out smoothly
 		var f := 1.0 - k / 30.0
 		_ellipse(Vector2(300, 430), Vector2(500, 300) * f, Color(NIGHT, 0.032))
-	_draw_name(Vector2(60, 250), 6.0)
+	if show_name:
+		_draw_name(Vector2(60, 250), 6.0)
 
 
 ## The Cổng ải gate of the game icon at 4x: stones, lintel, red seal keystone, flickering torches, the fire-lit mouth.
@@ -246,6 +249,7 @@ func _build() -> void:
 		items.append(["Chơi", "Tạo nhân vật đầu tiên", func() -> void: get_tree().change_scene_to_file(CHARACTERS_SCENE)])
 	items.append(["Chọn nhân vật", "", func() -> void: get_tree().change_scene_to_file(CHARACTERS_SCENE)])
 	items.append(["Cài đặt", "", func() -> void: _show_settings()])
+	items.append(["Ghi công", "", func() -> void: get_tree().change_scene_to_file(CREDITS_SCENE)])
 	items.append(["Thoát", "", func() -> void: get_tree().quit()])
 	var buttons: Array[Button] = []
 	for it: Array in items:

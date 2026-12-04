@@ -1,0 +1,75 @@
+{
+ "_doc": "Credits screen (src/front/credits.gd, plan V8). One section per block; files = the licence files in assets/credits it covers (credits_test checks every file is named).",
+ "sections": [
+  {
+   "title": "Làm game",
+   "lines": [
+    "Nguyễn Khắc Minh Tân",
+    "thiết kế, lập trình, hình vẽ nhân vật"
+   ],
+   "files": []
+  },
+  {
+   "title": "Công cụ",
+   "lines": [
+    "Godot Engine 4.7 (MIT)",
+    "Âm thanh và nhạc sinh bằng gamekit audio"
+   ],
+   "files": []
+  },
+  {
+   "title": "Chữ",
+   "lines": [
+    "VT323: The VT323 Project Authors",
+    "SIL Open Font License 1.1",
+    "DejaVu Sans: DejaVu fonts (ký hiệu phụ)"
+   ],
+   "files": [
+    "font-vt323.txt",
+    "font-dejavu-sans.txt"
+   ]
+  },
+  {
+   "title": "Icon",
+   "lines": [
+    "game-icons.net, CC BY 3.0",
+    "Lorc · Delapouite · Sbed · Skoll",
+    "Darkzaitzev · Zeromancer · Willdabeast",
+    "Faithtoken · Carl Olsen"
+   ],
+   "files": [
+    "icons-game-icons-net.txt",
+    "icons-skill-tree.txt"
+   ]
+  },
+  {
+   "title": "Nhân vật LPC (bản tuỳ chọn)",
+   "lines": [
+    "Liberated Pixel Cup, CC-BY-SA / GPL / OGA-BY",
+    "Benjamin K. Smith (BenCreating) · Bluecarrot16",
+    "Daniel Eddeland (daneeklu) · DarkwallLKE",
+    "Dr. Jamgo · Durrani",
+    "Eliza Wyatt (ElizaWy) · ElizaWy",
+    "ElizaWy; walk and down by JaidynReiman · Evert",
+    "JaidynReiman · Johannes Sjölund (wulax)",
+    "Manuel Riecke (MrBeast) · Matthew Krohn (makrohn)",
+    "Michael Whitlock (bigbeargames) · MuffinElZangano",
+    "Napsio (Vitruvian Studio) · Nila122",
+    "Pierre Vigier (pvigier) · Stephen Challener (Redshrike)",
+    "Thane Brimhall (pennomi) · TheraHedwig",
+    "Tuomo Untinen (reemax) · bluecarrot16",
+    "gr3yh47 · laetissima"
+   ],
+   "files": [
+    "CREDITS.md"
+   ]
+  },
+  {
+   "title": "Cảm ơn",
+   "lines": [
+    "Bạn đã chơi Bách Ải."
+   ],
+   "files": []
+  }
+ ]
+}

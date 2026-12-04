@@ -89,3 +89,15 @@ tên thử thách (lớn), một vạch mực đứt nét làm thanh tải với
 **Icon sảnh bằng ảnh vector (người dùng 2026-11-21).** Icon pixel 24 px trên nút sảnh trông giả; thay bằng icon SVG của
 game-icons.net (CC BY 3.0, ghi công ở `assets/credits/icons-game-icons-net.txt`), màu kem, 36–40 px, lọc mịn
 (`UiKit.with_vector_icon`). Icon thẻ trong trận vẫn là pixel art (`card-icons`).
+
+## Ghi công (plan V8, 2026-12-04)
+
+Mở từ menu tiêu đề, mục "Ghi công" (trước "Thoát"). Cảnh hoàng hôn và cổng ải của màn tiêu đề, không có chữ BÁCH ẢI;
+chữ tự cuộn lên trong một khung cắt cố định bên trái cổng (70, 70, 640×560), dòng phím ở y 680 ngoài khung nên không
+bị đè. ↑ ↓ cuộn nhanh, Esc về tiêu đề. Nội dung: `assets/data/credits.json`; `credits_test` buộc mọi file trong
+`assets/credits/` có mục tương ứng. Người dùng chọn hướng "Cuộn trước cổng" trên design-web (screen-credits-roll).
+
+### Tham khảo
+
+Nguồn, điều học và điều tránh: `design-web/games/bach-ai/specs/v8.md` mục "## Tham khảo" (bugnet, "How to design a game's
+credits sequence": Credits trình bày để người chơi muốn xem, gắn với cảnh quen của game).
