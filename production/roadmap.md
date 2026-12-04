@@ -319,6 +319,8 @@ Trước mỗi nhóm: tham khảo ≥ 2 game cùng thể loại, ghi nguồn và
   trước/sau; nghe thử loop không vấp.
 - J2. ✅ Đo 2026-11-23 (`godot … --bench=N` dưới Xvfb, pháp sư có Cầu lửa/Bão sét/Sét đánh/Băng nổ bậc V): 200 quái sim_ms avg 1,88 / p95 5,99; 500 (trần 200 quái sống) sim_ms avg 2,89 / p95 6,31. Khung hình 60–80 ms là do vẽ bằng CPU trên Xvfb, không phải mô phỏng. Ý cũ: Đo trước khi tối ưu: bench 200 / 500 quái với chiêu bậc V (fireball-v, lightning-storm-v, whirlwind-v) ở late
   game (`--bench`, `sim_ms` / `frame_ms`), trên desktop và một máy Android thật hoặc export Android.
+  Đo 2026-12-04 (`--bench=200`, Xvfb): `draw_calls_max` 1407. Thử vẽ quái theo từng loại (gom texture) ra 1517, không giảm:
+  lệnh vẽ không đến từ việc đổi texture giữa các quái, nên đã bỏ. Muốn giảm thì đo trước từng nhóm (FX, số sát thương, thanh máu).
   Ghi chú hiện trạng (kiểm 2026-11-22): đạn, hiệu ứng, số sát thương, ngọc trong `src/run/` **không phải node** (dict
   trong mảng / mảng packed), không `queue_free` trong trận; điểm nóng có thể là cấp phát Dictionary mỗi hiệu ứng và
   `remove_at` mảng. Chỉ làm pooling ở chỗ bench chỉ ra.
