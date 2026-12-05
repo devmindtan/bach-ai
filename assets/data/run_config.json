@@ -45,7 +45,8 @@
     "boss": 10
   },
   "elite": {
-    "_doc": "Every monster also exists as '<id>@elite' (waves spawn it by that name): hp, damage, size and xp multiplied; it has a gold halo and drops a chest (one extra card pick).",
+    "_doc": "Every monster also exists as '<id>@elite' (waves spawn it by that name): hp, damage, size and xp multiplied; it has a gold halo and drops a chest (one extra card pick) with chance chest_chance (user 2026-12-05: 0.15, was every elite; Săn tinh anh keeps its own sure chest).",
+    "chest_chance": 0.15,
     "hp_mul": 10.0,
     "damage_mul": 1.5,
     "scale_mul": 1.5,

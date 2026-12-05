@@ -6,6 +6,12 @@ extends RefCounted
 var run   # the Run node (untyped: its private helpers are reached by name, as BossView does)
 
 
+## An elite's chest drops when [param roll] (0..1) is under [param chance] (run_config elite.chest_chance; user
+## 2026-12-05: 15%, it was every elite).
+static func elite_chest(roll: float, chance: float) -> bool:
+	return roll < chance
+
+
 func step() -> void:
 	for p in run.enemies.gold_trail:   # Yêu tinh vàng drops coins as it runs (a trail to follow)
 		run.pickups.drop(Pickups.COIN, p, 1.0)
@@ -22,6 +28,7 @@ func step() -> void:
 	Sfx.play("kill")
 	run.count_special_kills(run.enemies.kill_pos.size())
 	var gold_chance = float(run.cfg.get("pickups", {}).get("gold_chance", 0.12))
+	var chest_chance := float(run.cfg.get("elite", {}).get("chest_chance", 1.0))
 	var heal_frac = run.heal_on_kill()   # Khát máu: elites and bosses feed the hero
 	for i in run.enemies.kill_pos.size():
 		run.kill_burst(run.enemies.kill_pos[i], run.enemies.kill_elem[i] if i < run.enemies.kill_elem.size() else "physical")
@@ -30,7 +37,7 @@ func step() -> void:
 		if run.enemies.kill_elite[i] == 1 or run.enemies.kill_boss[i] == 1:
 			run.elite_kills += 1
 			run.kill_feel(run.enemies.kill_boss[i] == 1)   # finishing an elite / boss lands with weight (plan C1)
-		if run.enemies.kill_elite[i] == 1:
+		if run.enemies.kill_elite[i] == 1 and elite_chest(run.rng.randf(), chest_chance):
 			run._drop_chest(run.enemies.kill_pos[i] + Vector2(-10, 0))
 		var ess = run.essence_drop(run.enemies.kill_elite[i] == 1, run.enemies.kill_boss[i] == 1)
 		if ess > 0:   # Tinh hoa: the skill-tree material
