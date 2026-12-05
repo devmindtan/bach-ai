@@ -11,8 +11,8 @@
   },
   "xp": {
     "base": 5.0,
-    "growth": 1.22,
-    "flat": 2.0,
+    "growth": 1.24,
+    "flat": 3.0,
     "_formula": "xp_to_next(L) = round(base * growth^(L-1) + flat * (L-1))",
     "max_levels_per_gain": 1,
     "overflow_keep": 0.5,
