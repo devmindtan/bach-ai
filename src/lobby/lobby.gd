@@ -71,6 +71,11 @@ func _ready() -> void:
 		_build_ui())
 
 
+## True when this screen lays itself out over the whole phone width (GameSettings then does not centre it).
+func full_width() -> bool:
+	return UiMode.mobile()
+
+
 func _load_class(id: String) -> void:
 	if not _classes.has(id):
 		id = _class_ids[0]

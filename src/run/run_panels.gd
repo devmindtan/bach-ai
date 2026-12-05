@@ -1604,7 +1604,7 @@ func _label(s: String, sz: int, c: Color) -> Label:
 
 func _button(s: String, cb: Callable) -> Button:
 	var b := Button.new()
-	b.text = s
+	b.text = UiMode.strip_keys(s)
 	b.custom_minimum_size = Vector2(260, 48)
 	b.add_theme_font_size_override("font_size", 20)
 	b.add_theme_stylebox_override("normal", _style(CARD))

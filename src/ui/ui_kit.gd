@@ -107,7 +107,7 @@ static func rarity_corners(c: Control, tier: String) -> void:
 
 static func label(text: String, size: int, color: Color) -> Label:
 	var l := Label.new()
-	l.text = text
+	l.text = UiMode.strip_keys(text)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_shadow_color", SHADOW)
@@ -120,7 +120,7 @@ static func label(text: String, size: int, color: Color) -> Label:
 ## hover get a white frame so the keyboard / pad position is always visible.
 static func button(text: String, cb: Callable, min_size := Vector2(0, 44), font := 18, bg := PANEL) -> Button:
 	var b := Button.new()
-	b.text = text
+	b.text = UiMode.strip_keys(text)
 	b.custom_minimum_size = min_size
 	b.focus_mode = Control.FOCUS_ALL
 	b.add_theme_font_size_override("font_size", font)
@@ -330,6 +330,8 @@ static func using_pad() -> bool:
 ## " (Esc)" with a keyboard, " (B)" with a gamepad, "" when the pad has no button for it ([param key] as in
 ## PAD_HINTS; [param pad_key] picks another pad name for the same key, e.g. the run's Esc is Start).
 static func hint(key: String, pad_key := "") -> String:
+	if UiMode.mobile():   # no keys on a phone (user 2026-12-05)
+		return ""
 	if not using_pad():
 		return " (%s)" % key.get_slice("-", 0)
 	var pad := String(PAD_HINTS.get(pad_key if pad_key != "" else key, key))

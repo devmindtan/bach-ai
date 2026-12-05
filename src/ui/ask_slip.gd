@@ -85,7 +85,7 @@ func setup(key: String, title: String, text: String, cost: String, yes: String, 
 
 func _button(text: String, red: bool) -> Button:
 	var b := Button.new()
-	b.text = text
+	b.text = UiMode.strip_keys(text)
 	b.add_theme_font_size_override("font_size", 22)
 	for st in ["normal", "hover", "focus", "pressed"]:
 		var s := StyleBoxFlat.new()

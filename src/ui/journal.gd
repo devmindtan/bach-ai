@@ -68,7 +68,7 @@ static func draw_sketch(ci: CanvasItem, r: Rect2, on := false) -> void:
 ## Ink text (no outline: the page is light).
 static func ink(s: String, sz: int, c: Color = INK) -> Label:
 	var l := Label.new()
-	l.text = s
+	l.text = UiMode.strip_keys(s)
 	l.add_theme_font_size_override("font_size", sz)
 	l.add_theme_color_override("font_color", c)
 	l.add_theme_constant_override("outline_size", 0)
@@ -125,7 +125,7 @@ static func note(title: String, text: String, sz := 18) -> RichTextLabel:
 ## The wax seal: the screen's main action.
 static func seal(text: String, size := Vector2(260, 68), font := 28) -> Button:
 	var b := Button.new()
-	b.text = text
+	b.text = UiMode.strip_keys(text)
 	b.focus_mode = Control.FOCUS_ALL
 	b.add_theme_font_size_override("font_size", font)
 	b.custom_minimum_size = size
@@ -343,7 +343,7 @@ static func back_tab(root: Control, back: Callable) -> Button:
 ## A red-ink underlined link with its key ("Chi tiết ▸ (D)", web .xlink): not focusable (the key and the mouse use it).
 static func link(text: String, sz := 20, underline := true) -> Button:
 	var b := Button.new()
-	b.text = text
+	b.text = UiMode.strip_keys(text)
 	b.focus_mode = Control.FOCUS_NONE
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

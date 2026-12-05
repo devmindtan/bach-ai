@@ -70,8 +70,13 @@ func _ready() -> void:
 		_open_detail()
 
 
+## True when this screen lays itself out over the whole phone width (the phone campaign page).
+func full_width() -> bool:
+	return UiMode.mobile() and _mode == "campaign"
+
+
 func _draw() -> void:
-	if UiMode.mobile():
+	if full_width():
 		return   # the phone screen draws in its layer (_build_mobile)
 	Journal.draw_desk(self, get_viewport_rect().size)
 	Journal.draw_book(self, Journal.BOOK)

@@ -30,3 +30,22 @@ static func camera_zoom() -> float:
 ## How much bigger the in-run HUD is drawn on a phone (1.0 on PC).
 static func hud_scale() -> float:
 	return float(_cfg().get("hud_scale", 1.0)) if mobile() else 1.0
+
+
+static var _key_re: RegEx
+static var _line_re: RegEx
+
+
+## [param text] without key hints when [param phone] (user 2026-12-05: "không hướng dẫn phím ... vì có phím đâu"):
+## " (Esc)", " (Enter)", " (Tab)", " (C)" go; a line made of key hints ("↑ ↓ chọn · Enter nhận · Esc về sổ",
+## "D / Esc đóng") becomes "". PC text is unchanged.
+static func strip_keys(text: String, phone := mobile()) -> String:
+	if not phone or text == "":
+		return text
+	if _key_re == null:
+		_key_re = RegEx.create_from_string("\\s*\\((?:Esc|Enter|Tab|[A-Z]|[A-Z] / [A-Z]|LB|RB|Start|Select)\\)")
+		_line_re = RegEx.create_from_string("(?:← →|↑ ↓|←↑↓→|\\bEsc\\b|\\bEnter\\b|\\bTab\\b|^[A-Z] / )")
+	var out := _key_re.sub(text, "", true)
+	if _line_re.search(out) != null:
+		return ""
+	return out
