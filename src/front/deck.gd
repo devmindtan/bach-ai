@@ -71,7 +71,14 @@ func _set_cards(cards: Array) -> void:
 	_save()
 
 
+## True when this screen lays itself out over the whole phone width.
+func full_width() -> bool:
+	return UiMode.mobile()
+
+
 func _draw() -> void:
+	if full_width():
+		return
 	Journal.draw_desk(self, get_viewport_rect().size)
 	Journal.draw_book(self, Journal.BOOK)
 
@@ -126,6 +133,9 @@ func _build() -> void:
 	root.size = get_viewport_rect().size
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(root)
+	if UiMode.mobile():
+		_build_mobile(root)
+		return
 	Journal.back_tab(root, func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE))   # "Trở lại" (web .back-tab)
 	var hint := Journal.ink("←↑↓→ chọn thẻ · Q / E chiêu / chỉ số · F lọc · Enter thêm / bỏ · T cây thẻ · N đặt tên · C chép bộ · Esc về sổ", 15, Journal.PAPER)
 	hint.position = Vector2(Journal.BOOK.position.x, Journal.BOOK.end.y + 14)
@@ -545,3 +555,156 @@ func _shard_stat(text: String, tip: String, font := 16) -> HBoxContainer:
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(l)
 	return row
+
+
+## The phone deck screen ("Thanh đáy", user 2026-12-05 "hoàn thiện tất cả"): deck chips, Chiêu / Chỉ số and the rarity
+## filter over big card cells (tap: view, tap again: add / remove); the deck's slots, points, the viewed card, Cây thẻ,
+## Bộ mặc định, Chép sang and a big "Dùng bộ này" on the right.
+func _build_mobile(root: Control) -> void:
+	_note = null
+	var vp := get_viewport_rect().size
+	var m := MobileKit.MARGIN
+	MobileKit.background(root, vp)
+	MobileKit.top_bar(root, vp.x, "Bộ thẻ", func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE),
+		[["shard", str(_slot.shards), "Mảnh thẻ"]], func() -> void: MobileKit.settings(root))
+	var top := MobileKit.TOP_H + 20.0
+	var decks := HBoxContainer.new()
+	decks.position = Vector2(m, top)
+	decks.add_theme_constant_override("separation", 10)
+	root.add_child(decks)
+	for i in _slot.decks.size():
+		var c := MobileKit.chip(_deck_name(i), i == _slot.deck_active, func() -> void:
+			_slot.deck_active = i
+			_save()
+			_rebuild(), 72, 28)
+		c.custom_minimum_size.x = 130
+		decks.add_child(c)
+	var kinds := HBoxContainer.new()
+	kinds.add_theme_constant_override("separation", 10)
+	for i in 2:
+		var c := MobileKit.chip(["Chiêu", "Chỉ số"][i], i == _kind, func() -> void: _set_kind(i), 72, 28)
+		c.custom_minimum_size.x = 120
+		kinds.add_child(c)
+	var flt := MobileKit.chip("Lọc: %s" % ("Tất cả" if _filter == "" else UiKit.RARITY_NAME.get(_filter, _filter)), false, _next_filter, 72, 28)
+	flt.custom_minimum_size.x = 260
+	kinds.add_child(flt)
+	var rw := 560.0
+	var lw := vp.x - 2 * m - 24 - rw
+	var y := top + 72 + 16
+	var h := vp.y - y - 24
+	var left := MobileKit.panel(root, Rect2(m, y, lw, h))
+	kinds.position = Vector2(20, 16)
+	left.add_child(kinds)
+	var sc := ScrollContainer.new()
+	sc.position = Vector2(20, 104)
+	sc.size = Vector2(lw - 40, h - 124)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.scroll_deadzone = 12
+	left.add_child(sc)
+	var grid := GridContainer.new()
+	var cs := 104.0
+	grid.columns = maxi(1, int((lw - 40 - 22 + 14) / (cs + 14)))
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	sc.add_child(grid)
+	for u: Dictionary in _list():
+		var id := String(u["id"])
+		var tier := String(u.get("rarity", "common"))
+		var in_deck := _cards().has(id) or _start.has(id)
+		var c := MobileKit.button(Rect2(), MobileKit.box(Color("2a3a2a") if in_deck else MobileKit.NODE,
+			MobileKit.GOLD if id == _view else UiKit.RARITY.get(tier, MobileKit.CHIP_RIM), 6 if id == _view else 4),
+			MobileKit.box(MobileKit.PANEL_IN, MobileKit.GOLD, 6), func() -> void:
+				if _view != id:
+					_view = id
+					_rebuild()
+					return
+				if _start.has(id):
+					return
+				var has := _cards().has(id)
+				var why := Deck.why_not_remove(_cards(), id, _start) if has else Deck.why_not_add(_cards(), _ups, id, _cfg)
+				if why == "":
+					_set_cards(Deck.remove(_cards(), id, _start) if has else _cards() + [id])
+				else:
+					_why = why
+				_rebuild())
+		c.custom_minimum_size = Vector2(cs, cs)
+		var ic := UiKit.card_icon(id, 68.0)
+		ic.position = Vector2(18, 18)
+		ic.size = Vector2(68, 68)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.add_child(ic)
+		if not _start.has(id):
+			var pt := MobileKit.label(str(Deck.cost(u, _cfg)), 26, UiKit.RARITY.get(tier, MobileKit.TEXT))
+			pt.position = Vector2(8, 2)
+			c.add_child(pt)
+		if in_deck:
+			var tick := MobileKit.label("✓", 30, Color("8ad890"))
+			tick.position = Vector2(cs - 30, 0)
+			c.add_child(tick)
+		grid.add_child(c)
+	# the deck
+	var right := MobileKit.panel(root, Rect2(vp.x - m - rw, top, rw, vp.y - top - 24))
+	var rh := right.size.y
+	_name_edit = LineEdit.new()
+	_name_edit.text = String(_slot.decks[_slot.deck_active].get("name", ""))
+	_name_edit.max_length = NAME_MAX
+	_name_edit.placeholder_text = "Bộ %d" % (_slot.deck_active + 1)
+	_name_edit.add_theme_font_size_override("font_size", 34)
+	_name_edit.add_theme_color_override("font_color", MobileKit.GOLD)
+	for st in ["normal", "focus", "read_only"]:
+		var sb := MobileKit.box(MobileKit.NODE, MobileKit.CHIP_RIM if st != "focus" else MobileKit.GOLD, 3)
+		sb.content_margin_left = 12
+		_name_edit.add_theme_stylebox_override(st, sb)
+	_name_edit.position = Vector2(24, 20)
+	_name_edit.size = Vector2(rw - 48, 64)
+	_name_edit.text_submitted.connect(func(_t: String) -> void: _keep_name())
+	_name_edit.focus_exited.connect(_keep_name)
+	right.add_child(_name_edit)
+	var body := MobileKit.scroll_list(right, Rect2(24, 96, rw - 48, rh - 96 - 24 - 104 - 12 - 72 - 12), 6)
+	for kind in ["skill", "stat"]:
+		var ids := []
+		for u: Dictionary in _ups:
+			var id := String(u["id"])
+			if String(u.get("kind", "")) == kind and (_cards().has(id) or _start.has(id)) and not ids.has(id):
+				ids.append(id)
+		var n := int(_cfg.get("skills" if kind == "skill" else "stats", 8 if kind == "skill" else 6))
+		body.add_child(MobileKit.label("%s %d/%d" % ["Chiêu" if kind == "skill" else "Chỉ số", ids.size(), n], 28, MobileKit.SOFT))
+		var row := HFlowContainer.new()
+		row.add_theme_constant_override("h_separation", 6)
+		row.add_theme_constant_override("v_separation", 6)
+		body.add_child(row)
+		for k in n:
+			var cell := Panel.new()
+			cell.custom_minimum_size = Vector2(52, 52)
+			cell.add_theme_stylebox_override("panel", MobileKit.box(MobileKit.NODE, MobileKit.CHIP_RIM, 2))
+			if k < ids.size():
+				var ic := UiKit.card_icon(String(ids[k]), 40.0)
+				ic.position = Vector2(6, 6)
+				ic.size = Vector2(40, 40)
+				cell.add_child(ic)
+			row.add_child(cell)
+	var used := Deck.points(_cards(), _ups, _cfg)
+	var budget := int(_cfg.get("budget", 0))
+	body.add_child(MobileKit.row("", "Điểm hiếm", "%d/%d" % [used, budget], MobileKit.GOLD if used <= budget else Color("ff7a6a"), 28))
+	var u := _card(_view)
+	if not u.is_empty():
+		body.add_child(MobileKit.label(String(u.get("name", _view)), 32, MobileKit.ORANGE))
+		body.add_child(MobileKit.para(String(u.get("desc", "")), rw - 80, 26))
+		if _why != "":
+			body.add_child(MobileKit.para(_why, rw - 80, 26, Color("ff7a6a")))
+			_why = ""
+	var acts := HBoxContainer.new()
+	acts.position = Vector2(24, rh - 24 - 104 - 12 - 72)
+	acts.size = Vector2(rw - 48, 72)
+	acts.add_theme_constant_override("separation", 10)
+	right.add_child(acts)
+	var card := _view
+	for a in [["Cây thẻ", func() -> void: _open_tree(card), not _trees.tree(card).is_empty()],
+			["Mặc định", _default_deck, true], ["Chép bộ", _copy_deck, true]]:
+		var b := MobileKit.action(String(a[0]), a[1], 72, 28)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.disabled = not bool(a[2])
+		acts.add_child(b)
+	MobileKit.go_button(right, Rect2(24, rh - 24 - 104, rw - 48, 104), "Dùng bộ này ▸", func() -> void:
+		_save()
+		get_tree().change_scene_to_file(LOBBY_SCENE), 44)
