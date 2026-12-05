@@ -335,20 +335,20 @@ func _draw_boss_bar(font: Font) -> void:
 	if i < 0:
 		return
 	var k: int = run.enemies.kind[i]
-	# web screen-hud-journal ?view=boss: a paper slip under the clock, the name in red ink, the phase, the bar
-	var slip := Rect2(roundf(size.x * 0.5 - 300), 70, 600, 70)   # under the top slips, clear of them
-	_slip(slip, 0.0)
-	draw_set_transform(slip.get_center(), 0.0)
-	var o := -slip.size * 0.5
+	# no paper and no backdrop (user 2026-12-05: "về như cũ", then "bỏ luôn" the dark backdrop): under the clock, the
+	# name in light text, a red bar with a bright top edge and quarter marks; kept from later: x / y, phase, rage notch
+	var w := 600.0
+	var bar := Rect2(roundf(size.x * 0.5 - w * 0.5), 104, w, 24)   # tall enough for 16 px numbers
 	var name := String(run.enemies.k_extra[k].get("name", run.enemies.kind_ids[k]))
 	var phase := String(run.enemies.phase_name(i))   # phase 2 shows its own name (design/bosses.md)
 	var enraged: bool = run.enemies.enraged(i)
 	var tail := (" · " + phase if phase != "" else "") + (" · NỔI GIẬN" if enraged else "")
-	var nw := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+	var nw := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 	var tw := font.get_string_size(tail, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-	_ink(font, Vector2(-(nw + tw) * 0.5, o.y + 28), name, 26, Journal.INK_RED)
-	_ink(font, Vector2(-(nw + tw) * 0.5 + nw, o.y + 28), tail, 18, Journal.INK_RED if enraged else Journal.INK_SOFT)
-	var bar := Rect2(o + Vector2(14, 36), Vector2(slip.size.x - 28, 24))   # tall enough for 16 px numbers
+	var nx := roundf(size.x * 0.5 - (nw + tw) * 0.5)
+	_text(font, Vector2(nx, bar.position.y - 10), name, 22)
+	_text(font, Vector2(nx + nw, bar.position.y - 10), tail, 18, Color("ff6a5a") if enraged else Color("c8c0d8"))
+	draw_rect(bar.grow(2), Color(0.05, 0.03, 0.05))   # opaque: the crowd must not show through the empty part
 	var bb := big_bar(run.enemies, i)
 	var frac := clampf(bb.x / maxf(1.0, bb.y), 0.0, 1.0)
 	if i != _trail_boss:   # a new boss: the trail starts full (bosses spawn full; a shot's --boss-hp shows the trail)
@@ -358,19 +358,18 @@ func _draw_boss_bar(font: Font) -> void:
 	var ts := trail_step(_trail, frac, _trail_hold, get_process_delta_time())
 	_trail = ts[0]
 	_trail_hold = ts[1]
-	draw_rect(bar, Journal.PAPER)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _trail, bar.size.y)), Color("e0b0a0"))   # recent damage
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), Color("8a1a18"))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _trail, bar.size.y)), Color("f2d0c0"))   # recent damage
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), Color("b0203a"))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, 4)), Color("ff6a7a"))
+	for f in [0.25, 0.75]:   # quarter marks; none at the middle, where the numbers sit
+		draw_rect(Rect2(bar.position.x + bar.size.x * f - 1, bar.position.y, 2, bar.size.y), Color(0, 0, 0, 0.6))
 	var ex: Dictionary = run.enemies.k_extra[k]
-	if ex.has("rage_at"):   # where the boss turns enraged: a gold notch over the bar
+	if ex.has("rage_at"):   # where the boss turns enraged: a gold notch on the edges (the numbers stay clear)
 		var rx := bar.position.x + bar.size.x * float(ex["rage_at"])
-		draw_rect(Rect2(rx - 2, bar.position.y - 5, 4, 8), Color("c0801a"))   # ticks on the edges only: the numbers
-		draw_rect(Rect2(rx - 2, bar.end.y - 3, 4, 8), Color("c0801a"))        # in the middle stay clear
-	draw_rect(bar, Journal.INK, false, 3.0)
+		draw_rect(Rect2(rx - 2, bar.position.y - 5, 4, 8), Color("f2c14e"))
+		draw_rect(Rect2(rx - 2, bar.end.y - 3, 4, 8), Color("f2c14e"))
 	var bmax := roundi(bb.y)
-	_centered(font, Vector2(0, _mid_baseline(font, bar.get_center().y, 16)), "%d / %d" % [mini(ceili(bb.x), bmax), bmax], 16)
-	draw_set_transform(Vector2.ZERO, 0.0)
-
+	_centered(font, Vector2(size.x * 0.5, _mid_baseline(font, bar.get_center().y, 16)), "%d / %d" % [mini(ceili(bb.x), bmax), bmax], 16)
 
 ## The class passive's icon after the hp bar: dim while it waits for its
 ## condition (Bất khuất: hp under 30%), bright with a frame while it is on.
