@@ -120,12 +120,13 @@ static func top_bar(parent: Control, w: float, title: String, back: Callable, pu
 	t.size = Vector2(0, TOP_H)
 	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	parent.add_child(t)
-	var gear := button(Rect2(w - MARGIN - 64, 16, 64, 64), box(PANEL, CHIP_RIM, 3), box(PANEL_IN, GOLD, 3), settings)
-	var gi := icon("nav_settings", 40)
-	gi.position = Vector2(12, 12)
-	gi.size = Vector2(40, 40)
-	gear.add_child(gi)
-	parent.add_child(gear)
+	if settings.is_valid():   # the settings page itself has no gear
+		var gear := button(Rect2(w - MARGIN - 64, 16, 64, 64), box(PANEL, CHIP_RIM, 3), box(PANEL_IN, GOLD, 3), settings)
+		var gi := icon("nav_settings", 40)
+		gi.position = Vector2(12, 12)
+		gi.size = Vector2(40, 40)
+		gear.add_child(gi)
+		parent.add_child(gear)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE

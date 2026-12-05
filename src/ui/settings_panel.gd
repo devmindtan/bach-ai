@@ -126,6 +126,8 @@ static func _style(bg: Color, edge: Color = GOLD.darkened(0.25)) -> StyleBoxFlat
 ## Hình ảnh và điều khiển" and the right page "Âm thanh" (volume meters), one row per option; the focused row is
 ## ink with ◂ value ▸; ← → or Enter change it, Esc calls [param on_back]. Returns a full-screen control.
 static func build_journal(on_back: Callable) -> Control:
+	if UiMode.mobile():
+		return build_mobile(on_back)
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.custom_minimum_size = Vector2(1280, 720)   # fills the screen inside a CenterContainer too
@@ -133,44 +135,10 @@ static func build_journal(on_back: Callable) -> Control:
 	root.draw.connect(func() -> void:
 		Journal.draw_desk(root, root.size)
 		Journal.draw_book(root, Journal.BOOK))
-	var p := Prefs.current()
-	var opts := [
-		["Toàn màn hình", func() -> String: return "Bật" if p.fullscreen else "Tắt",
-			func(_d: int) -> void: p.set_value("fullscreen", not p.fullscreen)],
-		["Tỉ lệ hiển thị", func() -> String:
-			var s: String = SCALE_NAMES[p.scale]
-			var k := p.current_scale()
-			var shown := ("%d" % roundi(k)) if is_equal_approx(k, roundf(k)) else ("%.2f" % k)
-			return s + (" (×%s)" % shown if p.scale == 0 else ""),
-			func(d: int) -> void: p.set_value("scale", posmod(p.scale + d, SCALE_NAMES.size()))],
-		# Notice.ask "Không hỏi lại" ticks: Luôn = every confirm shows; Bỏ qua N = N kinds skipped, change it to ask again
-		["Hỏi trước khi làm", func() -> String: return "Luôn" if p.skip_confirm.is_empty() else "Bỏ qua %d" % p.skip_confirm.size(),
-			func(_d: int) -> void: p.set_value("skip_confirm", [])],
-	]
-	if DisplayServer.is_touchscreen_available() or "--touch" in OS.get_cmdline_user_args():   # phones only (J4)
-		opts.append(["Cần điều khiển", func() -> String: return String(Prefs.TOUCH_NAMES[p.touch_stick]),
-			func(d: int) -> void: p.set_value("touch_stick", posmod(p.touch_stick + d, 3))])
-	# U2 (plan 2026-12-03-player-feedback): what the run shows, gathered on one page under "Trong trận"
-	var play := [
-		["Số sát thương", func() -> String: return String(Prefs.NUMBER_MODES[p.number_mode]),
-			func(d: int) -> void: p.set_value("number_mode", posmod(p.number_mode + d, 3))],
-		["Cỡ số", func() -> String: return String(Prefs.NUMBER_SIZES[p.number_size]),
-			func(d: int) -> void: p.set_value("number_size", posmod(p.number_size + d, 3))],
-		["Thanh máu quái", func() -> String: return "Hiện" if p.monster_hp else "Ẩn",
-			func(_d: int) -> void: p.set_value("monster_hp", not p.monster_hp)],
-		["Rung màn hình", func() -> String: return "Bật" if p.screen_shake else "Tắt",
-			func(_d: int) -> void: p.set_value("screen_shake", not p.screen_shake)],
-		["Khựng hình", func() -> String: return "Bật" if p.hitstop else "Tắt",
-			func(_d: int) -> void: p.set_value("hitstop", not p.hitstop)],
-		["Hiệu ứng", func() -> String: return String(Prefs.VFX_NAMES[p.vfx]),
-			func(d: int) -> void: p.set_value("vfx", posmod(p.vfx + d, 3))],
-		["Độ đậm hiệu ứng", func() -> String: return "%d%%" % p.vfx_opacity,
-			func(d: int) -> void: p.set_value("vfx_opacity", Prefs.next_opacity(p.vfx_opacity, d))],
-	]
-	var sound := [
-		["Nhạc", func() -> String: return "%d%%" % p.music_volume, func(d: int) -> void: p.set_value("music_volume", step_volume(p.music_volume, d)), "music_volume"],
-		["Hiệu ứng âm thanh", func() -> String: return "%d%%" % p.sfx_volume, func(d: int) -> void: p.set_value("sfx_volume", step_volume(p.sfx_volume, d)), "sfx_volume"],
-	]
+	var o3 := _options()
+	var opts: Array = o3[0]
+	var sound: Array = o3[1]
+	var play: Array = o3[2]
 	var left := VBoxContainer.new()
 	left.position = Vector2(110, 66)
 	left.custom_minimum_size = Vector2(470, 0)
@@ -227,6 +195,133 @@ static func build_journal(on_back: Callable) -> Control:
 				rows[(rows.find(r) + rows.size() - 1) % rows.size()].grab_focus())
 	rows[0].call_deferred("grab_focus")
 	return root
+
+
+## The option lists [opts, sound, play]: each row [name, value() -> String, step(d), meter key (sound only)].
+static func _options() -> Array:
+	var p := Prefs.current()
+	var opts := [
+		["Toàn màn hình", func() -> String: return "Bật" if p.fullscreen else "Tắt",
+			func(_d: int) -> void: p.set_value("fullscreen", not p.fullscreen)],
+		["Tỉ lệ hiển thị", func() -> String:
+			var s: String = SCALE_NAMES[p.scale]
+			var k := p.current_scale()
+			var shown := ("%d" % roundi(k)) if is_equal_approx(k, roundf(k)) else ("%.2f" % k)
+			return s + (" (×%s)" % shown if p.scale == 0 else ""),
+			func(d: int) -> void: p.set_value("scale", posmod(p.scale + d, SCALE_NAMES.size()))],
+		# Notice.ask "Không hỏi lại" ticks: Luôn = every confirm shows; Bỏ qua N = N kinds skipped, change it to ask again
+		["Hỏi trước khi làm", func() -> String: return "Luôn" if p.skip_confirm.is_empty() else "Bỏ qua %d" % p.skip_confirm.size(),
+			func(_d: int) -> void: p.set_value("skip_confirm", [])],
+	]
+	if DisplayServer.is_touchscreen_available() or "--touch" in OS.get_cmdline_user_args():   # phones only (J4)
+		opts.append(["Cần điều khiển", func() -> String: return String(Prefs.TOUCH_NAMES[p.touch_stick]),
+			func(d: int) -> void: p.set_value("touch_stick", posmod(p.touch_stick + d, 3))])
+	# U2 (plan 2026-12-03-player-feedback): what the run shows, gathered on one page under "Trong trận"
+	var play := [
+		["Số sát thương", func() -> String: return String(Prefs.NUMBER_MODES[p.number_mode]),
+			func(d: int) -> void: p.set_value("number_mode", posmod(p.number_mode + d, 3))],
+		["Cỡ số", func() -> String: return String(Prefs.NUMBER_SIZES[p.number_size]),
+			func(d: int) -> void: p.set_value("number_size", posmod(p.number_size + d, 3))],
+		["Thanh máu quái", func() -> String: return "Hiện" if p.monster_hp else "Ẩn",
+			func(_d: int) -> void: p.set_value("monster_hp", not p.monster_hp)],
+		["Rung màn hình", func() -> String: return "Bật" if p.screen_shake else "Tắt",
+			func(_d: int) -> void: p.set_value("screen_shake", not p.screen_shake)],
+		["Khựng hình", func() -> String: return "Bật" if p.hitstop else "Tắt",
+			func(_d: int) -> void: p.set_value("hitstop", not p.hitstop)],
+		["Hiệu ứng", func() -> String: return String(Prefs.VFX_NAMES[p.vfx]),
+			func(d: int) -> void: p.set_value("vfx", posmod(p.vfx + d, 3))],
+		["Độ đậm hiệu ứng", func() -> String: return "%d%%" % p.vfx_opacity,
+			func(d: int) -> void: p.set_value("vfx_opacity", Prefs.next_opacity(p.vfx_opacity, d))],
+	]
+	var sound := [
+		["Nhạc", func() -> String: return "%d%%" % p.music_volume, func(d: int) -> void: p.set_value("music_volume", step_volume(p.music_volume, d)), "music_volume"],
+		["Hiệu ứng âm thanh", func() -> String: return "%d%%" % p.sfx_volume, func(d: int) -> void: p.set_value("sfx_volume", step_volume(p.sfx_volume, d)), "sfx_volume"],
+	]
+	return [opts, sound, play]
+
+
+## The phone settings, direction 1 "Thanh đáy" (user 2026-12-05): a top bar with ◂, "Âm thanh" and the controls on
+## the left, "Trong trận" on the right; every row has big ◂ ▸ buttons. No window or scale rows: a phone is always
+## fullscreen and scales itself.
+static func build_mobile(on_back: Callable) -> Control:
+	var vp: Vector2 = (Engine.get_main_loop() as SceneTree).root.get_visible_rect().size
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.custom_minimum_size = vp
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	MobileKit.background(root, vp)
+	MobileKit.top_bar(root, vp.x, "Cài đặt", on_back, [], Callable())
+	var o3 := _options()
+	var opts: Array = (o3[0] as Array).filter(func(o: Array) -> bool: return String(o[0]) not in ["Toàn màn hình", "Tỉ lệ hiển thị"])
+	var m := MobileKit.MARGIN
+	var gap := 28.0
+	var pw := (vp.x - 2 * m - gap) / 2.0
+	var ph := vp.y - 124 - 36
+	var rows: Array[Button] = []
+	var lp := MobileKit.panel(root, Rect2(m, 124, pw, ph))
+	var lc := MobileKit.scroll_list(lp, Rect2(24, 16, pw - 32, ph - 32), 6)
+	lc.add_child(MobileKit.label("Âm thanh", 40, MobileKit.GOLD))
+	for o: Array in o3[1]:
+		rows.append(_mobile_row(lc, o))
+	lc.add_child(MobileKit.label("Điều khiển", 40, MobileKit.GOLD))
+	for o: Array in opts:
+		rows.append(_mobile_row(lc, o))
+	var rp := MobileKit.panel(root, Rect2(m + pw + gap, 124, pw, ph))
+	var rc := MobileKit.scroll_list(rp, Rect2(24, 16, pw - 32, ph - 32), 6)
+	rc.add_child(MobileKit.label("Trong trận", 40, MobileKit.GOLD))
+	for o: Array in o3[2]:
+		rows.append(_mobile_row(rc, o))
+	root.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev.is_action_pressed("ui_cancel"):
+			root.accept_event()
+			on_back.call())
+	for r in rows:
+		r.gui_input.connect(func(ev: InputEvent) -> void:
+			if ev.is_action_pressed("ui_cancel"):
+				r.accept_event()
+				on_back.call())
+	rows[0].call_deferred("grab_focus")
+	return root
+
+
+## One phone row: the name, then ◂ value ▸ with 80 px touch buttons; ← → step the focused row too.
+static func _mobile_row(col: VBoxContainer, o: Array) -> Button:
+	var h := HBoxContainer.new()
+	h.custom_minimum_size = Vector2(0, 88)
+	h.add_theme_constant_override("separation", 8)
+	col.add_child(h)
+	var name := MobileKit.label(String(o[0]), 32)
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(name)
+	var val := MobileKit.label("", 32, MobileKit.GOLD)
+	val.custom_minimum_size = Vector2(170, 0)
+	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	val.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var refresh := func() -> void: val.text = (o[1] as Callable).call()
+	var step := func(d: int) -> void:
+		(o[2] as Callable).call(d)
+		refresh.call()
+	var down := MobileKit.chip("◂", false, func() -> void: step.call(-1), 80, 34)
+	down.custom_minimum_size.x = 80
+	var up := MobileKit.chip("▸", false, func() -> void: step.call(1), 80, 34)
+	up.custom_minimum_size.x = 80
+	for b: Button in [down, up]:
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(down)
+	h.add_child(val)
+	h.add_child(up)
+	var rule := ColorRect.new()
+	rule.color = MobileKit.CHIP_RIM
+	rule.custom_minimum_size = Vector2(0, 2)
+	col.add_child(rule)
+	up.gui_input.connect(func(ev: InputEvent) -> void:
+		for d in [[&"ui_right", 1], [&"ui_left", -1]]:
+			if ev.is_action_pressed(d[0]):
+				up.accept_event()
+				step.call(int(d[1])))
+	refresh.call()
+	return up
 
 
 ## One option row (web .opt): the name, then the value (a meter for a volume); focused: ink with ◂ value ▸.
