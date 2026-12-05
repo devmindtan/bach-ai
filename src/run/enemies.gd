@@ -496,6 +496,7 @@ func spawn(id: String, p: Vector2) -> bool:
 	hunted[i] = 0
 	if buffed[i] == 1:
 		hp[i] *= float(boss_aura.get("hp_mul", 1.0))
+		hp_cap[i] = hp[i]   # the bar measures against the buffed hp (escorts' bars sat full, user 2026-12-05)
 	if k_elite[k] == 1 and not affix_ids.is_empty():   # every elite gets one affix
 		affix[i] = _rng.randi() % affix_ids.size()
 	slow_t[i] = 0.0

@@ -43,3 +43,14 @@ func test_boss_stages_keep_spawning_and_bosses_have_an_aura() -> void:
 			if float(w.get("t_to", 0)) > 300.0 and not String(w.get("monster", "")) in ["king_slime", "tree_boss", "toad_king"]:
 				late += 1
 		_check(late >= 2, "stage %s: escort waves after 5:00, got %d" % [n, late])
+
+
+## User 2026-12-05: "đánh boss hộ vệ ... máu không tuột", worst on the Giáp (armored) escorts. hp_cap was taken
+## before the aura multiplied hp, so an escort spawned at 160% of its cap: its bar sat full until 37% was lost.
+func test_a_buffed_monsters_bar_drops_from_the_first_hit() -> void:
+	var e := _enemies()
+	e.boss_aura = {"hp_mul": 1.6}
+	e.spawn("blob", Vector2(-300, 0))
+	_check(is_equal_approx(e.hp_cap[0], e.hp[0]), "an escort's max hp must include the aura: cap %s, hp %s" % [e.hp_cap[0], e.hp[0]])
+	e.hp[0] -= 16.0   # 10% of its 160 hp
+	_check(e.hp_frac(0) < 0.95, "after 10%% damage the bar must drop, frac %s" % e.hp_frac(0))
