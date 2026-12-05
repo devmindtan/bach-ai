@@ -72,7 +72,7 @@ func _ready() -> void:
 
 ## True when this screen lays itself out over the whole phone width (the phone campaign page).
 func full_width() -> bool:
-	return UiMode.mobile() and _mode == "campaign"
+	return UiMode.mobile()
 
 
 func _draw() -> void:
@@ -205,7 +205,7 @@ func _build() -> void:
 	root.size = get_viewport_rect().size
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(root)
-	if UiMode.mobile() and _mode == "campaign":
+	if UiMode.mobile():
 		_build_mobile(root)
 		return
 	Journal.back_tab(root, func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE))   # "Trở lại" (web .back-tab)
@@ -1006,20 +1006,34 @@ func _close_detail() -> void:
 
 ## The phone stage select, direction 1 "Thanh đáy" (design-web screen-mobile-tabbar.html?s=stage, user 2026-12-05):
 ## top bar with ◂, region chips, the region's ten stages as big squares, the detail panel with the modes, monsters,
-## rewards and "Vào trận". Endless / trials keep their own pages.
+## rewards and "Vào trận". Vô tận / Thử thách swap the left side (rules / challenge list) and the facts.
 func _build_mobile(root: Control) -> void:
 	var vp := get_viewport_rect().size
 	var m := MobileKit.MARGIN
 	MobileKit.background(root, vp)
 	var purse: Array = [["coin", str(_slot.gold), "Vàng"], ["gem", str(_slot.gems), "Đá (quay đồ)"]]
-	MobileKit.top_bar(root, vp.x, "Chọn ải", func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE), purse,
+	MobileKit.top_bar(root, vp.x, {"endless": "Vô tận", "trials": "Thử thách"}.get(_mode, "Chọn ải"), func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE), purse,
 		func() -> void: _mobile_settings(root))
 	var unlocked := _slot.unlocked(_stages.count())
+	var det_w := 576.0
+	var left_w := vp.x - 2 * m - 28 - det_w
+	var chosen: Button = null
+	if _mode == "campaign":
+		chosen = _m_campaign_left(root, left_w, unlocked)
+	elif _mode == "endless":
+		_m_endless_left(root, left_w)
+	else:
+		chosen = _m_trials_left(root, left_w)
+	_m_detail(root, det_w, unlocked, chosen)
+
+
+## The phone campaign page's left side: region chips and the region's stages as big squares.
+func _m_campaign_left(root: Control, left_w: float, unlocked: int) -> Button:
+	var vp := get_viewport_rect().size
+	var m := MobileKit.MARGIN
 	var r := _stages.region(_n)
 	var from := int(r.get("from", 1))
 	var to := int(r.get("to", 10))
-	var det_w := 576.0
-	var left_w := vp.x - 2 * m - 28 - det_w
 	# region chips
 	var regs := _stages.regions()
 	var rx := m
@@ -1084,16 +1098,88 @@ func _build_mobile(root: Control) -> void:
 		grid.add_child(b)
 		if on:
 			chosen = b
-	# detail panel
+	return chosen
+
+
+## The phone Vô tận rules on the left.
+func _m_endless_left(root: Control, left_w: float) -> void:
+	var vp := get_viewport_rect().size
+	var base := _endless.base_stage(_slot.best, _stages)
+	var p := MobileKit.panel(root, Rect2(MobileKit.MARGIN, 124, left_w, vp.y - 124 - 36))
+	var col := MobileKit.scroll_list(p, Rect2(28, 20, left_w - 40, p.size.y - 40), 14)
+	col.add_child(MobileKit.label("Sống càng lâu càng tốt", 40, MobileKit.GOLD))
+	var dur := float(_stages.load_stage(base).get("duration", 300.0))
+	for line in ["Chơi lại Ải %d (%s), không giới hạn thời gian." % [base, String(_stages.region(base).get("name", ""))],
+			"Hết %s là sang Vòng mới: quái quay lại từ đầu, máu +%d%%, sát thương +%d%% mỗi vòng." % [
+				_mmss(dur), roundi(float(_endless.data.get("cycle_hp", 1.0)) * 100),
+				roundi(float(_endless.data.get("cycle_damage", 0.25)) * 100)],
+			"Không có trùm, không tính vượt ải. Giữ vàng, Tinh hoa và Mảnh thẻ đã nhặt."]:
+		col.add_child(MobileKit.para("·  " + line, left_w - 80, 30))
+
+
+## The phone Thử thách list on the left; returns the chosen row.
+func _m_trials_left(root: Control, left_w: float) -> Button:
+	var vp := get_viewport_rect().size
+	var p := MobileKit.panel(root, Rect2(MobileKit.MARGIN, 124, left_w, vp.y - 124 - 36))
+	var col := MobileKit.scroll_list(p, Rect2(20, 20, left_w - 28, p.size.y - 40), 12)
+	col.add_child(MobileKit.para("Thắng nhận Tẩy Tủy Đan (đang có %d) để đặt lại cây kỹ năng." % _slot.pills, left_w - 80, 28, MobileKit.ORANGE))
+	var chosen: Button = null
+	for id in _challenges.ids():
+		var c := _challenges.get_def(id)
+		var open := _challenges.is_open(_slot, id)
+		var on := id == _ch
+		var wins := int(_slot.challenge_wins.get(id, 0))
+		var b := MobileKit.button(Rect2(), MobileKit.box(MobileKit.PANEL_IN if open else MobileKit.NODE, MobileKit.GOLD if on else (MobileKit.RIM if open else MobileKit.CHIP_RIM), 6 if on else 4),
+			MobileKit.box(MobileKit.PANEL_IN, MobileKit.GOLD, 6), func() -> void:
+				_ch = id
+				_rebuild())
+		b.custom_minimum_size = Vector2(0, 112)
+		var h := HBoxContainer.new()
+		h.set_anchors_preset(Control.PRESET_FULL_RECT)
+		h.offset_left = 20
+		h.offset_right = -20
+		h.add_theme_constant_override("separation", 16)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(h)
+		var ic := MobileKit.icon("pill" if open else "nav_lock", 56)
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(ic)
+		var v := VBoxContainer.new()
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(v)
+		v.add_child(MobileKit.label(String(c.get("name", id)), 34, MobileKit.GOLD if open else MobileKit.OFF))
+		var sub := ("Đã thắng %d lần" % wins) if wins > 0 else ("Chưa thắng" if open else "Mở khi vượt Ải %d" % int(c.get("unlock", 0)))
+		v.add_child(MobileKit.label(sub, 26, MobileKit.SOFT if open else MobileKit.OFF))
+		col.add_child(b)
+		if on:
+			chosen = b
+	return chosen
+
+
+## The phone detail panel on the right: heading, the mode chips, the mode's facts and "Vào trận".
+func _m_detail(root: Control, det_w: float, unlocked: int, chosen: Button) -> void:
+	var vp := get_viewport_rect().size
+	var m := MobileKit.MARGIN
 	var det := MobileKit.panel(root, Rect2(vp.x - m - det_w, 124, det_w, vp.y - 124 - 36))
 	var iw := det_w - 56
 	var h2 := HBoxContainer.new()
 	h2.position = Vector2(28, 18)
 	h2.add_theme_constant_override("separation", 20)
 	det.add_child(h2)
-	h2.add_child(MobileKit.label(("Trùm · " if _stages.is_boss(_n) else "") + "Ải %d" % _n, 52, MobileKit.GOLD))
 	var first := not _slot.won(_n)
+	var title := ("Trùm · " if _stages.is_boss(_n) else "") + "Ải %d" % _n
 	var status := "Chưa mở: qua Ải %d trước" % (_n - 1) if _n > unlocked else ("Lần đầu: thưởng đá nhiều hơn" if first else "Đã qua")
+	if _mode == "endless":
+		var eb := _endless.base_stage(_slot.best, _stages)
+		title = "Vô tận"
+		status = "Ải %d · %s" % [eb, String(_stages.region(eb).get("name", ""))]
+	elif _mode == "trials":
+		var cd := _challenges.get_def(_ch)
+		title = String(cd.get("name", _ch))
+		status = "Dựa trên Ải %d" % int(cd.get("base", 1))
+	h2.add_child(MobileKit.label(title, 52, MobileKit.GOLD))
 	var stl := MobileKit.label(status, 28, MobileKit.ORANGE)
 	stl.size_flags_vertical = Control.SIZE_SHRINK_END
 	h2.add_child(stl)
@@ -1130,15 +1216,48 @@ func _build_mobile(root: Control) -> void:
 	foes.add_theme_constant_override("separation", 8)
 	col2.add_child(foes)
 	var st := _stages.load_stage(_n)
+	var rows: Array = []
+	var go_cb := _start
+	var locked := _n > unlocked
+	if _mode == "campaign":
+		var dur := int(st.get("duration", 300))
+		var rw_first := _stages.rewards(_n, true)
+		var rw_again := _stages.rewards(_n, false)
+		rows = [["Thời gian", "%02d:%02d" % [dur / 60, dur % 60]], ["Vàng khi thắng", str(int(rw_first["gold"]))],
+			["Đá", str(int(rw_first["gems"] if first else rw_again["gems"]))]]
+	elif _mode == "endless":
+		var eb := _endless.base_stage(_slot.best, _stages)
+		st = _stages.load_stage(eb)
+		rows = [["Kỷ lục", _mmss(_slot.endless_best) if _slot.endless_best > 0.0 else "Chưa có"],
+			["Vòng mới mỗi", _mmss(float(st.get("duration", 300.0)))]]
+		locked = false
+		go_cb = func() -> void:
+			Prefs.current().challenge_target = ""
+			Prefs.current().endless_target = true
+			Sfx.play("ui_start")
+			get_tree().change_scene_to_file(RUN_SCENE)
+	else:
+		var cd := _challenges.get_def(_ch)
+		st = _challenges.build(_ch)
+		var cb := int(cd.get("base", 1))
+		var cdur := int(st.get("duration", 180))
+		var fw := int(_slot.challenge_wins.get(_ch, 0)) == 0
+		rows = [["Thời gian", "%02d:%02d" % [cdur / 60, cdur % 60]],
+			["Máu quái", "×%.2f" % (_stages.hp_mul(cb) * float(st.get("hp_mul", 1.0)))],
+			["Tẩy Tủy Đan", "+%d" % (int(_challenges.data.get("pills_first", 2)) if fw else int(_challenges.data.get("pills", 1)))]]
+		locked = not _challenges.is_open(_slot, _ch)
+		if locked:
+			h2.get_child(1).text = "Mở khi vượt Ải %d" % int(cd.get("unlock", 0))
+		go_cb = func() -> void:
+			Prefs.current().challenge_target = _ch
+			Prefs.current().endless_target = false
+			Sfx.play("ui_start")
+			get_tree().change_scene_to_file(RUN_SCENE)
 	for id: String in stage_monsters(st, _monsters).slice(0, 6):
 		var bx := _monster_box(id, true)
 		bx.custom_minimum_size = Vector2(72, 72)
 		foes.add_child(bx)
-	var dur := int(st.get("duration", 300))
-	var rw_first := _stages.rewards(_n, true)
-	var rw_again := _stages.rewards(_n, false)
-	for row in [["Thời gian", "%02d:%02d" % [dur / 60, dur % 60]], ["Vàng khi thắng", str(int(rw_first["gold"]))],
-			["Đá", str(int(rw_first["gems"] if first else rw_again["gems"]))]]:
+	for row in rows:
 		var rr := HBoxContainer.new()
 		rr.custom_minimum_size = Vector2(0, 40)
 		var k := MobileKit.label(String(row[0]), 30)
@@ -1150,8 +1269,8 @@ func _build_mobile(root: Control) -> void:
 		rule.color = MobileKit.CHIP_RIM
 		rule.custom_minimum_size = Vector2(0, 2)
 		col2.add_child(rule)
-	var go := MobileKit.go_button(det, Rect2(24, det.size.y - 24 - 112, det_w - 48, 112), "Vào trận ▸", _start, 52)
-	go.disabled = _n > unlocked
+	var go := MobileKit.go_button(det, Rect2(24, det.size.y - 24 - 112, det_w - 48, 112), "Vào trận ▸", go_cb, 52)
+	go.disabled = locked
 	if not go.disabled:
 		go.call_deferred("grab_focus")
 	elif chosen != null:
