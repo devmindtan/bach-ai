@@ -126,3 +126,19 @@ func _screen_rect(c: Control) -> Rect2:
 	for p: Vector2 in pts:
 		r = r.expand(p)
 	return r
+
+
+## User 2026-12-05: "Kinh nghiệm", "Cách đánh" lost their feet (g, y, the dot under ệ): clip_text cut them at the
+## label's box. Long names are trimmed with … by the overrun setting alone.
+func test_album_ledger_labels_keep_their_descenders() -> void:
+	var album: Node = (load("res://src/front/album.tscn") as PackedScene).instantiate()
+	tree.root.add_child(album)
+	await tree.process_frame
+	album._all = true
+	album._sel = 0
+	album._rebuild()
+	await tree.process_frame
+	for l: Node in album.find_children("*", "Label", true, false):
+		if (l as Label).clip_text and not (l as Label).text.begins_with("·"):   # the dot leader is meant to clip
+			failures.append("'%s' clips its text (descenders cut)" % (l as Label).text)
+	album.queue_free()

@@ -434,9 +434,8 @@ func _detail(v: VBoxContainer, e: Variant) -> void:
 	for f: Array in monster_facts(m):
 		var cell := Journal.ledger("", String(f[0]), String(f[1]), 19)
 		cell.custom_minimum_size = Vector2((RIGHT_PAGE.size.x - 24) / 2.0, 0)
-		var name_label: Label = cell.get_child(0).get_child(0)   # a long label shortens (…) instead of widening the page
+		var name_label: Label = cell.get_child(0).get_child(0)   # a long label shortens (…) instead of widening the page; no clip_text: it cut g / y / ệ (2026-12-05)
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		name_label.clip_text = true
 		grid.add_child(cell)
 	var skills := monster_skills(m, _monsters)
 	if skills != "":
