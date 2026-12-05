@@ -99,13 +99,22 @@ func _default_view() -> String:
 
 
 func _process(delta: float) -> void:
+	if _m_pic != null and is_instance_valid(_m_pic):
+		_m_pic.queue_redraw()
 	if _drag_lit and not get_viewport().gui_is_dragging():
 		_drag_lit = false
 		_rebuild()
 	_t += delta
 
 
+## True when this screen lays itself out over the whole phone width.
+func full_width() -> bool:
+	return UiMode.mobile()
+
+
 func _draw() -> void:
+	if full_width():
+		return
 	Journal.draw_desk(self, get_viewport_rect().size)
 	Journal.draw_book(self, Journal.BOOK)
 
@@ -143,6 +152,9 @@ func _build() -> void:
 	root.size = get_viewport_rect().size
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(root)
+	if UiMode.mobile():
+		_build_mobile(root)
+		return
 	Journal.back_tab(root, func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE))   # "Trở lại" (web .back-tab)
 	var title := Journal.ink("Trang bị", 44)
 	title.position = LEFT_PAGE.position + Vector2(0, -8)
@@ -915,3 +927,166 @@ func _unlock_lines(v: VBoxContainer, d: Dictionary, id: String) -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.add_child(l)
+
+
+## The phone equipment screen ("Thanh đáy", specs/mobile.md, user 2026-12-05 "hoàn thiện tất cả"): the hero with
+## its slots (tap one: the bag shows that slot), the bag of that slot, the chosen item with what it changes, Cường hoá
+## (one level a tap, its gold on the button) and Mặc / Bỏ ra. Same data and actions as the journal.
+func _build_mobile(root: Control) -> void:
+	var vp := get_viewport_rect().size
+	var m := MobileKit.MARGIN
+	MobileKit.background(root, vp)
+	MobileKit.top_bar(root, vp.x, "Trang bị", func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE),
+		[["coin", str(_slot_data.gold), "Vàng"]], func() -> void: MobileKit.settings(root))
+	var top := MobileKit.TOP_H + 24.0
+	var h := vp.y - top - 24.0
+	var gap := 24.0
+	var lw := 400.0
+	var rw := 500.0
+	var mw := vp.x - 2 * m - lw - rw - 2 * gap
+	# the hero and its slots
+	var left := MobileKit.panel(root, Rect2(m, top, lw, h))
+	var slots := Profile.slots_for(_cls)
+	var worn := _prof.equipped(_cls)
+	var cs := 96.0
+	var per := ceili(slots.size() / 2.0)
+	var step := minf(cs + 40.0, (h - 32.0) / float(per))
+	for k in slots.size():
+		var slot := String(slots[k])
+		var item := String(worn.get(slot, ""))
+		var rim: Color = UiKit.RARITY.get(String(_prof.defs.get(item, {}).get("rarity", "")), MobileKit.CHIP_RIM)
+		var c := MobileKit.cell(String(_prof.defs.get(item, {}).get("icon", item)) if item != "" else "", cs, rim, func() -> void:
+			_sel = slot
+			_filter = slot
+			_view = _default_view()
+			_rebuild(), slot == _sel)
+		var col := k / per
+		c.position = Vector2(20 + col * (lw - 40 - cs), 20 + (k % per) * step)
+		c.size = Vector2(cs, cs)
+		left.add_child(c)
+		var nl := MobileKit.label(String(SLOT_NAME.get(slot, slot)), 26, MobileKit.GOLD if slot == _sel else MobileKit.SOFT)
+		nl.position = c.position + Vector2(0, cs)
+		nl.size = Vector2(cs, 32)
+		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		left.add_child(nl)
+	var pic := Control.new()
+	pic.position = Vector2(20 + cs, 0)
+	pic.size = Vector2(lw - 40 - 2 * cs, h)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.draw.connect(func() -> void:
+		if _hero != null:
+			_hero.draw(pic, "idle", _t, Vector2(pic.size.x * 0.5, pic.size.y * 0.62), FrontArt.scale_of(_hero, 4.0)))
+	left.add_child(pic)
+	_m_pic = pic
+	# the bag of the chosen slot
+	var mid := MobileKit.panel(root, Rect2(m + lw + gap, top, mw, h))
+	var ids := _bag_ids()
+	var bt := MobileKit.label("Túi · %s (%d)" % [String(SLOT_NAME.get(_sel, _sel)), ids.size()], 34, MobileKit.GOLD)
+	bt.position = Vector2(24, 14)
+	mid.add_child(bt)
+	var sc := ScrollContainer.new()
+	sc.position = Vector2(24, 66)
+	sc.size = Vector2(mw - 48, h - 90)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.scroll_deadzone = 12
+	mid.add_child(sc)
+	var grid := GridContainer.new()
+	grid.columns = maxi(1, int((mw - 48 + 14) / (cs + 14)))
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	sc.add_child(grid)
+	for id: String in ids:
+		var d: Dictionary = _prof.defs.get(id, {})
+		var c := MobileKit.cell(String(d.get("icon", id)), cs, UiKit.RARITY.get(String(d.get("rarity", "common")), MobileKit.CHIP_RIM),
+			func() -> void:
+				_view = id
+				_rebuild(), id == _view)
+		if worn.values().has(id):
+			var tick := MobileKit.label("✓", 28, MobileKit.GOLD)
+			tick.position = Vector2(8, 2)
+			c.add_child(tick)
+		var plus := plus_text(id)
+		if plus != "":
+			var pl := MobileKit.label(plus, 26, MobileKit.GOLD)
+			pl.position = Vector2(cs - 46, cs - 34)
+			c.add_child(pl)
+		grid.add_child(c)
+	if ids.is_empty():
+		mid.add_child(_m_note("Chưa có món nào cho chỗ này. Quay đồ hoặc vượt ải để nhận.", Vector2(24, 70), mw - 48))
+	# the chosen item
+	var right := MobileKit.panel(root, Rect2(vp.x - m - rw, top, rw, h))
+	if _view == "" or not _prof.defs.has(_view):
+		right.add_child(_m_note("Chọn một món trong túi để xem.", Vector2(24, 24), rw - 48))
+		return
+	var d: Dictionary = _prof.defs[_view]
+	if _prof.is_new(_view):
+		_prof.mark_seen(_view)
+		Prefs.current().save_profile()
+	var rarity := String(d.get("rarity", "common"))
+	var lv := _prof.plus_of(_view)
+	var head := MobileKit.cell(String(d.get("icon", _view)), 96, UiKit.RARITY.get(rarity, MobileKit.CHIP_RIM), func() -> void: pass)
+	head.position = Vector2(24, 20)
+	head.size = Vector2(96, 96)
+	head.focus_mode = Control.FOCUS_NONE
+	right.add_child(head)
+	var nm := MobileKit.label(String(d.get("name", _view)) + ("  +%d" % lv if lv > 0 else ""), 36, MobileKit.GOLD)
+	nm.position = Vector2(138, 20)
+	nm.size = Vector2(rw - 160, 44)
+	nm.clip_text = true
+	right.add_child(nm)
+	var rl := MobileKit.label("%s · %s" % [UiKit.RARITY_NAME.get(rarity, rarity), SLOT_NAME.get(String(d.get("slot", "")), "")], 28,
+		UiKit.RARITY.get(rarity, MobileKit.SOFT))
+	rl.position = Vector2(138, 70)
+	right.add_child(rl)
+	var is_worn := String(worn.get(_sel, "")) == _view
+	var body := MobileKit.scroll_list(right, Rect2(24, 132, rw - 48, h - 132 - 24 - 96 - 12 - 80 - 12), 6)
+	body.add_child(MobileKit.para(String(d.get("desc", "")), rw - 60))
+	var subs := _prof.subs_of(_view)
+	var open_n := _prof.open_subs(_view)
+	for k in subs.size():
+		var at := int(Profile.SUB_AT[mini(k, Profile.SUB_AT.size() - 1)])
+		body.add_child(MobileKit.para("Dòng phụ %d: %s%s" % [k + 1, String(subs[k].get("desc", "")), "" if k < open_n else " (mở ở +%d)" % at],
+			rw - 60, 26, Color("8ad890") if k < open_n else MobileKit.OFF))
+	body.add_child(MobileKit.para("Đang mặc: thay đổi nếu tháo" if is_worn else "So với đang mặc:", rw - 60, 26, MobileKit.SOFT))
+	var after := worn.duplicate()
+	if is_worn:
+		after.erase(_sel)
+	else:
+		after[_sel] = _view
+	var now := _stats_with(worn)
+	var then := _stats_with(after)
+	for s in STATS:
+		var a := float(now.get(s[0], 0.0))
+		var b := float(then.get(s[0], 0.0))
+		if is_equal_approx(a, b):
+			continue
+		var better: bool = (b < a) if s[3] else (b > a)
+		body.add_child(MobileKit.row(String(STAT_ICON[s[0]]), String(s[1]), "%s → %s" % [_fmt(s[2], a), _fmt(s[2], b)],
+			Color("8ad890") if better else Color("ff7a6a"), 28))
+	var cost := _prof.enhance_cost(_view)
+	var enh := MobileKit.action(("Cường hoá +%d ▸ %d vàng" % [lv + 1, cost]) if cost > 0 else "Đã cường hoá tối đa", _enhance, 80, 30)
+	enh.position = Vector2(24, h - 24 - 96 - 12 - 80)
+	enh.size = Vector2(rw - 48, 80)
+	enh.disabled = cost <= 0
+	right.add_child(enh)
+	var prefs := Prefs.current()
+	var go := MobileKit.go_button(right, Rect2(24, h - 24 - 96, rw - 48, 96), "Bỏ ra" if is_worn else "Mặc ▸", func() -> void:
+		if is_worn:
+			_prof.unequip(_cls, _sel)
+			_note_worn(_view, false)
+		else:
+			_prof.equip(_cls, _view)
+			Sfx.play("buy")
+			_note_worn(_view, true)
+		prefs.save_profile()
+		_rebuild(), 44)
+	go.call_deferred("grab_focus")
+
+
+var _m_pic: Control
+
+
+func _m_note(text: String, at: Vector2, w: float) -> Label:
+	var l := MobileKit.para(text, w, 28, MobileKit.SOFT)
+	l.position = at
+	return l

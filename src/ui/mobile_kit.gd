@@ -221,3 +221,102 @@ static func background(parent: Control, vp: Vector2) -> void:
 	bg.size = vp
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(bg)
+
+
+## A vertical list inside [param panel] at [param r] (panel coordinates) that scrolls by touch when it is taller.
+static func scroll_list(panel: Control, r: Rect2, gap := 8) -> VBoxContainer:
+	var sc := ScrollContainer.new()
+	sc.position = r.position
+	sc.size = r.size
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.scroll_deadzone = 12   # a tap on a row is not a scroll
+	panel.add_child(sc)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", gap)
+	sc.add_child(v)
+	return v
+
+
+## A ledger row: optional icon, the name, the value right (in [param col]), a dim rule under it.
+static func row(icon_id: String, name: String, value: String, col := GOLD, font := 30) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	h.custom_minimum_size = Vector2(0, 44)
+	if icon_id != "":
+		h.add_child(icon(icon_id, 36))
+	var k := label(name, font)
+	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(k)
+	var val := label(value, font, col)
+	val.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(val)
+	v.add_child(h)
+	var rule := ColorRect.new()
+	rule.color = CHIP_RIM
+	rule.custom_minimum_size = Vector2(0, 2)
+	v.add_child(rule)
+	return v
+
+
+## Wrapped body text, [param w] wide.
+static func para(text: String, w: float, font := 28, col := TEXT) -> Label:
+	var l := label(text, font, col)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(w, 0)
+	return l
+
+
+## A chip / segment button ([param on] = gold), 64+ px high: tabs, filters, modes.
+static func chip(text: String, on: bool, cb: Callable, h := 72, font := 30, enabled := true) -> Button:
+	var b := button(Rect2(), box(RIM if on else PANEL, GOLD if on else CHIP_RIM, 3), box(PANEL_IN, GOLD, 3), cb)
+	b.text = text
+	b.custom_minimum_size = Vector2(0, h)
+	b.add_theme_font_size_override("font_size", font)
+	var fc := NODE if on else (TEXT if enabled else OFF)
+	b.add_theme_color_override("font_color", fc)
+	b.add_theme_color_override("font_disabled_color", OFF)
+	for c in ["font_hover_color", "font_focus_color", "font_pressed_color"]:
+		b.add_theme_color_override(c, fc if on else GOLD)
+	b.disabled = not enabled
+	return b
+
+
+## A second action beside the red one: lacquer with a gold rim.
+static func action(text: String, cb: Callable, h := 96, font := 34) -> Button:
+	var b := button(Rect2(), box(PANEL_IN, RIM, 4), box(PANEL_IN, GOLD, 4), cb)
+	b.text = text
+	b.custom_minimum_size = Vector2(0, h)
+	b.add_theme_font_size_override("font_size", font)
+	b.add_theme_color_override("font_disabled_color", OFF)
+	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		b.add_theme_color_override(c, GOLD)
+	return b
+
+
+## An item / icon cell, [param px] square: dark box, [param rim] frame (rarity), the icon centred.
+static func cell(icon_id: String, px: float, rim: Color, cb: Callable, on := false) -> Button:
+	var b := button(Rect2(), box(PANEL_IN if on else NODE, GOLD if on else rim, 6 if on else 4), box(PANEL_IN, GOLD, 6), cb)
+	b.custom_minimum_size = Vector2(px, px)
+	if icon_id != "":
+		var ic := UiKit.icon(icon_id, px * 0.75)
+		var s := ic.custom_minimum_size
+		ic.position = (Vector2(px, px) - s) * 0.5
+		ic.size = s
+		b.add_child(ic)
+	return b
+
+
+## The settings page over a phone screen ([param root]); [param closed] runs when it shuts.
+static func settings(root: Control, closed := Callable()) -> void:
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(center)
+	UiKit.dim(center)
+	center.add_child(SettingsPanel.build_journal(func() -> void:
+		center.queue_free()
+		if closed.is_valid():
+			closed.call()))
