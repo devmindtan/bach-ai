@@ -57,7 +57,14 @@ func _ready() -> void:
 	_build()
 
 
+## True when this screen lays itself out over the whole phone width.
+func full_width() -> bool:
+	return UiMode.mobile()
+
+
 func _draw() -> void:
+	if full_width():
+		return
 	Journal.draw_desk(self, get_viewport_rect().size)
 	Journal.draw_book(self, Journal.BOOK)
 
@@ -90,6 +97,9 @@ func _build() -> void:
 	root.size = get_viewport_rect().size
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(root)
+	if UiMode.mobile():
+		_build_mobile(root)
+		return
 	Journal.back_tab(root, func() -> void: get_tree().change_scene_to_file(DECK_SCENE))   # "Trở lại" (web .back-tab)
 	var hint := Journal.ink("↑ ↓ chọn thẻ · ← → chọn nút · Enter nâng · Esc về Bộ thẻ", 15, Journal.PAPER)
 	hint.position = Vector2(Journal.BOOK.position.x, Journal.BOOK.end.y + 14)
@@ -309,3 +319,127 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		_learn()
+
+
+## The phone card tree ("Thanh đáy", user 2026-12-05 "hoàn thiện tất cả"): the cards with a tree as big rows on the
+## left, the open card's nodes as big boxes in the middle (tap: view, again: upgrade), the node's text, price,
+## Đặt lại and a big "Nâng" on the right.
+func _build_mobile(root: Control) -> void:
+	var vp := get_viewport_rect().size
+	var m := MobileKit.MARGIN
+	if _cards_list.is_empty():
+		var cls: Dictionary = GameData.load_json("res://assets/data/classes.json").get(_slot.cls, {})
+		for u: Dictionary in GameData.load_json("res://assets/data/" + String(cls.get("upgrades", ""))).get("upgrades", []):
+			if not _trees.tree(String(u.get("id", ""))).is_empty():
+				_cards_list.append({"id": String(u["id"]), "name": String(u.get("name", u["id"]))})
+	MobileKit.background(root, vp)
+	MobileKit.top_bar(root, vp.x, "Cây thẻ", func() -> void: get_tree().change_scene_to_file(DECK_SCENE),
+		[["shard", str(_slot.shards), "Mảnh thẻ"]], func() -> void: MobileKit.settings(root))
+	var top := MobileKit.TOP_H + 24.0
+	var h := vp.y - top - 24.0
+	var lw := 380.0
+	var rw := 460.0
+	var mw := vp.x - 2 * m - lw - rw - 48
+	var left := MobileKit.panel(root, Rect2(m, top, lw, h))
+	var list := MobileKit.scroll_list(left, Rect2(16, 16, lw - 32, h - 32), 8)
+	for c: Dictionary in _cards_list:
+		var id := String(c["id"])
+		var on := id == _card
+		var b := MobileKit.button(Rect2(), MobileKit.box(MobileKit.PANEL_IN if on else MobileKit.NODE, MobileKit.GOLD if on else MobileKit.CHIP_RIM, 3),
+			MobileKit.box(MobileKit.PANEL_IN, MobileKit.GOLD, 3), func() -> void: _open_card(id))
+		b.custom_minimum_size = Vector2(lw - 54, 88)
+		var ic := UiKit.card_icon(id, 56.0)
+		ic.position = Vector2(14, 16)
+		ic.size = Vector2(56, 56)
+		b.add_child(ic)
+		var l := MobileKit.label(String(c["name"]), 28, MobileKit.GOLD if on else MobileKit.TEXT)
+		l.position = Vector2(84, 0)
+		l.size = Vector2(lw - 54 - 84 - 6, 88)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.clip_text = true
+		b.add_child(l)
+		list.add_child(b)
+	# the open card's nodes
+	var t := _trees.tree(_card)
+	var mid := MobileKit.panel(root, Rect2(m + lw + 24, top, mw, h))
+	var title := MobileKit.label(String(_card_def.get("name", _card)), 36, MobileKit.GOLD)
+	title.position = Vector2(24, 12)
+	mid.add_child(title)
+	var pts := MobileKit.label("Điểm %d/%d" % [_trees.points(_slot, _card), int(t.get("max_points", 0))], 28, MobileKit.ORANGE)
+	pts.position = Vector2(24, 58)
+	mid.add_child(pts)
+	var nodes: Array = t.get("nodes", [])
+	var cols := 1
+	var rows := 1
+	for n: Dictionary in nodes:
+		cols = maxi(cols, int(n.get("col", 0)) + 1)
+		rows = maxi(rows, int(n.get("row", 0)) + 1)
+	var bw := minf(200.0, (mw - 48 - (cols - 1) * 20) / cols)
+	var bh := minf(96.0, (h - 110 - 20 - (rows - 1) * 24) / rows)
+	var at := func(n: Dictionary) -> Vector2:
+		return Vector2(24 + int(n.get("col", 0)) * (bw + 20), 110 + int(n.get("row", 0)) * (bh + 24))
+	var lines := Control.new()
+	lines.size = mid.size
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(lines)
+	lines.draw.connect(func() -> void:
+		for n: Dictionary in nodes:
+			for q: String in n.get("requires", []):
+				var p: Vector2 = at.call(_trees.node(_card, q))
+				var c: Vector2 = at.call(n)
+				lines.draw_line(p + Vector2(bw * 0.5, bh), c + Vector2(bw * 0.5, 0), MobileKit.RIM, 4.0))
+	for n: Dictionary in nodes:
+		var id := String(n["id"])
+		var r := _trees.rank(_slot, _card, id)
+		var on := id == _view
+		var b := MobileKit.button(Rect2(at.call(n), Vector2(bw, bh)),
+			MobileKit.box(MobileKit.PANEL_IN if on else (Color("5a2a3a") if r > 0 else MobileKit.NODE), MobileKit.GOLD if on else (MobileKit.RIM if r > 0 else MobileKit.CHIP_RIM), 5 if on else 3),
+			MobileKit.box(MobileKit.PANEL_IN, MobileKit.GOLD, 5), func() -> void:
+				if _view == id:
+					_learn()
+				else:
+					_view = id
+					_rebuild())
+		var col := VBoxContainer.new()
+		col.set_anchors_preset(Control.PRESET_FULL_RECT)
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.add_theme_constant_override("separation", 0)
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var nm := MobileKit.label(String(n.get("name", id)), 26, MobileKit.GOLD if on or r > 0 else MobileKit.TEXT)
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nm.clip_text = true
+		col.add_child(nm)
+		var rk := MobileKit.label("%d/%d" % [r, int(n.get("max_rank", 1))], 26, MobileKit.SOFT)
+		rk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(rk)
+		b.add_child(col)
+		mid.add_child(b)
+	# the viewed node
+	var right := MobileKit.panel(root, Rect2(vp.x - m - rw, top, rw, h))
+	var n := _trees.node(_card, _view)
+	var r := _trees.rank(_slot, _card, _view)
+	var mx := int(n.get("max_rank", 1))
+	var nt := MobileKit.label(String(n.get("name", _view)), 36, MobileKit.GOLD)
+	nt.position = Vector2(24, 12)
+	right.add_child(nt)
+	var body := MobileKit.scroll_list(right, Rect2(24, 64, rw - 48, h - 64 - 24 - 104 - 12 - 72 - 12), 6)
+	body.add_child(MobileKit.para(String(n.get("desc", "")), rw - 80, 28))
+	var price := _trees.cost(_slot, _card)
+	var have := int(_slot.shards)
+	if r < mx:
+		body.add_child(MobileKit.row("shard", "Giá cấp kế", str(price), MobileKit.GOLD, 28))
+		body.add_child(MobileKit.row("shard", "Đang có", "%d → %s" % [have, str(have - price) if have >= price else "thiếu %d" % (price - have)],
+			MobileKit.GOLD if have >= price else Color("ff7a6a"), 28))
+	else:
+		body.add_child(MobileKit.para("Đã tối đa.", rw - 80, 28, MobileKit.SOFT))
+	var refund := _trees.spent(_slot, _card)
+	var rs := MobileKit.action("Đặt lại · hoàn %d Mảnh" % refund, _reset, 72, 28)
+	rs.position = Vector2(24, h - 24 - 104 - 12 - 72)
+	rs.size = Vector2(rw - 48, 72)
+	rs.disabled = refund <= 0
+	right.add_child(rs)
+	var why := _trees.why_not(_slot, _card, _view)
+	var up := MobileKit.go_button(right, Rect2(24, h - 24 - 104, rw - 48, 104), "Nâng ▸", _learn, 44)
+	up.disabled = why != ""
+	if up.disabled:
+		up.modulate = Color(1, 1, 1, 0.5)
