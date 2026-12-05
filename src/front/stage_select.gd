@@ -878,9 +878,26 @@ static func detail_monsters(st: Dictionary, monsters: Dictionary, hp_mul: float,
 	return out
 
 
-## Time marks of the stage, sorted by time: [[seconds, text]]: a monster's first appearance, elite bursts,
-## the boss, and the region's events (from stage [param min_stage]; [param cfg_events] enabled false skips).
-static func detail_timeline(st: Dictionary, monsters: Dictionary, region_events: Array, n: int, min_stage: int, cfg_events: Dictionary) -> Array:
+## The events that can happen in stage [param n] (user 2026-12-05): the region's pool by name, none before
+## [param min_stage], an event turned off in [param cfg_events] (enabled false) skipped. Rolled each run, so no time.
+static func detail_events(region_events: Array, n: int, min_stage: int, cfg_events: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	if n < min_stage:
+		return out
+	for ev: Dictionary in region_events:
+		var kind := String(ev.get("kind", ""))
+		var cfg_ev: Variant = cfg_events.get(kind, {})
+		if cfg_ev is Dictionary and not bool(cfg_ev.get("enabled", true)):
+			continue
+		var nm := String(EVENT_NAMES.get(kind, ""))
+		if nm != "" and not out.has(nm):
+			out.append(nm)
+	return out
+
+
+## Time marks of the stage, sorted by time: [[seconds, text]]: a monster's first appearance, elite bursts and
+## the boss. Region events have no time (rolled each run): [method detail_events] lists them.
+static func detail_timeline(st: Dictionary, monsters: Dictionary) -> Array:
 	var marks := []
 	var seen := []
 	for w: Dictionary in st.get("waves", []):
@@ -898,7 +915,6 @@ static func detail_timeline(st: Dictionary, monsters: Dictionary, region_events:
 			seen.append(id)
 			if t > 0.0:
 				marks.append([t, nm + " bắt đầu xuất hiện"])
-	# region events are rolled each run (user 2026-12-05): no time to show, the page lists the pool instead
 	marks.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	return marks
 
@@ -956,9 +972,8 @@ func _open_detail() -> void:
 	v.add_child(chips)
 	for m: Dictionary in detail_monsters(st, _monsters, _stages.hp_mul(_n), _stages.damage_mul(_n)):
 		chips.add_child(_chip(m))
-	var line := Control.new()   # the time marks on an ink line, a dot each (events blue, elites and the boss red)
-	var ev_cfg: Dictionary = _run_cfg.get("events", {})
-	var marks := detail_timeline(st, _monsters, _stages.region(_n).get("events", []), _n, int(ev_cfg.get("min_stage", 0)), ev_cfg)
+	var line := Control.new()   # the time marks on an ink line, a dot each (elites and the boss red)
+	var marks := detail_timeline(st, _monsters)
 	line.custom_minimum_size = Vector2(slip.size.x - 52, 22.0 * marks.size() + 8)
 	v.add_child(line)
 	line.draw.connect(func() -> void:
@@ -972,6 +987,13 @@ func _open_detail() -> void:
 			line.draw_circle(Vector2(13.5, y), 5.0, col)
 			line.draw_string(font, Vector2(30, y + 6), "%02d:%02d" % [t / 60, t % 60], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Journal.INK_SOFT)
 			line.draw_string(font, Vector2(86, y + 6), txt.replace("BOSS: ", "Trùm: "), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, col))
+	var ev_cfg: Dictionary = _run_cfg.get("events", {})
+	var evs := detail_events(_stages.region(_n).get("events", []), _n, int(ev_cfg.get("min_stage", 0)), ev_cfg)
+	if not evs.is_empty():   # rolled each run: what can happen, not when
+		var ev_line := Journal.ink("Sự kiện có thể gặp: " + ", ".join(evs), 17, Color("3a6aaa"))
+		ev_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ev_line.custom_minimum_size.x = slip.size.x - 52
+		v.add_child(ev_line)
 	var close := Journal.ink("D / Esc đóng", 18, Journal.INK_SOFT)
 	close.position = slip.size - Vector2(126, 34)
 	paper.add_child(close)
