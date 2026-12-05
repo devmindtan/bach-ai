@@ -148,6 +148,11 @@ func on_hit(slot: Slot, card: String) -> Array:
 ## The mechanic changes (node "mods") the bought nodes of [param card] make, merged: bounce (extra projectile
 ## bounces, added), zone (a lasting zone the hits leave), still_cd (cooldown x while standing still),
 ## leech (share of the card's damage healed), count_set (casts fixed to this many). Upgrade plan A1 (2026-11-30).
+## kill_cd mod (plan E2): the cooldown left after [param kills] kills at [param per] seconds each; never below 0.
+static func kill_cd_left(left: float, kills: int, per: float) -> float:
+	return maxf(0.0, left - kills * per)
+
+
 func mods(slot: Slot, card: String) -> Dictionary:
 	var out := {}
 	if slot == null:

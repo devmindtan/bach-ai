@@ -187,6 +187,7 @@ var _num_crit := PackedByteArray()   # 1 = that number is a crit (bigger, orange
 var shake := ScreenShake.new()       # camera shake (6C.2); Cài đặt can turn it off
 const REACT_S := 0.6   # s a reaction ring and its name stay up
 var _mods_cache := {}               # skill id -> CardTree.mods (tree_mods)
+var _kills_seen := {}               # skill id -> kills_by already turned into cooldown (kill_cd mod)
 var _leech_seen := {}               # skill id -> damage_by already turned into healing (leech mod)
 var _react_fx: Array = []          # Tan chảy / Dẫn điện rings being drawn {id, pos, r, t}
 var _hitstop := 0.0                  # s the sim stays frozen after a crit on an elite / boss
@@ -789,6 +790,7 @@ func _tick(dt: float) -> void:
 	healed += maxf(0.0, hp - before)
 	_add_to(heal_by, "regen", hp - before)
 	_step_leech(dt)
+	_step_kill_cd()
 	_skills(dt)
 	if not _status_all.is_empty():
 		_status_all_t -= dt
@@ -1315,6 +1317,22 @@ func _step_leech(dt: float) -> void:
 			healed += hp - before
 			_add_to(heal_by, sid, hp - before)
 			room -= gain
+
+
+## Kill-cooldown keystones (card tree mods "kill_cd", plan E2 2026-12-05: replaced Hút máu on mage / archer trees):
+## each monster the skill killed since the last step takes kill_cd seconds off its own cooldown.
+func _step_kill_cd() -> void:
+	if tree_owner == null or enemies == null:
+		return
+	for sid: String in levels:
+		var per := float(tree_mods(sid).get("kill_cd", 0.0))
+		if per <= 0.0 or int(levels.get(sid, 0)) <= 0:
+			continue
+		var k := int(enemies.kills_by.get(sid, 0))
+		var fresh := k - int(_kills_seen.get(sid, 0))
+		_kills_seen[sid] = k
+		if fresh > 0 and _tier_cd.has(sid):
+			_tier_cd[sid] = CardTree.kill_cd_left(float(_tier_cd[sid]), fresh, per)
 
 
 ## The card-tree mechanic changes of skill [param sid] (CardTree.mods): cached per skill, cleared on a pick.

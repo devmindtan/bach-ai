@@ -1,5 +1,5 @@
 {
-  "_doc": "Card trees (design/skill-tree-v2.md, CardTree): per skill card a free-branching tree of multi-rank nodes bought with Mảnh thẻ (slot.shards). Point k (from 0) in a card costs cost_base + cost_step*k. Node: id, name, desc (per rank), col/row (grid place in the tree screen), max_rank, requires (node ids needing rank>=1), requires_points (spent in the card), excludes (keystones), effects (like card effects, per rank: skill_damage/skill_area/skill_cd.<id> mul, skill_count.<id> add), on_hit (statuses added to the skill's hits), glyph (the change symbol drawn on the node icon), keystone (bigger gold frame). shards: where Mảnh thẻ comes from. deck: what a deck holds (skills, stats) and how many decks a slot keeps. Keystone nodes may carry mods (CardTree.mods): bounce, zone, still_cd, leech, count_set: they change how the skill works (upgrade plan A1, 2026-11-30).",
+  "_doc": "Card trees (design/skill-tree-v2.md, CardTree): per skill card a free-branching tree of multi-rank nodes bought with Mảnh thẻ (slot.shards). Point k (from 0) in a card costs cost_base + cost_step*k. Node: id, name, desc (per rank), col/row (grid place in the tree screen), max_rank, requires (node ids needing rank>=1), requires_points (spent in the card), excludes (keystones), effects (like card effects, per rank: skill_damage/skill_area/skill_cd.<id> mul, skill_count.<id> add), on_hit (statuses added to the skill's hits), glyph (the change symbol drawn on the node icon), keystone (bigger gold frame). shards: where Mảnh thẻ comes from. deck: what a deck holds (skills, stats) and how many decks a slot keeps. Keystone nodes may carry mods (CardTree.mods): bounce, zone, still_cd, leech (Kiếm sĩ / Sát thủ only), kill_cd (s off the cooldown per kill, mage / archer, plan E2 2026-12-05), count_set: they change how the skill works (upgrade plan A1, 2026-11-30).",
   "cost_base": 2,
   "cost_step": 1,
   "shards": {
@@ -1576,12 +1576,12 @@
         },
         {
           "id": "key_shock",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Đà săn",
+          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "cooldown",
           "keystone": true,
           "requires": [
             "count"
@@ -1592,7 +1592,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.1
+            "kill_cd": 0.3
           }
         }
       ]
@@ -1733,12 +1733,12 @@
         },
         {
           "id": "key_freeze",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Đà săn",
+          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "cooldown",
           "keystone": true,
           "requires": [
             "count"
@@ -1749,7 +1749,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.1
+            "kill_cd": 0.3
           }
         }
       ]
@@ -4058,12 +4058,12 @@
         },
         {
           "id": "ks_a",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Đà săn",
+          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
           "col": 0,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "cooldown",
           "keystone": true,
           "requires": [
             "hex"
@@ -4074,7 +4074,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.1
+            "kill_cd": 0.3
           }
         },
         {
@@ -4403,12 +4403,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Đà săn",
+          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "cooldown",
           "keystone": true,
           "requires": [
             "more"
@@ -4419,7 +4419,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.1
+            "kill_cd": 0.3
           }
         }
       ]
@@ -4561,12 +4561,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Đà săn",
+          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "cooldown",
           "keystone": true,
           "requires": [
             "more"
@@ -4577,7 +4577,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.1
+            "kill_cd": 0.3
           }
         }
       ]
@@ -5340,12 +5340,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Đà săn",
+          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "cooldown",
           "keystone": true,
           "requires": [
             "more"
@@ -5356,7 +5356,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.1
+            "kill_cd": 0.3
           }
         }
       ]
@@ -6116,12 +6116,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Đà săn",
+          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "cooldown",
           "keystone": true,
           "requires": [
             "more"
@@ -6132,7 +6132,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.1
+            "kill_cd": 0.3
           }
         }
       ]
@@ -6273,12 +6273,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Đà săn",
+          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "cooldown",
           "keystone": true,
           "requires": [
             "more"
@@ -6289,7 +6289,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.1
+            "kill_cd": 0.3
           }
         }
       ]
@@ -6731,12 +6731,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Đà săn",
+          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "cooldown",
           "keystone": true,
           "requires": [
             "more"
@@ -6747,7 +6747,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.1
+            "kill_cd": 0.3
           }
         }
       ]
@@ -7046,12 +7046,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra.",
+          "name": "Đà săn",
+          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "cooldown",
           "keystone": true,
           "requires": [
             "more"
@@ -7062,7 +7062,7 @@
           ],
           "effects": {},
           "mods": {
-            "leech": 0.1
+            "kill_cd": 0.3
           }
         }
       ]
