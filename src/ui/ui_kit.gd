@@ -274,7 +274,7 @@ static func card_icon(id: String, px := 20.0) -> TextureRect:
 	if tex != t.texture:
 		t.texture = tex
 		t.custom_minimum_size = Vector2(px, px)
-		t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return t
 
 

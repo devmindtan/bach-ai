@@ -70,8 +70,8 @@ static func texture(icon: String) -> Texture2D:
 
 static var _vector_map: Dictionary = {}
 static var _skill_tex := {}
-const SKILL_PAD := 14  # px of the 96 left empty round a skill icon (about the pixel icons' margin)
-const SKILL_PX := 96   # raster size of a skill icon; it reports the pixel icons' 24 px so every layout keeps its size
+const SKILL_PAD := 28  # px of the 192 left empty round a skill icon (about the pixel icons' margin)
+const SKILL_PX := 192  # raster size of a skill icon (sharp up to the Album's 144 px, user 2026-12-05); it reports the pixel icons' 24 px so every layout keeps its size
 
 
 ## A skill's vector icon (assets/icons/skill/<svg>.svg, card_icons.json "skills"), or null. Rastered at
@@ -90,9 +90,15 @@ static func _skill_vector(id: String) -> Texture2D:
 		var inner := SKILL_PX - 2 * SKILL_PAD
 		var img := (load(path) as Texture2D).get_image()
 		img.convert(Image.FORMAT_RGBA8)
-		img.resize(inner, inner, Image.INTERPOLATE_LANCZOS)
+		# centred on the drawing, not its viewBox: some SVGs lean to a side (Lướt, user 2026-12-05)
+		var used := img.get_used_rect()
+		if used.size.x > 0:
+			img = img.get_region(used)
+		var k := float(inner) / maxf(img.get_width(), img.get_height())
+		img.resize(maxi(1, roundi(img.get_width() * k)), maxi(1, roundi(img.get_height() * k)), Image.INTERPOLATE_LANCZOS)
 		var padded := Image.create(SKILL_PX, SKILL_PX, false, Image.FORMAT_RGBA8)
-		padded.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(SKILL_PAD, SKILL_PAD))
+		padded.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), (Vector2i(SKILL_PX, SKILL_PX) - img.get_size()) / 2)
+		padded.generate_mipmaps()   # drawn from 20 to 144 px: mipmaps keep the small ones clean
 		t = ImageTexture.create_from_image(padded)
 		t.set_size_override(Vector2i(24, 24))
 	_skill_tex[id] = t
