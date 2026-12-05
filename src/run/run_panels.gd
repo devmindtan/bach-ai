@@ -283,6 +283,17 @@ func _filler_card(i: int, id: String, u: Dictionary) -> Button:
 ## Each card: the skill's icon, name, its count now -> after.
 func show_skill_pick(card_name: String, ids: Array[String]) -> void:
 	_reshow = func() -> void: show_skill_pick(card_name, ids)
+	if UiMode.mobile():   # phone: level-up strips (LevelUpMobile, user 2026-12-05)
+		var items: Array = []
+		for i in ids.size():
+			var u: Dictionary = run.upgrade(ids[i])
+			var now: int = run.skill_count_now(ids[i])
+			var idx := i
+			items.append({"icon": _icon(String(u.get("icon", ids[i])), 104), "name": u.get("name", ids[i]),
+				"sub": "Cấp %d · +1 số lượng" % int(run.levels.get(ids[i], 0)), "line": String(u.get("desc", "")),
+				"key": ["", "x%d" % now, "x%d" % (now + 1)], "pick": func() -> void: run.choose(idx)})
+		LevelUpMobile.show_choices(self, "%s: chọn chiêu +1 số lượng" % card_name, items)
+		return
 	var root := _open("%s: chọn một chiêu để +1 số lượng" % card_name, false, true)
 	_view_buttons(root)
 	var sub := _label("Chỉ chiêu bạn chọn được thêm; các chiêu khác giữ nguyên.", 16, MUTED)
@@ -350,6 +361,17 @@ func _skill_pick_card(sid: String, pick: Callable) -> Button:
 ## (design/progression.md). Keys 1-3 or a click pick, like a level-up.
 func show_milestone_pick(level: int, ids: Array[String]) -> void:
 	_reshow = func() -> void: show_milestone_pick(level, ids)
+	if UiMode.mobile():   # phone: level-up strips (LevelUpMobile, user 2026-12-05)
+		var kinds: Dictionary = {"skill": "Chiêu độc nhất", "card": "Thẻ đặc biệt", "passive": "Nội tại", "rule": "Luật"}
+		var items: Array = []
+		for i in ids.size():
+			var info: Dictionary = run.milestones.info(ids[i], run.pool.get("upgrades", []))
+			var idx := i
+			items.append({"icon": _icon(String(info.get("icon", info.get("id", ""))), 104), "name": info.get("name", ""),
+				"sub": String(kinds.get(String(info.get("kind", "")), "")) + " · chỉ trong trận này", "line": String(info.get("desc", "")),
+				"pick": func() -> void: run.choose(idx)})
+		LevelUpMobile.show_choices(self, "Mốc cấp %d! Chọn một phần thưởng" % level, items)
+		return
 	var root := _open("Mốc cấp %d! Chọn một phần thưởng" % level, false, true)   # dark like the level-up (user 2026-11-29)
 	_view_buttons(root)
 	var sub := _label("Chỉ có tác dụng trong trận này.", 16, MUTED)
@@ -639,6 +661,9 @@ func show_altar(e: Dictionary) -> void:
 
 
 func show_pause() -> void:
+	if UiMode.mobile():   # phone: the level-up strip language (LevelUpMobile, user 2026-12-05)
+		LevelUpMobile.show_pause(self)
+		return
 	var root := _open("Tạm dừng")
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override("separation", 32)
@@ -781,6 +806,9 @@ func _show_owned_info(info: RichTextLabel, o: Dictionary) -> void:
 ## three columns that each scroll on their own: stats with their sources, skills
 ## with their real numbers, running buffs and the stat cards taken.
 func show_character() -> void:
+	if UiMode.mobile():   # phone: the strip language (LevelUpMobile, user 2026-12-05)
+		LevelUpMobile.show_character(self)
+		return
 	hide_all()
 	_palette(true)
 	var dim := ColorRect.new()

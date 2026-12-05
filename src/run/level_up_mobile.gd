@@ -223,3 +223,270 @@ static func _label(s: String, sz: int, c: Color) -> Label:
 	l.add_theme_color_override("font_color", c)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
+
+
+## The pause panel on a phone, same language as the level-up strips (user 2026-12-05: "làm hết"): Tiếp tục /
+## Nhân vật / Cài đặt / Chơi lại / Về sảnh as a big column on the left, the cards taken as a scrolling list of
+## strips on the right (icon, name, level), the build summary under it. Text >= 28 px.
+static func show_pause(p: Control) -> Control:
+	var run: Node = p.run
+	var root := _frame(p, "Tạm dừng")
+	var vp: Vector2 = root.size
+	var col := VBoxContainer.new()
+	col.position = Vector2(M, TOP)
+	col.size = Vector2(380, vp.y - TOP - 32.0)
+	col.add_theme_constant_override("separation", 16)
+	root.add_child(col)
+	var acts := [["Tiếp tục", func() -> void: run.resume()], ["Nhân vật", func() -> void: p.show_character()],
+		["Cài đặt", func() -> void: p.show_settings()], ["Chơi lại", func() -> void: run.restart()],
+		["Về sảnh", func() -> void: run.to_lobby()]]
+	for a: Array in acts:
+		var b := _button(String(a[0]), "", a[1], RAIL if a[0] != "Tiếp tục" else GOLD)
+		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		col.add_child(b)
+	var owned: Array = run.owned_upgrades()
+	var x := M + 380 + 32
+	var w := vp.x - x - M
+	var head := _label("Thẻ đã chọn (%d)" % owned.size(), 36, GOLD)
+	head.position = Vector2(x, TOP - 4)
+	root.add_child(head)
+	var bs: Array = run.build_summary(run.enemies.reactions if run.enemies != null else {})
+	var st: Array = bs[0]
+	var rs: Array = bs[1]
+	var sum := _label("Gây ra: %s · Phản ứng: %s" % [", ".join(st) if not st.is_empty() else "chưa có",
+		", ".join(rs) if not rs.is_empty() else "chưa có"], 28, MUTED)
+	sum.position = Vector2(x, vp.y - 32.0 - 40.0)
+	sum.size = Vector2(w, 40)
+	sum.clip_text = true
+	sum.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	root.add_child(sum)
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(x, TOP + 48)
+	scroll.size = Vector2(w, vp.y - TOP - 48 - 32 - 56)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 12)
+	scroll.add_child(list)
+	if owned.is_empty():
+		list.add_child(_label("Chưa chọn thẻ nào.", 30, MUTED))
+	for o: Dictionary in owned:
+		list.add_child(_owned_strip(run, o, w - 24))
+	col.get_child(0).call_deferred("grab_focus")
+	return root
+
+
+## One card taken: icon, name, "Chiêu · Cấp 2/5" and its first sentence; the band is gold for skills, blue for stats.
+static func _owned_strip(run: Node, o: Dictionary, w: float) -> Control:
+	var s := Panel.new()
+	s.custom_minimum_size = Vector2(w, 112)
+	s.add_theme_stylebox_override("panel", _style(Color("231a29"), RIM))
+	s.mouse_filter = Control.MOUSE_FILTER_PASS
+	var band := ColorRect.new()
+	band.color = GOLD if o["skill"] else TIER["rare"]
+	band.size = Vector2(12, 112)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.add_child(band)
+	var icon := TextureRect.new()
+	icon.texture = run.icon_texture(String(o["id"]))
+	icon.position = Vector2(32, 16)
+	icon.size = Vector2(80, 80)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.add_child(icon)
+	var mx := int(o["max"])
+	var lv := ("Cấp %d/%d" % [o["level"], mx]) if mx <= 20 else ("Cấp %d" % o["level"])
+	var n := _label(String(o["name"]), 40, TEXT)
+	n.position = Vector2(132, 8)
+	s.add_child(n)
+	var sub := _label(("Chiêu" if o["skill"] else "Chỉ số") + " · " + lv + " · " + first_sentence(String(o["desc"])), 28, MUTED)
+	sub.position = Vector2(132, 60)
+	sub.size = Vector2(w - 132 - 20, 40)
+	sub.clip_text = true
+	sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	s.add_child(sub)
+	return s
+
+
+## The dimmed phone frame every panel here starts from, with its title; set as p._box.
+static func _frame(p: Control, title: String) -> Control:
+	p.hide_all()
+	p._palette(true)
+	var k := UiMode.panel_scale()
+	var vp: Vector2 = p.get_viewport_rect().size
+	var root := ColorRect.new()
+	root.color = Color(0.04, 0.02, 0.06, 0.82)
+	root.scale = Vector2.ONE / k
+	root.size = vp
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	p.add_child(root)
+	p._box = root
+	p._hud_shown(false)
+	var t := _label(title, 52, GOLD)
+	t.position = Vector2(M, 14)
+	root.add_child(t)
+	return root
+
+
+## The character sheet on a phone (strip language): stats on the left (name, value; changed ones green), the
+## passive, buffs and every card taken as strips on the right; Quay lại as a rail button at the top right.
+static func show_character(p: Control) -> Control:
+	var run: Node = p.run
+	var root := _frame(p, "Nhân vật · %s · Cấp %d" % [run.class_data.get("name", ""), run.level])
+	var vp: Vector2 = root.size
+	var choosing: bool = run.state == run.State.LEVEL_UP
+	var back := _button("Quay lại", "", func() -> void: run.toggle_level_view("character") if choosing else p.show_pause(), GOLD)
+	back.position = Vector2(vp.x - M - RAIL_W, 12)
+	back.size = Vector2(RAIL_W, 68)
+	root.add_child(back)
+	back.call_deferred("grab_focus")
+	var left := _scroll(root, Rect2(M, TOP, 520, vp.y - TOP - 32.0))
+	left.add_child(_label("Chỉ số", 36, GOLD))
+	var bd: Dictionary = run.stat_breakdown()
+	for key: String in p.CHARACTER_STATS:
+		if bd.has(key) and (not bd[key]["parts"].is_empty() or not is_zero_approx(float(bd[key]["final"]))):
+			var h := HBoxContainer.new()
+			h.custom_minimum_size = Vector2(480, 48)
+			var n := _label(String(run.STAT_LABEL.get(key, key)), 32, TEXT)
+			n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			h.add_child(n)
+			h.add_child(_label(run._fmt_stat(key, float(bd[key]["final"])), 32, GAIN if not bd[key]["parts"].is_empty() else TEXT))
+			left.add_child(h)
+	var x := M + 520 + 32
+	var w := vp.x - x - M
+	var right := _scroll(root, Rect2(x, TOP, w, vp.y - TOP - 32.0))
+	var pv: Dictionary = run.passive()
+	if not pv.is_empty():
+		right.add_child(_label("Nội tại: %s" % pv.get("name", ""), 36, GOLD))
+		var pd := _label(String(pv.get("desc", "")), 28, MUTED)
+		pd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		pd.custom_minimum_size.x = w - 30
+		right.add_child(pd)
+	if not run.buffs.active.is_empty():
+		right.add_child(_label("Buff đang có", 36, GOLD))
+		for id: String in run.buffs.active:
+			var d: Dictionary = run.buff_def(id)
+			right.add_child(_label("%s · còn %d s" % [d.get("name", id), ceili(run.buffs.time_left(id))], 30, TEXT))
+	var owned: Array = run.owned_upgrades()
+	right.add_child(_label("Thẻ đã chọn (%d)" % owned.size(), 36, GOLD))
+	for o: Dictionary in owned:
+		right.add_child(_owned_strip(run, o, w - 30))
+	return root
+
+
+## A vertical scroll list at [param r] inside [param root]; returns the column to fill.
+static func _scroll(root: Control, r: Rect2) -> VBoxContainer:
+	var s := ScrollContainer.new()
+	s.position = r.position
+	s.size = r.size
+	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(s)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 10)
+	s.add_child(v)
+	return v
+
+
+## Skill pick / milestone pick on a phone: the same strips and rail as the level-up. Each item is
+## {icon: Control, name, sub, line, key: [name, before, after] or [], pick: Callable}; more than three scroll.
+static func show_choices(p: Control, title: String, items: Array) -> Control:
+	var root := _frame(p, title)
+	var vp: Vector2 = root.size
+	var sw := vp.x - 2 * M - RAIL_W - GAP
+	var rows := clampi(items.size(), 3, 4)   # milestones offer 4 (milestones.json offer_count): all on screen
+	var list: VBoxContainer
+	if items.size() > 4:
+		list = _scroll(root, Rect2(M, TOP, sw, vp.y - TOP - 32.0))
+	else:   # they fit: no scroll container
+		list = VBoxContainer.new()
+		list.position = Vector2(M, TOP)
+		list.size = Vector2(sw, vp.y - TOP - 32.0)
+		root.add_child(list)
+	list.add_theme_constant_override("separation", int(GAP))
+	var sh := floorf((vp.y - TOP - 32.0 - GAP * (rows - 1)) / rows)
+	var bar := 20.0 if items.size() > 4 else 0.0
+	var first: Button = null
+	for it: Dictionary in items:
+		var b := _choice_strip(it, Vector2(sw - bar, sh))
+		list.add_child(b)
+		if first == null:
+			first = b
+	var col := VBoxContainer.new()
+	col.position = Vector2(vp.x - M - RAIL_W, TOP)
+	col.size = Vector2(RAIL_W, 160)
+	col.add_theme_constant_override("separation", int(GAP))
+	root.add_child(col)
+	var run: Node = p.run
+	var hide := _button("Ẩn bảng", "", func() -> void: run.toggle_level_view("hidden"), Color("5a3e30"))
+	hide.custom_minimum_size.y = 72
+	col.add_child(hide)
+	var ch := _button("Nhân vật", "", func() -> void: run.toggle_level_view("character"), Color("5a3e30"))
+	ch.custom_minimum_size.y = 72
+	col.add_child(ch)
+	if first != null:
+		first.call_deferred("grab_focus")
+	return root
+
+
+static func _choice_strip(it: Dictionary, size: Vector2) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = size
+	b.focus_mode = Control.FOCUS_ALL
+	b.add_theme_stylebox_override("normal", _style(Color("231a29"), RIM))
+	b.add_theme_stylebox_override("hover", _style(Color("2e2234"), RIM))
+	for st in ["focus", "pressed"]:
+		b.add_theme_stylebox_override(st, _style(Color("33243a"), GOLD))
+	var band := ColorRect.new()
+	band.color = GOLD
+	band.size = Vector2(12, size.y)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(band)
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 40
+	row.offset_right = -28
+	row.add_theme_constant_override("separation", 24)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(row)
+	var ic: Control = it["icon"]
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(ic)
+	var hold := Control.new()
+	hold.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hold.clip_contents = true
+	hold.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(hold)
+	var mid := VBoxContainer.new()
+	mid.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mid.alignment = BoxContainer.ALIGNMENT_CENTER
+	mid.add_theme_constant_override("separation", 2)
+	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hold.add_child(mid)
+	var compact := size.y < 160.0   # four rows (milestones): name + one line "kind · what it does"
+	mid.add_child(_label(String(it["name"]), 44 if compact else 48, TEXT))
+	if not compact:
+		mid.add_child(_label(String(it["sub"]), 30, GOLD))
+	var line := _label((String(it["sub"]).get_slice(" · ", 0) + " · " if compact else "") + first_sentence(String(it["line"])), 30, MUTED)
+	line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	line.clip_text = true
+	line.custom_minimum_size.x = 100
+	mid.add_child(line)
+	var key: Array = it.get("key", [])
+	if not key.is_empty():
+		var big := HBoxContainer.new()
+		big.alignment = BoxContainer.ALIGNMENT_END
+		big.custom_minimum_size.x = 260
+		big.add_theme_constant_override("separation", 12)
+		big.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		big.add_child(_label(String(key[1]), 56, TEXT))
+		big.add_child(_label("→", 56, TEXT))
+		big.add_child(_label(String(key[2]), 56, GAIN))
+		row.add_child(big)
+	b.set_meta("sfx", "card_pick")
+	b.pressed.connect(it["pick"])
+	return b

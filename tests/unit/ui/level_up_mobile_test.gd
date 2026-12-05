@@ -28,3 +28,10 @@ func test_phone_routes_to_the_strips() -> void:
 func test_short_milestone() -> void:
 	if LevelUpMobile.short_milestone("Bậc II · hình mới") != "Bậc II":
 		failures.append("milestone not shortened")
+
+
+func test_every_run_panel_has_its_phone_route() -> void:
+	var src := FileAccess.get_file_as_string("res://src/run/run_panels.gd")
+	for call in ["LevelUpMobile.show_pause(", "LevelUpMobile.show_character(", "LevelUpMobile.show_choices(self, \"%s:", "LevelUpMobile.show_choices(self, \"Mốc"]:
+		if not src.contains(call):
+			failures.append("run_panels has no phone route: " + call)
