@@ -23,7 +23,6 @@ func setup(key: String, title: String, text: String, cost: String, yes: String, 
 	var dim := ColorRect.new()
 	dim.color = Color(0.043, 0.031, 0.063, 0.66)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)   # the whole view: a phone view is wider than 1280 (2026-12-05)
-	dim.size = size
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
 	var p := PanelContainer.new()
