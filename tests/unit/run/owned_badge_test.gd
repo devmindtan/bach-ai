@@ -2,7 +2,7 @@ extends RefCounted
 ## Bug 2026-11-21: the pause grid's level bar drew one segment per level, and an
 ## unlimited stat card's cap is 2^30, so the pause screen ran out of memory (OOM kill).
 
-const Panels := preload("res://src/run/run_panels.gd")
+const Panels := preload("res://src/run/ui/run_panels.gd")
 
 var failures: Array[String] = []
 

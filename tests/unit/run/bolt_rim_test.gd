@@ -6,7 +6,7 @@ var failures: Array[String] = []
 
 
 func test_monster_bolts_have_no_red_rim() -> void:
-	var src := FileAccess.get_file_as_string("res://src/run/boss_view.gd")
+	var src := FileAccess.get_file_as_string("res://src/run/fx/boss_view.gd")
 	if "run.draw_arc(en.bolt_pos[b]" in src:
 		failures.append("monster bolts still draw the pulsing red rim")
 	if not "run.draw_circle(en.bolt_pos[b]" in src:

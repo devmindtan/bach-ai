@@ -20,7 +20,7 @@ func test_first_sentence() -> void:
 
 
 func test_phone_routes_to_the_strips() -> void:
-	var src := FileAccess.get_file_as_string("res://src/run/run_panels.gd")
+	var src := FileAccess.get_file_as_string("res://src/run/ui/run_panels.gd")
 	if not src.contains("LevelUpMobile.show("):
 		failures.append("show_level_up does not build LevelUpMobile on a phone")
 
@@ -31,7 +31,7 @@ func test_short_milestone() -> void:
 
 
 func test_every_run_panel_has_its_phone_route() -> void:
-	var src := FileAccess.get_file_as_string("res://src/run/run_panels.gd")
+	var src := FileAccess.get_file_as_string("res://src/run/ui/run_panels.gd")
 	for call in ["LevelUpMobile.show_pause(", "LevelUpMobile.show_character(", "LevelUpMobile.show_choices(self, \"%s:", "LevelUpMobile.show_choices(self, \"Mốc"]:
 		if not src.contains(call):
 			failures.append("run_panels has no phone route: " + call)

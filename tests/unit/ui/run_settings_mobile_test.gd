@@ -17,6 +17,6 @@ func test_run_settings_use_the_phone_page_on_a_phone() -> void:
 
 
 func test_the_pause_panel_opens_for_run() -> void:
-	var src := FileAccess.get_file_as_string("res://src/run/run_panels.gd")
+	var src := FileAccess.get_file_as_string("res://src/run/ui/run_panels.gd")
 	if not src.contains("SettingsPanel.for_run("):
 		failures.append("run_panels.show_settings does not use SettingsPanel.for_run")

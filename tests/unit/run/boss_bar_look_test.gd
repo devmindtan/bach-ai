@@ -6,7 +6,7 @@ var failures: Array[String] = []
 
 
 func test_boss_bar_has_no_paper() -> void:
-	var src := FileAccess.get_file_as_string("res://src/run/run_hud.gd")
+	var src := FileAccess.get_file_as_string("res://src/run/ui/run_hud.gd")
 	var at := src.find("func _draw_boss_bar(")
 	var end := src.find("\nfunc ", at + 1)
 	var body := src.substr(at, end - at)

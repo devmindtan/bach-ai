@@ -15,6 +15,6 @@ func test_elite_chest_chance_is_15_percent_from_data() -> void:
 
 
 func test_hunt_challenge_still_gives_a_sure_chest() -> void:
-	var src := FileAccess.get_file_as_string("res://src/run/challenge_events.gd")
+	var src := FileAccess.get_file_as_string("res://src/run/world/challenge_events.gd")
 	if not "run._drop_chest(run.player_pos" in src:
 		failures.append("Săn tinh anh lost its sure chest")

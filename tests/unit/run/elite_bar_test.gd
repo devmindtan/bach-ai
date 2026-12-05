@@ -44,7 +44,7 @@ func test_a_moved_monster_keeps_its_own_max_hp_and_statuses() -> void:
 
 ## Guard: every per-monster array (resized to capacity) is moved in _remove, so a new array cannot be forgotten.
 func test_every_per_monster_array_moves_on_remove() -> void:
-	var src := FileAccess.get_file_as_string("res://src/run/enemies.gd")
+	var src := FileAccess.get_file_as_string("res://src/run/core/enemies.gd")
 	var body := src.substr(src.find("func _remove("))
 	body = body.substr(0, body.find("\nfunc ", 10))
 	var re := RegEx.create_from_string("(?m)^\\s*([a-z_]+)\\.resize\\(capacity\\)")

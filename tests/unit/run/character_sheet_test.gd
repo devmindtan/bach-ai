@@ -99,7 +99,7 @@ func test_sheet_shows_crit_and_the_assassin_cards() -> void:
 	_check(bd.has("crit_mul") and is_equal_approx(float(bd["crit_mul"]["final"]), 2.25), "Sát thương chí mạng 225%%, got %s" % [bd.get("crit_mul")])
 	_check(bd.has("execute_below") and is_equal_approx(float(bd["execute_below"]["final"]), 0.06), "Kết liễu 2 = 6%%")
 	_check(bd.has("combo_per") and bd.has("clone_time"), "Liên hoàn and Phân thân are listed")
-	var panels := preload("res://src/run/run_panels.gd")
+	var panels := preload("res://src/run/ui/run_panels.gd")
 	for k in ["crit_chance", "crit_mul", "execute_below", "combo_per", "clone_time"]:
 		_check(panels.CHARACTER_STATS.has(k), "%s is a row of the sheet" % k)
 		_check(Run.STAT_LABEL.has(k), "%s has a Vietnamese label" % k)

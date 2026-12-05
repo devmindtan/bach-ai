@@ -18,11 +18,14 @@ func test_literal_fx_sprites_are_always_loaded() -> void:
 	if base == null:
 		return
 	var re := RegEx.create_from_string("_add_fx\\(\"([a-z0-9-]+)\"")
-	var d := DirAccess.open("res://src/run")
 	var files: Array[String] = []
-	for f in d.get_files():
-		if f.ends_with(".gd"):
-			files.append("res://src/run/" + f)
+	for dir in ["res://src/run", "res://src/run/ui", "res://src/run/fx", "res://src/run/world", "res://src/run/core"]:   # E4 split
+		var d := DirAccess.open(dir)
+		if d == null:
+			continue
+		for f in d.get_files():
+			if f.ends_with(".gd"):
+				files.append(dir + "/" + f)
 	for path in files:
 		for m in re.search_all(FileAccess.get_file_as_string(path)):
 			_check(base.get_string(1).contains("\"%s\"" % m.get_string(1)), "%s: '%s' typed in code but not always loaded" % [path.get_file(), m.get_string(1)])
