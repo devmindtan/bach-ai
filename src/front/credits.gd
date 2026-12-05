@@ -11,6 +11,7 @@ const FADE := 56.0   # lines fade out over this many px at the box's top and bot
 
 var _roll: VBoxContainer
 var _y := 0.0
+var _holder: Control = null   # phone: holds ◂, kept at the view's left edge whatever the menu offset
 
 
 func _ready() -> void:
@@ -38,6 +39,12 @@ func _ready() -> void:
 	var keys := UiKit.label("tự cuộn · ↑ ↓ cuộn nhanh · Esc về tiêu đề", 18, Color("c8a878"))
 	keys.position = Vector2(70, 680)
 	layer.add_child(keys)
+	if UiMode.mobile():   # a phone has no Esc (plan 2026-12-05 A5): ◂ at the view's left edge, past the menu offset
+		_holder = Control.new()
+		_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(_holder)
+		MobileKit.back_button(_holder, Vector2(MobileKit.MARGIN, 16),
+			func() -> void: get_tree().change_scene_to_file(TITLE_SCENE))
 
 
 func _line(t: String, size: int, col: Color) -> Label:
@@ -65,6 +72,8 @@ func _process(delta: float) -> void:
 	elif _y < -CLIP.size.y:
 		_y = h
 	_roll.position.y = -_y
+	if _holder != null:
+		_holder.position.x = -GameSettings.menu_off
 	for l: Control in _roll.get_children():
 		var top := l.position.y - _y
 		var edge := minf(top, CLIP.size.y - (top + l.size.y))

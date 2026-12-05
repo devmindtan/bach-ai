@@ -56,3 +56,18 @@ static func _collect(dir: String, out: Array[String]) -> void:
 			out.append(dir.path_join(f))
 	for d in DirAccess.get_directories_at(dir):
 		_collect(dir.path_join(d), out)
+
+
+## A screen that leaves on ui_cancel (Esc) needs a touch way back too: it uses MobileKit's top bar or back button.
+## Credits only had Esc (plan 2026-12-05 A5).
+func test_esc_screens_have_a_touch_back() -> void:
+	var files: Array[String] = []
+	_collect("res://src/front", files)
+	_collect("res://src/lobby", files)
+	for path in files:
+		if path.ends_with("/title.gd"):   # the root screen: its Esc only closes the settings page
+			continue
+		var text := FileAccess.get_file_as_string(path)
+		if "is_action_pressed(\"ui_cancel\")" in text and "change_scene_to_file" in text \
+				and not ("MobileKit.top_bar(" in text or "MobileKit.back_button(" in text):
+			failures.append("%s leaves on Esc but has no touch back" % path)

@@ -107,13 +107,7 @@ static func top_bar(parent: Control, w: float, title: String, back: Callable, pu
 	parent.add_child(bar)
 	var x := MARGIN
 	if back.is_valid():
-		var bb := button(Rect2(x, 8, 96, 80), box(PANEL_IN), box(PANEL_IN, GOLD), back)
-		var arrow := label("◂", 56, GOLD)
-		arrow.set_anchors_preset(Control.PRESET_FULL_RECT)
-		arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		bb.add_child(arrow)
-		parent.add_child(bb)
+		back_button(parent, Vector2(x, 8), back)
 		x += 96 + 24
 	var t := label(title, 52, GOLD)
 	t.position = Vector2(x, 0)
@@ -153,6 +147,18 @@ static func top_bar(parent: Control, w: float, title: String, back: Callable, pu
 	var rw := row.get_combined_minimum_size().x
 	row.position = Vector2(w - MARGIN - 64 - 24 - rw, 16)
 	row.size = Vector2(rw, 64)
+
+
+## The ◂ back button of the top bar (96x80) at [param pos]; also on its own where a screen has no top bar (credits).
+static func back_button(parent: Control, pos: Vector2, back: Callable) -> Button:
+	var bb := button(Rect2(pos, Vector2(96, 80)), box(PANEL_IN), box(PANEL_IN, GOLD), back)
+	var arrow := label("◂", 56, GOLD)
+	arrow.set_anchors_preset(Control.PRESET_FULL_RECT)
+	arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bb.add_child(arrow)
+	parent.add_child(bb)
+	return bb
 
 
 ## The bottom tab bar, [param tabs] = [icon, name, open, action]; it spans [param w] (the go button sits right of
