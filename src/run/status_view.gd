@@ -60,7 +60,7 @@ func draw_on_monsters(canvas: CanvasItem, enemies: Enemies, sheets: Dictionary, 
 			var pv: Variant = d.get("particles", false)   # Bỏng / Trúng độc (2026-12-03): living particles on the body
 			if pv is String or (pv is bool and pv):
 				var rr := enemies.k_radius[enemies.kind[i]]
-				FlameFx.patch(canvas, enemies.center_of(i), maxf(12.0, rr * 1.1), i * 1.37, clock, 1.0, 14,
+				FlameFx.patch(canvas, enemies.center_of(i), flame_size(rr, enemies.k_boss[enemies.kind[i]] == 1), i * 1.37, clock, 1.0, 14,
 					float(d.get("alpha", 1.0)) * vfx_alpha, false, String(pv) if pv is String else "fire")
 				continue
 			var sh: SpriteSheet = sheets.get(String(d.get("sprite", "")))
@@ -78,3 +78,8 @@ func draw_on_monsters(canvas: CanvasItem, enemies: Enemies, sheets: Dictionary, 
 				sh.draw(canvas, "loop", clock + i * 0.17 + k * 0.29, p + (spot[0] as Vector2), float(spot[1]) * dens,
 					false, Color(1, 1, 1, float(d.get("alpha", 1.0)) * vfx_alpha))
 				k += 1
+
+
+## Flame patch radius on a burning monster; bosses get a smaller one (user 2026-12-05: "nhỏ lại 1 xíu").
+static func flame_size(radius: float, boss: bool) -> float:
+	return maxf(12.0, radius * (0.8 if boss else 1.1))
