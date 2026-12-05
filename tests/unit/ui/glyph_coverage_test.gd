@@ -40,8 +40,8 @@ func _covered(font: Font, ch: int) -> bool:
 	return false
 
 
-func test_every_shown_character_is_in_the_font_chain() -> void:
-	UiFonts.install()
+## Every character the game shows, from string literals in src/ and strings in assets/data.
+func _shown_chars() -> Dictionary:
 	var chars := {}
 	# string literals in code (comments skipped: after a "#" outside quotes is rare
 	# enough in this codebase that literals are taken from "..." spans only)
@@ -59,6 +59,12 @@ func test_every_shown_character_is_in_the_font_chain() -> void:
 	for f in DirAccess.get_files_at("res://assets/data"):
 		if f.ends_with(".json"):
 			_strings(GameData.load_json("res://assets/data/" + f), chars)
+	return chars
+
+
+func test_every_shown_character_is_in_the_font_chain() -> void:
+	UiFonts.install()
+	var chars := _shown_chars()
 	var font := ThemeDB.fallback_font
 	var missing: Array[String] = []
 	for c: String in chars:
@@ -84,3 +90,23 @@ func test_no_multiplication_sign_in_shown_text() -> void:
 			var code := lines[i].split("#")[0] if path.ends_with(".gd") else lines[i]
 			if "×" in code:
 				failures.append("%s:%d uses × (write x)" % [path, i + 1])
+
+
+## Symbols drawn by the fallback today (2026-12-05), kept until the user decides how to replace them; a new one
+## fails the test below.
+const FALLBACK_OK := "←↑↓→▸▶◂▲▼✓♥⚔★✦⚗♣◆■"
+
+
+## Plan 2026-12-05 A10 (user: "font có nhiều chỗ bị lỗi"): a glyph only the fallback has is drawn in another style,
+## at another height ("×" sat high and small). Every shown character must be in the main pixel font itself.
+func test_every_shown_character_is_in_the_main_font() -> void:
+	UiFonts.install()
+	var font: Font = ThemeDB.fallback_font.duplicate()
+	font.fallbacks = [] as Array[Font]   # has_char also answers for the fallbacks
+	var missing: Array[String] = []
+	for c: String in _shown_chars():
+		var code := c.unicode_at(0)
+		if code < 32 or c == " " or font.has_char(code) or FALLBACK_OK.contains(c):
+			continue
+		missing.append("%s (U+%04X)" % [c, code])
+	_check(missing.is_empty(), "drawn by the fallback font, not the pixel font: %s" % ", ".join(missing))
