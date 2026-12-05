@@ -57,6 +57,8 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	Sfx.music("menu")
+	if Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--gk-capture=")):
+		_rng.seed = 1   # a capture (gamekit shot / ui-shots): the same embers every time, so ui-diff shows real changes
 	var prefs := Prefs.current()
 	if not prefs.is_fixed():
 		prefs.ensure_slots()
