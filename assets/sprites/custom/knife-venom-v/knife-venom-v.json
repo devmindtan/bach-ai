@@ -261,14 +261,14 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          21.0,
+          20.0,
           21.5
         ],
         "active": [
           0,
           0
         ],
-        "half_w": 15.0,
+        "half_w": 14.0,
         "half_h": 14.5
       }
     },
