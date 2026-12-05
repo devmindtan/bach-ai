@@ -57,8 +57,10 @@ func _ready() -> void:
 
 
 func _fit() -> void:
+	var k := UiMode.panel_scale()   # a phone draws the panels bigger (run_config "mobile")
+	scale = Vector2.ONE * k
 	position = Vector2.ZERO
-	size = get_viewport_rect().size
+	size = get_viewport_rect().size / k
 
 
 ## The level-up panel last shown (cards, skill pick or milestone), to come back to
@@ -131,6 +133,13 @@ func hide_all() -> void:
 	if _box != null:
 		_box.queue_free()
 		_box = null
+	_hud_shown(true)
+
+
+## On a phone the bigger panels reach the HUD row: the HUD hides while a panel is open (2026-12-05).
+func _hud_shown(on: bool) -> void:
+	if UiMode.mobile() and run != null and run.get("_hud") != null:
+		run._hud.visible = on
 
 
 ## Level-up: three cards. Each shows the icon, kind and level, a row of level
@@ -1543,6 +1552,7 @@ func _open(title: String, boxed := true, dark := true) -> VBoxContainer:
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	_box = dim
+	_hud_shown(false)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.add_child(center)

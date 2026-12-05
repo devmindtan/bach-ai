@@ -28,6 +28,11 @@ static func camera_zoom() -> float:
 
 
 ## How much bigger the in-run HUD is drawn on a phone (1.0 on PC).
+## How much bigger the run's panels (level-up, pause, end) draw on a phone.
+static func panel_scale() -> float:
+	return float(_cfg().get("panel_scale", 1.0)) if mobile() else 1.0
+
+
 static func hud_scale() -> float:
 	return float(_cfg().get("hud_scale", 1.0)) if mobile() else 1.0
 

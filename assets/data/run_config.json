@@ -465,6 +465,7 @@
   "mobile": {
     "_doc": "Phone interface (UiMode.mobile: a phone or --mobile-ui). camera_zoom: the run camera closer by this (user 2026-12-05: 'gameplay cần gần hơn'; hero ~8 mm on a 6\" phone); hud_scale: the in-run HUD drawn this much bigger (text >= 2.2 mm). design-web specs/mobile.md, direction 1.",
     "camera_zoom": 1.5,
-    "hud_scale": 1.5
+    "hud_scale": 1.5,
+    "panel_scale": 1.2
   }
 }
