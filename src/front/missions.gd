@@ -37,7 +37,14 @@ func _ready() -> void:
 	_build()
 
 
+## True when this screen lays itself out over the whole phone width.
+func full_width() -> bool:
+	return UiMode.mobile()
+
+
 func _draw() -> void:
+	if full_width():
+		return
 	Journal.draw_desk(self, get_viewport_rect().size)
 	Journal.draw_book(self, Journal.BOOK)
 
@@ -61,6 +68,9 @@ func _build() -> void:
 	root.size = get_viewport_rect().size
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(root)
+	if UiMode.mobile():
+		_build_mobile(root)
+		return
 	Journal.back_tab(root, func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE))   # "Trở lại" (web .back-tab)
 	var hint := Journal.ink("↑ ↓ chọn · Enter nhận · Esc về sổ", 15, Journal.PAPER)
 	hint.position = Vector2(Journal.BOOK.position.x, Journal.BOOK.end.y + 14)
@@ -210,3 +220,100 @@ func _row(id: String) -> Button:
 	return b
 
 
+
+
+## The phone missions ("Thanh đáy", user 2026-12-05 "hoàn thiện tất cả"): today's tasks as big rows (name, task, bar,
+## progress and gems; tap a finished one to claim), the rewards and one big "Nhận thưởng" on the right.
+func _build_mobile(root: Control) -> void:
+	var vp := get_viewport_rect().size
+	var m := MobileKit.MARGIN
+	MobileKit.background(root, vp)
+	MobileKit.top_bar(root, vp.x, "Nhiệm vụ", func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE),
+		[["gem", str(_slot.gems), "Đá"]], func() -> void: MobileKit.settings(root))
+	var top := MobileKit.TOP_H + 24.0
+	var h := vp.y - top - 24.0
+	var rw := 520.0
+	var lw := vp.x - 2 * m - 24 - rw
+	var left := MobileKit.panel(root, Rect2(m, top, lw, h))
+	var sub := MobileKit.label("Việc trong ngày · đổi lúc nửa đêm", 28, MobileKit.ORANGE)
+	sub.position = Vector2(24, 14)
+	left.add_child(sub)
+	var list := MobileKit.scroll_list(left, Rect2(24, 60, lw - 48, h - 84), 12)
+	var ids: Array = _slot.daily["ids"]
+	for id: String in ids:
+		list.add_child(_m_task(id, lw - 70))
+	var right := MobileKit.panel(root, Rect2(vp.x - m - rw, top, rw, h))
+	var t := MobileKit.label("Phần thưởng", 40, MobileKit.GOLD)
+	t.position = Vector2(24, 14)
+	right.add_child(t)
+	var rows := VBoxContainer.new()
+	rows.position = Vector2(24, 72)
+	rows.size = Vector2(rw - 48, 0)
+	rows.add_theme_constant_override("separation", 2)
+	right.add_child(rows)
+	var waiting := 0
+	for id: String in ids:
+		var ms := _d.mission(id)
+		var done := _d.done(_slot, id)
+		rows.add_child(MobileKit.row("", String(ms.get("name", id)), ("+%d đá" % int(ms.get("gems", 0))) if done else "—", MobileKit.GOLD, 28))
+		if done and not _d.claimed(_slot, id):
+			waiting += int(ms.get("gems", 0))
+	rows.add_child(MobileKit.row("", "Xong cả %d việc" % ids.size(), "+%d đá" % int(_d.data.get("bonus_gems", 0)), MobileKit.GOLD, 28))
+	if _d.bonus_ready(_slot) and not bool(_slot.daily.get("bonus", false)):
+		waiting += int(_d.data.get("bonus_gems", 0))
+	rows.add_child(MobileKit.para("Đang chờ nhận: %d đá" % waiting, rw - 48, 28, MobileKit.SOFT))
+	var go := MobileKit.go_button(right, Rect2(24, h - 24 - 120, rw - 48, 120), "Nhận thưởng ▸", func() -> void:
+		var gems0 := _slot.gems
+		var any := false
+		for id: String in ids:
+			any = _d.claim(_slot, id) or any
+		if _d.claim_bonus(_slot):
+			any = true
+		if any:
+			Sfx.play("chest")
+			Notice.note("Đã nhận thưởng", "+%d đá · còn %d" % [_slot.gems - gems0, _slot.gems], UiIcons.texture("gem"))
+			_rebuild(), 48)
+	go.disabled = waiting == 0
+	if go.disabled:
+		go.modulate = Color(1, 1, 1, 0.5)
+	else:
+		go.call_deferred("grab_focus")
+
+
+## One task as a big row: tick, name, task, a bar, progress and gems; a tap claims it once finished.
+func _m_task(id: String, w: float) -> Button:
+	var ms := _d.mission(id)
+	var done := _d.done(_slot, id)
+	var claimed := _d.claimed(_slot, id)
+	var target := int(ms.get("target", 1))
+	var prog := mini(_d.progress(_slot, id), target)
+	var b := MobileKit.button(Rect2(), MobileKit.box(MobileKit.NODE, MobileKit.RIM if done and not claimed else MobileKit.CHIP_RIM, 3),
+		MobileKit.box(MobileKit.PANEL_IN, MobileKit.GOLD, 3), func() -> void:
+			var gems0 := _slot.gems
+			if _d.claim(_slot, id):
+				Sfx.play("coin")
+				Notice.note("Đã nhận thưởng", "+%d đá · còn %d" % [_slot.gems - gems0, _slot.gems], UiIcons.texture("gem"))
+				_rebuild())
+	b.custom_minimum_size = Vector2(w, 132)
+	var name := MobileKit.label(("✓ " if claimed else "") + String(ms.get("name", id)), 34, Color("8ad890") if claimed else MobileKit.GOLD)
+	name.position = Vector2(20, 10)
+	b.add_child(name)
+	var desc := MobileKit.label(String(ms.get("desc", "")), 28, MobileKit.TEXT)
+	desc.position = Vector2(20, 52)
+	desc.size = Vector2(w - 40, 34)
+	desc.clip_text = true
+	b.add_child(desc)
+	var bar := Control.new()
+	bar.position = Vector2(20, 98)
+	bar.size = Vector2(w - 300, 18)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.draw.connect(func() -> void:
+		bar.draw_rect(Rect2(Vector2.ZERO, bar.size), MobileKit.BAR)
+		bar.draw_rect(Rect2(2, 2, (bar.size.x - 4) * float(prog) / maxf(1.0, target), bar.size.y - 4), MobileKit.RED if not done else Color("5ab868")))
+	b.add_child(bar)
+	var g := MobileKit.label("%d/%d · %d đá" % [prog, target, int(ms.get("gems", 0))], 30, MobileKit.GOLD)
+	g.position = Vector2(w - 260, 88)
+	g.size = Vector2(240, 36)
+	g.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	b.add_child(g)
+	return b
