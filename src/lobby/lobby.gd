@@ -91,6 +91,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	queue_redraw()
+	if _mobile_pic != null:
+		_mobile_pic.queue_redraw()
 
 
 ## Hướng B "Sổ hành trình" (design-web/games/bach-ai/specs/lobby.md, user 2026-11-26 approved the web set): a travel
@@ -103,6 +105,8 @@ const PORTRAIT := Rect2(BOOK.position.x + PAGE_PAD, 170, 220, 220)
 
 
 func _draw() -> void:
+	if UiMode.mobile():
+		return   # the phone lobby draws inside its layer (_build_mobile)
 	Journal.draw_desk(self, get_viewport_rect().size)
 	Journal.draw_book(self, BOOK)
 	Journal.draw_sketch(self, PORTRAIT)
@@ -135,6 +139,9 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_layer = layer
+	if UiMode.mobile():
+		_build_mobile(layer)
+		return
 	var root := Control.new()
 	root.size = get_viewport_rect().size
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -578,3 +585,106 @@ func _missions_label() -> String:
 	d.ensure(slot, "2026-11-18" if Prefs.current().is_fixed() else "")
 	var n := d.ready_count(slot)
 	return "Nhiệm vụ (%d)" % n if n > 0 else "Nhiệm vụ"
+
+
+## The phone lobby, direction 1 "Thanh đáy" (design-web/games/bach-ai/screen-mobile-tabbar.html?s=lobby, user
+## 2026-12-05): top bar (name, purse, gear), three lacquer panels (hero, stats, passive), the tab bar and "Lên đường".
+func _build_mobile(layer: CanvasLayer) -> void:
+	var vp := get_viewport_rect().size
+	var root := Control.new()
+	root.size = vp
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(root)
+	var menu := Control.new()
+	menu.size = vp
+	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(menu)
+	MobileKit.background(menu, vp)
+	var slot_now: Slot = Prefs.current().active_slot if _slot_mode else null
+	var purse: Array = []
+	if slot_now != null:
+		purse = [["coin", str(slot_now.gold), "Vàng"], ["gem", str(slot_now.gems), "Đá (quay đồ)"],
+			["essence", str(slot_now.essence), "Tinh hoa: học Cây kỹ năng"],
+			["shard", str(slot_now.shards), "Mảnh thẻ: nâng Cây thẻ"],
+			["pill", str(slot_now.pills), "Tẩy Tủy Đan: tẩy lại Cây kỹ năng"]]
+	MobileKit.top_bar(menu, vp.x, slot_now.name if slot_now != null else String(_class.get("name", "")), Callable(),
+		purse, func() -> void: _show_settings(root, menu))
+	var m := MobileKit.MARGIN
+	var top := MobileKit.TOP_H + 28.0
+	var body_h := vp.y - MobileKit.TAB_H - top - 16.0
+	var col_w := (vp.x - 2 * m - 2 * 28 - 368) * 0.5   # hero | stats | passive (368 wide), 28 apart
+	# hero
+	var hero := MobileKit.panel(menu, Rect2(m, top, col_w, body_h))
+	var cls := MobileKit.label(String(_class.get("name", "")), 48, MobileKit.GOLD)
+	cls.position = Vector2(0, 16)
+	cls.size = Vector2(col_w, 52)
+	cls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hero.add_child(cls)
+	if slot_now != null:
+		var p := MobileKit.label("đã qua Ải %d" % slot_now.best, 30, MobileKit.SOFT)
+		p.position = Vector2(0, 68)
+		p.size = Vector2(col_w, 34)
+		p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hero.add_child(p)
+	var pic := Control.new()   # the hero, drawn every frame
+	pic.position = Vector2(0, 104)
+	pic.size = Vector2(col_w, body_h - 104)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.draw.connect(func() -> void:
+		if _hero != null:
+			_hero.draw(pic, "idle", _t, Vector2(pic.size.x * 0.5, pic.size.y - 24), FrontArt.scale_of(_hero, 6.0)))
+	hero.add_child(pic)
+	_mobile_pic = pic
+	# stats: all six basics, pixel icons like the PC lobby
+	var stats := MobileKit.panel(menu, Rect2(m + col_w + 28, top, col_w, body_h))
+	var rows := VBoxContainer.new()
+	rows.position = Vector2(28, 20)
+	rows.size = Vector2(col_w - 56, 0)
+	rows.add_theme_constant_override("separation", 6)
+	stats.add_child(rows)
+	var st := _stat_table(slot_now)
+	for key: String in ["max_hp", "damage", "armor", "move_speed", "crit_chance", "cooldown"]:
+		var r: Dictionary = st[key]
+		var row := HBoxContainer.new()
+		row.custom_minimum_size = Vector2(0, 56)
+		row.add_theme_constant_override("separation", 16)
+		row.add_child(MobileKit.icon(String(r["icon"]), 40))
+		var k := MobileKit.label(String(r["short"]), 32)
+		k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(k)
+		var v := MobileKit.label(String(r["total"]), 32, MobileKit.GOLD)
+		v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(v)
+		rows.add_child(row)
+		var rule := ColorRect.new()   # the web's dashed rule, as a dim line
+		rule.color = MobileKit.CHIP_RIM
+		rule.custom_minimum_size = Vector2(0, 2)
+		rows.add_child(rule)
+	# passive
+	var pv: Dictionary = _class.get("passive", {})
+	var pas := MobileKit.panel(menu, Rect2(vp.x - m - 368, top, 368, body_h - 180))
+	var pt := MobileKit.label(String(pv.get("name", "")), 36, MobileKit.ORANGE)
+	pt.position = Vector2(24, 18)
+	pas.add_child(pt)
+	var pd := MobileKit.label(String(pv.get("desc", "")), 28)
+	pd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pd.position = Vector2(24, 62)
+	pd.size = Vector2(368 - 48, body_h - 180 - 80)
+	pd.clip_text = true
+	pas.add_child(pd)
+	# tabs + go
+	var go_w := 340.0
+	var tabs: Array = []
+	for ch: Array in _chapters():
+		tabs.append([ch[0], String(ch[1]).replace("Cây kỹ năng", "Kỹ năng"), _open(String(ch[4])), ch[5]])
+	var buttons := MobileKit.tab_bar(menu, vp, vp.x - m - go_w - 28, tabs)
+	var go := MobileKit.go_button(menu, Rect2(vp.x - m - go_w, vp.y - 20 - 140, go_w, 140), "Lên đường ▸",
+		func() -> void: get_tree().change_scene_to_file(STAGE_SCENE))
+	go.call_deferred("grab_focus")
+	buttons.append(go)
+	if OS.get_cmdline_user_args().has("--lobby-settings"):
+		_show_settings.call_deferred(root, menu)
+
+
+var _mobile_pic: Control
