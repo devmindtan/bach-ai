@@ -29,3 +29,16 @@ func test_no_flame_ring_round_the_hero() -> void:
 	r.trigger_special(sp)
 	_check(r._fx.is_empty(), "Hoả y still draws %d effect(s) round the hero" % r._fx.size())
 	r.free()
+
+
+## User 2026-12-05: "Hoả y cần hiện vòng đỏ mờ mờ thể hiện phạm vi của chiêu": a faint red circle of its burn radius
+## round the hero, drawn every frame (not an fx, so the 2026-11-25 rule above still holds), from data (range_ring).
+func test_hoa_y_shows_a_faint_range_ring() -> void:
+	var sp: Dictionary = {}
+	for u: Dictionary in GameData.load_json("res://assets/data/upgrades_mage.json")["upgrades"]:
+		if String(u.get("id", "")) == "sp_star_pants":
+			sp = u["special"]
+	_check(bool(sp.get("range_ring", false)), "Hoả y has no range_ring in its data")
+	var rings: Array = Run.range_rings([sp, {"kind": "pulse", "radius": 50.0}])
+	_check(rings.size() == 1 and is_equal_approx(float(rings[0]), float(sp.get("radius", 0.0))),
+		"range_rings must give Hoả y's radius only, got %s" % [rings])

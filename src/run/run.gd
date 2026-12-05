@@ -2899,6 +2899,9 @@ func _draw() -> void:
 	_boss_view.draw_boss_warnings()
 	_boss_view.draw_boss_waves()
 	_draw_ground_buffs(view)
+	for r: float in range_rings(specials):   # Hoả y: its burn reach, faint, under everything (user 2026-12-05)
+		draw_circle(player_pos, r, Color(1.0, 0.25, 0.15, 0.06))
+		draw_arc(player_pos, r, 0.0, TAU, 64, Color(1.0, 0.3, 0.2, 0.35), 2.0)
 	_draw_zones()
 	_draw_ground_fx()
 	challenges.draw()
@@ -3647,6 +3650,15 @@ func _draw_dash_trail(hero: SpriteSheet) -> void:
 
 
 ## Buffs lying on the ground: the badge bobbing; blinking in the last seconds.
+## Radii of the specials that show their reach round the hero (data "range_ring": Hoả y, user 2026-12-05).
+static func range_rings(sps: Array) -> Array:
+	var out := []
+	for sp: Dictionary in sps:
+		if bool(sp.get("range_ring", false)):
+			out.append(float(sp.get("radius", 100.0)))
+	return out
+
+
 func _draw_ground_buffs(view: Rect2) -> void:
 	for g: Dictionary in buffs.ground:
 		var p: Vector2 = g["pos"]

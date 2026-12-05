@@ -428,6 +428,7 @@
         "name": "Hoả y",
         "every": 0.76,
         "radius": 100.0,
+        "range_ring": true,
         "damage_mul": 0.8,
         "time": 2.0,
         "desc": "Quái quanh người liên tục bị cháy (80% sát thương mỗi giây)."
