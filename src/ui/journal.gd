@@ -341,7 +341,7 @@ static func back_tab(root: Control, back: Callable) -> Button:
 
 
 ## A red-ink underlined link with its key ("Chi tiết ▸ (D)", web .xlink): not focusable (the key and the mouse use it).
-static func link(text: String, sz := 20) -> Button:
+static func link(text: String, sz := 20, underline := true) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
@@ -351,7 +351,7 @@ static func link(text: String, sz := 20) -> Button:
 	var line := StyleBoxFlat.new()
 	line.bg_color = Color(0, 0, 0, 0)
 	line.border_color = INK_RED
-	line.border_width_bottom = 2
+	line.border_width_bottom = 2 if underline else 0
 	for st in ["normal", "hover", "pressed", "disabled"]:
 		b.add_theme_stylebox_override(st, line)
 	for k in ["font_color", "font_hover_color", "font_pressed_color"]:

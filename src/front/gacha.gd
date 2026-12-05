@@ -168,7 +168,7 @@ func _build() -> void:
 	hl.alignment = BoxContainer.ALIGNMENT_END
 	hl.position = RIGHT_PAGE.position + Vector2(0, 6)
 	hl.size = Vector2(RIGHT_PAGE.size.x, 0)
-	var hb := Journal.link(("◂ Quay trước (H)" if _tab == "history" else "Lịch sử ▸ (H)"), 18)
+	var hb := Journal.link(("◂ Quay trước (H)" if _tab == "history" else "Lịch sử ▸ (H)"), 18, false)   # no underline (user 2026-12-05)
 	hb.pressed.connect(func() -> void:
 		_tab = "result" if _tab == "history" else "history"
 		_rebuild())
