@@ -46,13 +46,26 @@ trả lời trước khi làm.
 3. B4: bỏ vòng đỏ báo ở **mọi** quái bắn.
 4. B6: 15% cho tinh anh thường; Săn tinh anh vẫn chắc có rương.
 
+## E. Bản đánh giá người dùng gửi (2026-12-05), đã kiểm trên code
+
+| # | Ý của bản đánh giá | Kiểm thật | Kết luận / task |
+|---|---|---|---|
+| E1 | Cây thẻ trùng khung (template fatigue) | `card_trees.json`: **56/56** cây đúng 8 nút, cùng khung sát thương → vùng/hồi chiêu → hiệu ứng → +1 số lượng → 2 keystone | Đúng. Giữ khung cho chiêu khởi đầu của 4 lớp; chiêu bậc cao (Hố đen, Bão tuyết, Quạ bóng đêm, Lưới bẫy…) mỗi cây có keystone đổi cơ chế riêng. Thiết kế trước trong `design/` (mỗi chiêu: keystone cũ → mới, lý do), người dùng duyệt danh sách rồi mới sửa dữ liệu + code |
+| E2 | Keystone Hút máu 10% dùng quá nhiều | có trong **30/56** cây, gồm cả chiêu pháp sư / cung thủ (frost_nova, blizzard, arrow_rain, hawk…) | Đúng. Hút máu chỉ giữ ở chiêu cận chiến / hệ huyết của Kiếm sĩ và Sát thủ; pháp sư / cung thủ đổi sang keystone khác (giảm hồi chiêu khi hạ quái, khiên ảo…). Đi cùng E1, cùng bước duyệt |
+| E3 | Thêm thử thách | `challenges.json`: **3** (Đêm dơi, Hội tinh anh, Vua trở lại) | Đúng. Đề xuất 3 cái mới dùng hệ có sẵn: Sương mù (tầm nhìn/tầm đánh giảm), Triều độc lan (dùng `poison_tide.gd`), Đua tốc độ (90 s hạ hết tinh anh). Thiết kế luật trong `design/challenge.md`, người dùng duyệt rồi làm từng cái |
+| E4 | Tách `src/run/` (32 file phẳng) thành thư mục con | đúng 32 file `.gd` cùng cấp | Hợp lý nhưng rủi ro (đường dẫn `preload`, scene, test nguồn đọc theo đường dẫn). Làm **sau cùng**, một commit chỉ di chuyển (`git mv`), không đổi logic; `gamekit test` + chạy thử trận |
+| E5 | Object pooling cho ngọc XP, số sát thương, vùng hiệu ứng | ngọc/vùng/quái là **mảng dữ liệu** vẽ trong `_draw` (không phải node); số sát thương có trần `max_damage_numbers` 96 | Phần lớn **không cần**: không có node để tái dùng. Thay bằng: đo FPS thật trên emulator ở ải đông quái nhất (thử thách Đêm dơi, burst 60) bằng `--bench`, chỉ tối ưu chỗ đo ra chậm |
+| E6 | Dọn tài liệu / `_doc` cũ vào `design/archive/` | `design/archive/` đã có; nhiều `_doc` trong `run_config.json` ghi lịch sử | Đúng. Định kỳ: kế hoạch đã xong chuyển vào `production/plans/archive/`; `_doc` chỉ giữ quy tắc hiện hành, lịch sử chuyển vào `design/` |
+
 ## D. Thứ tự làm
 
 1. Lỗi rõ, nhỏ: A1/A10 font, A2 nút lên cấp, A4 HUD, A5 Credits, B1, B7, B6.
 2. Gameplay: B3, B5, B8, B12, B4, B13, B10.
 3. Giao diện mobile lớn hơn: A3 bảng lên cấp mobile (dựng bản thử trên `design-web/` trước, người dùng duyệt), A6, A7, A8.
 4. Đá B2 (làm trong Sprite Lab / code vẽ, xem ảnh nhiều mẫu).
-5. Lượt emulator A9 cho mọi màn, rồi báo.
+5. Lượt emulator A9 cho mọi màn, kèm đo FPS (E5).
+6. Thiết kế E1/E2/E3 trong `design/` → người dùng duyệt → làm.
+7. E6 dọn tài liệu, E4 tách thư mục (cuối cùng).
 
 Mỗi task: `gamekit test bach-ai` → commit chỉ khi `grep -q " 0 failed"`; thứ người chơi thấy thì có ảnh trong
 `production/qa/evidence/<việc>/`.
