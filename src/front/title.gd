@@ -31,12 +31,28 @@ const BIRDS := [[200.0, 160.0], [232.0, 176.0], [260.0, 150.0]]
 const GATE := Vector2i(232, 80)   # the gate's art-pixel origin (screen 928, 320)
 
 var _t := 0.0
-var show_name := true   # Credits (same scene behind the roll) hides the pixel name
+var show_name := true:   # Credits (same scene behind the roll) hides the pixel name
+	set(v):
+		show_name = v
+		if _fore:
+			_fore.queue_redraw()
+## The still front (near hill, dark wash, pixel name) is drawn once by this child, over the moving scene:
+## redrawing its ~1,500 cells and 30 wash ovals every frame cost ~25 ms/frame (gamekit perf, 2026-12-05).
+var _fore: Node2D
+var _cv: CanvasItem = self   # the canvas the draw helpers paint on: self, or _fore in _draw_front
 var _layer: CanvasLayer
 var _menu: Control
 var _name_cells: Array = []   # the pixel name, built once: [stroke cells, outline cells, drop cells]
 var _embers: Array = []       # [x, y, age] in art pixels
 var _rng := RandomNumberGenerator.new()
+
+
+func _enter_tree() -> void:
+	if _fore == null:
+		_fore = Node2D.new()
+		_fore.draw.connect(_draw_front)
+		add_child(_fore)
+		get_viewport().size_changed.connect(_fore.queue_redraw)
 
 
 func _ready() -> void:
@@ -62,7 +78,7 @@ func _process(delta: float) -> void:
 
 
 func _px(x: float, y: float, w: float, h: float, col: Color) -> void:
-	draw_rect(Rect2(floorf(x) * P, floorf(y) * P, w * P, h * P), col)
+	_cv.draw_rect(Rect2(floorf(x) * P, floorf(y) * P, w * P, h * P), col)
 
 
 func _ridge(row: int, x: float) -> float:
@@ -109,6 +125,12 @@ func _draw() -> void:
 		_px(bx + 1, by + 1, 1, 1, Color("1a1020"))
 		_px(bx + 2, by + up, 1, 1, Color("1a1020"))
 	_draw_gate()
+
+
+## Drawn on `_fore` (once): the near hill, the oval wash behind the name and menu, the pixel name.
+func _draw_front() -> void:
+	_cv = _fore
+	var ox := Prefs.current().menu_off
 	var hill := PackedVector2Array()
 	for k in 33:   # the near hill (a quadratic curve)
 		var u := k / 32.0
@@ -118,12 +140,13 @@ func _draw() -> void:
 	hill.append(Vector2(get_viewport_rect().size.x - ox, 600))
 	hill.append(Vector2(get_viewport_rect().size.x - ox, 720))
 	hill.append(Vector2(1280, 720))
-	draw_colored_polygon(hill, NIGHT)
+	_cv.draw_colored_polygon(hill, NIGHT)
 	for k in 30:   # an oval wash behind the name and the menu, fading out smoothly
 		var f := 1.0 - k / 30.0
 		_ellipse(Vector2(300, 430), Vector2(500, 300) * f, Color(NIGHT, 0.032))
 	if show_name:
 		_draw_name(Vector2(60, 250), 6.0)
+	_cv = self
 
 
 ## The Cổng ải gate of the game icon at 4x: stones, lintel, red seal keystone, flickering torches, the fire-lit mouth.
@@ -168,14 +191,14 @@ func _draw_name(at: Vector2, s: float) -> void:
 	if _name_cells.is_empty():
 		_name_cells = name_cells()
 	for c: Vector2i in _name_cells[1]:
-		draw_rect(Rect2(at + Vector2(c) * s, Vector2(s, s)), NIGHT)
+		_cv.draw_rect(Rect2(at + Vector2(c) * s, Vector2(s, s)), NIGHT)
 	for c: Vector2i in _name_cells[2]:
-		draw_rect(Rect2(at + Vector2(c) * s, Vector2(s, s)), Color("6a1a14"))
+		_cv.draw_rect(Rect2(at + Vector2(c) * s, Vector2(s, s)), Color("6a1a14"))
 	var set := {}
 	for c: Vector2i in _name_cells[0]:
 		set[c] = true
 	for c: Vector2i in _name_cells[0]:
-		draw_rect(Rect2(at + Vector2(c) * s, Vector2(s, s)), Color("fff0d0") if set.has(c + Vector2i(0, -1)) else Color.WHITE)
+		_cv.draw_rect(Rect2(at + Vector2(c) * s, Vector2(s, s)), Color("fff0d0") if set.has(c + Vector2i(0, -1)) else Color.WHITE)
 
 
 ## The name's cells: [strokes, outline, drop]; strokes are the glyph pixels doubled (2x2 each).
@@ -219,7 +242,7 @@ func _ellipse(c: Vector2, r: Vector2, col: Color) -> void:
 	for k in 48:
 		var ang := k * TAU / 48.0
 		pts.append(c + Vector2(cos(ang) * r.x, sin(ang) * r.y))
-	draw_colored_polygon(pts, col)
+	_cv.draw_colored_polygon(pts, col)
 
 
 func _build() -> void:
