@@ -15,6 +15,9 @@ var _count := 0
 var _size := Vector2i(1280, 720)
 var _view: SubViewport
 var _audit := false   # --gk-audit: print "GK: UI <problem>" lines (UiAudit) at the last frame
+var _perf := false    # --gk-perf: print "GK: PERF ..." (frame time, nodes, memory) at each captured frame
+var _last_us := 0
+var _frame_ms: PackedFloat32Array = []
 
 
 func _initialize() -> void:
@@ -27,6 +30,8 @@ func _initialize() -> void:
 				_frames.append(maxi(1, int(f)))
 		elif a == "--gk-audit":
 			_audit = true
+		elif a == "--gk-perf":
+			_perf = true
 		elif a.begins_with("--gk-out="):
 			_out = a.get_slice("=", 1)
 		elif a.begins_with("--gk-size="):
@@ -64,6 +69,11 @@ func _initialize() -> void:
 # signal never came and the run spun at 100% CPU until the time limit.
 func _process(_delta: float) -> bool:
 	_count += 1
+	if _perf:
+		var now := Time.get_ticks_usec()
+		if _last_us > 0 and _count > 10:   # skip load/first-draw frames
+			_frame_ms.append((now - _last_us) / 1000.0)
+		_last_us = now
 	# The game may scale its root viewport (content_scale_factor, e.g. below 1 when the
 	# window is smaller than its design size). Mirror that on the capture viewport so a
 	# shot at --gk-size shows the layout the player gets at that window size (lesson
@@ -84,6 +94,8 @@ func _process(_delta: float) -> bool:
 		var path := _out.path_join("%06d.png" % _count)
 		img.save_png(path)
 		print("GK_SHOT ", path)
+		if _perf:
+			_print_perf()
 	if _count >= _frames[-1]:
 		if _audit:
 			var audit: Script = load("res://addons/gamekit/debug/ui_audit.gd")
@@ -107,3 +119,24 @@ func _mirror_project_stretch() -> void:
 	if logical != _size:
 		_view.size_2d_override = logical
 		_view.size_2d_override_stretch = true
+
+
+# Wall time between frames (game logic + CPU draw on Xvfb: compare runs on this machine, not
+# with a GPU), plus what the scene holds. One line per captured frame.
+func _print_perf() -> void:
+	var ms := _frame_ms.duplicate()
+	ms.sort()
+	var n := ms.size()
+	var avg := 0.0
+	for v in ms:
+		avg += v
+	avg = avg / n if n > 0 else 0.0
+	print("GK: PERF frame=%d samples=%d avg_ms=%.2f p95_ms=%.2f max_ms=%.2f process_ms=%.2f physics_ms=%.2f nodes=%d objects=%d orphans=%d static_mb=%.1f" % [
+		_count, n, avg, ms[int(n * 0.95)] if n > 0 else 0.0, ms[-1] if n > 0 else 0.0,
+		Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+		Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+		int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+		int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+		int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
+		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+	_frame_ms.clear()
