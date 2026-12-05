@@ -23,3 +23,13 @@
 | T5 | E5 của kế hoạch 12-05 (đo FPS ải đông quái) | | dùng `gamekit perf` thay `--bench` đoán; ghi số chuẩn vào `production/qa/perf-baseline.md` để lần sau so | |
 
 Tuỳ chọn, chỉ làm khi người dùng muốn: rút 105 dòng > 140 ký tự; tách 5 file > 1.000 dòng (đi cùng E4).
+
+## Kết quả (2026-12-05, cùng ngày)
+
+| # | Trạng thái |
+|---|---|
+| T1 | **Không cần sửa.** Số 24 → 35 ms là do `--sim-steps=8`; tách ra: 1 bước mô phỏng 1,4 ms ở 57 quái, `_draw` 2 ms. `gamekit perf` giờ cảnh báo khi có `--sim-steps` (gamekit 1.33.1) |
+| T2 | **Chờ người dùng.** Từ `48dee671` trang chi tiết ải không còn nhắc sự kiện nào (chú thích nói "trang liệt kê danh sách sự kiện" nhưng code không làm). Hỏi: thêm dòng "Sự kiện có thể gặp: …" theo vùng không? |
+| T3 | Xong: `ui-shots` cả bộ, soát 44 vùng đổi, commit 43 ảnh (bỏ 05b vì chụp lúc `settings_panel.gd` đang sửa dở); mẹo màn tải cố định khi chụp |
+| T4 | **Không cần sửa:** loading 6 ms, missions 14, equipment 15, skill tree 18 (< 20 ms) |
+| T5 | Xong: `production/qa/perf-baseline.md`; `gamekit perf` in tải máy (1.33.2) |
