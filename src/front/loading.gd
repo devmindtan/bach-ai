@@ -52,7 +52,9 @@ func _ready() -> void:
 	big.position = Vector2(0, 280)
 	big.size = Vector2(1280, 90)
 	layer.add_child(big)
-	var tip := UiKit.label("Mẹo: " + TIPS[int(Time.get_unix_time_from_system()) % TIPS.size()], 20, Color("c8a890"))
+	var shot := Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--gk-capture="))
+	var pick := 0 if shot else int(Time.get_unix_time_from_system())   # a capture: the same tip, so ui-diff shows real changes
+	var tip := UiKit.label("Mẹo: " + TIPS[pick % TIPS.size()], 20, Color("c8a890"))
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tip.position = Vector2(0, 530)
 	tip.size = Vector2(1280, 30)
