@@ -28,28 +28,28 @@ trả lời trước khi làm.
 | B1 | Bỏ quái dí ở màn tải trận | `src/front/loading.gd` (`_chasers`, V8 "loading-chase") | bỏ hàng quái, giữ tên ải + thanh tải + mẹo | `loading_test` + ảnh |
 | B2 | Các cục đá có hình dạng tự do, không giống nhau | `src/run/obstacles.gd`, `obstacle_view.gd` | mỗi cục đá sinh hình riêng từ seed (đa giác lệch, cỡ, vết nứt), vẫn pixel art; hitbox theo hình | ảnh nhiều đá trong một cảnh |
 | B3 | Chạm đúp vào nhân vật là vào luôn, không cần nút "Dùng sổ này" | `src/front/characters.gd` (cả PC lẫn mobile) | đúp chuột / chạm đúp vào dòng sổ = "Dùng sổ này"; chạm một lần vẫn chỉ chọn | test input + emulator |
-| B4 | Quái nấm bắn: không hiện vòng đỏ báo | `ed1a0669` (đĩa tối + viền đỏ nhấp nháy cho đạn quái), `src/run/enemies.gd` | tắt vòng đỏ riêng cho đạn của quái nấm (cờ trong `monsters.json`), quái khác giữ nguyên ❓ | ảnh lúc nấm bắn |
+| B4 | Quái nấm bắn: không hiện vòng đỏ báo | `ed1a0669` (đĩa tối + viền đỏ nhấp nháy cho đạn quái), `src/run/enemies.gd` | bỏ vòng đỏ báo ở **mọi** đạn của quái (người dùng chốt), giữ đĩa tối nếu cần đọc hướng | ảnh lúc nấm bắn |
 | B5 | Lên cấp hơi nhanh | `assets/data/run_config.json` `xp` (base / growth / flat), `xp_mul`, `xp_drop_chance` | tăng `growth`, chạy `--demo` so số lần lên cấp trước/sau; con số chốt ghi vào `design/` | `/balance-check`, dòng "Run over" |
-| B6 | Rương của quái tinh anh rơi 15% | `run_config.json` mục elite (hiện tinh anh **luôn** rơi rương) | thêm `elite_chest_chance: 0.15`, code đọc từ dữ liệu; Săn tinh anh (sự kiện) vẫn chắc chắn có rương ❓ | test rơi rương với seed cố định |
+| B6 | Rương của quái tinh anh rơi 15% | `run_config.json` mục elite (hiện tinh anh **luôn** rơi rương) | thêm `elite_chest_chance: 0.15`, code đọc từ dữ liệu; Săn tinh anh (sự kiện) vẫn chắc chắn có rương (người dùng chốt) | test rơi rương với seed cố định |
 | B7 | Vào trang ải thì chọn sẵn ải mới nhất | `src/front/stage_select.gd` (`_n`) | mặc định `_n` = ải cao nhất đã mở, vùng của ải đó | test + ảnh |
 | B8 | Hoả y hiện vòng đỏ mờ cho phạm vi chiêu | `assets/data/upgrades_mage.json` "Hoả y", vẽ chiêu trong `src/run/` | vòng đỏ mờ (alpha thấp, không nhấp nháy) theo bán kính thật của chiêu, đi theo nhân vật | ảnh trong trận |
 | B9 | Chữ ở nút đổi, huỷ… của thẻ chưa đều | = A2 | | |
-| B10 | Thanh máu boss chưa về như cũ | `src/run/run_hud.gd`; đổi gần nhất: `80946ffd` (thanh tụt theo máu lúc sinh ra), `8a53b4ff` (HUD to 1,5× trên mobile) ❓ | cần biết "như cũ" là bản nào | |
+| B10 | Thanh máu boss chưa về như cũ | `src/run/run_hud.gd` / `boss_view.gd`: thanh máu boss đang có nền giấy | người dùng chốt: về kiểu cũ **không có nền giấy**; tìm commit đã thêm nền giấy (`git log -S` trên file vẽ thanh) để lấy lại kiểu trước đó | ảnh `production/ui` 03d-boss so với bản cũ |
 | B11 | Font nhiều chỗ lỗi | = A1, A10 | | |
 | B12 | Hiệu ứng cháy trên boss nhỏ quá to | vẽ hiệu ứng cháy trên quái (`src/run/`), đang theo cỡ boss/hạng chứ không theo sprite | cỡ lửa theo khung sprite thật của quái (`SpriteAnchor`), có trần | ảnh boss nhỏ đang cháy |
-| B13 | Đánh hộ vệ của boss mà máu boss không tụt | ❓ cần biết đó là boss nào (hộ vệ chia sát thương? boss miễn thương khi còn hộ vệ?) | tái hiện bằng `--stage` của boss đó + test hồi quy fail trước | test + ảnh thanh máu |
+| B13 | Đánh hộ vệ của boss mà máu boss không tụt | người dùng chốt: chính **quái hộ vệ** của boss đánh không mất máu, rõ nhất là hộ vệ giáp; tra giáp / khiên / `shell` của hộ vệ trong `enemies.gd` và `monsters.json` | tái hiện bằng ải boss có hộ vệ giáp + test hồi quy (sát thương lên hộ vệ giáp > 0) fail trước | test + ảnh thanh máu hộ vệ |
 
-## C. Câu hỏi cho người dùng (trước khi làm mục ❓)
+## C. Câu trả lời của người dùng (2026-12-05)
 
-1. **B10**: "thanh máu boss như cũ" là cỡ / vị trí trước khi có HUD mobile (8a53b4ff), hay cách tụt máu trước 80946ffd, hay kiểu vẽ khác?
-2. **B13**: boss nào có "hộ vệ"? Ý là đánh hộ vệ thì máu boss cũng phải tụt, hay đánh thẳng vào boss mà máu không tụt?
-3. **B4**: chỉ quái nấm bỏ vòng đỏ, hay mọi quái bắn?
-4. **B6**: 15% áp cho mọi tinh anh, kể cả tinh anh của sự kiện "Săn tinh anh"?
+1. B10: thanh máu boss bản cũ **không có nền giấy**.
+2. B13: quái **hộ vệ** đánh không mất máu, nhất là hộ vệ giáp.
+3. B4: bỏ vòng đỏ báo ở **mọi** quái bắn.
+4. B6: 15% cho tinh anh thường; Săn tinh anh vẫn chắc có rương.
 
 ## D. Thứ tự làm
 
-1. Lỗi rõ, nhỏ: A1/A10 font, A2 nút lên cấp, A4 HUD, A5 Credits, B1, B7, B6 (sau khi chốt C4).
-2. Gameplay: B3, B5, B8, B12, B4 (sau C3), B13 (sau C2), B10 (sau C1).
+1. Lỗi rõ, nhỏ: A1/A10 font, A2 nút lên cấp, A4 HUD, A5 Credits, B1, B7, B6.
+2. Gameplay: B3, B5, B8, B12, B4, B13, B10.
 3. Giao diện mobile lớn hơn: A3 bảng lên cấp mobile (dựng bản thử trên `design-web/` trước, người dùng duyệt), A6, A7, A8.
 4. Đá B2 (làm trong Sprite Lab / code vẽ, xem ảnh nhiều mẫu).
 5. Lượt emulator A9 cho mọi màn, rồi báo.
