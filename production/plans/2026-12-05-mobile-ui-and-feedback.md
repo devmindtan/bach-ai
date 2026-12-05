@@ -69,3 +69,20 @@ trả lời trước khi làm.
 
 Mỗi task: `gamekit test bach-ai` → commit chỉ khi `grep -q " 0 failed"`; thứ người chơi thấy thì có ảnh trong
 `production/qa/evidence/<việc>/`.
+
+## Trạng thái (2026-12-05, soát lại cuối ngày)
+
+| # | Trạng thái |
+|---|---|
+| A1, A2, A5, A6, B1, B3–B8, B10, B12, B13 | xong (xem `git log`) |
+| A4 | không tái hiện: "CẤP" nằm trọn trong vòng cả PC lẫn phone (font VT323 từ `b9a7707a`) |
+| A7 | đã đạt khi dựng màn Bộ thẻ phone: số giá cỡ 26, ✓ cỡ 30 (≥ 22) |
+| A8 | xong: nhân vật to hơn (`cff50785`), ô trống có icon mờ (`c1ea9134`) |
+| A9 | ảnh emulator ở `production/qa/evidence/mobile-port/` |
+| A10 | test `test_every_shown_character_is_in_the_main_font` (`3a472989`): 18 ký hiệu đang vẽ bằng DejaVu (← ↑ ↓ → ▸ ▶ ◂ ▲ ▼ ✓ ♥ ⚔ ★ ✦ ⚗ ♣ ◆ ■), giữ trong `FALLBACK_OK` chờ người dùng chọn cách thay; ký hiệu mới bị chặn |
+| A3 | agent khác đang làm (`level_up_mobile.gd`) |
+| B2 | xong (`8ccac431`) |
+| E1, E2, E3 | chờ người dùng duyệt thiết kế |
+| E4 | làm sau cùng, khi không còn agent nào sửa `src/run/` |
+| E5 | `production/qa/perf-baseline.md` |
+| E6 | kế hoạch xong đã vào `production/plans/archive/` (`0bea4896`) |
