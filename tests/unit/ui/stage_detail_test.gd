@@ -6,7 +6,7 @@ const StageSelect := preload("res://src/front/stage_select.gd")
 var failures: Array[String] = []
 
 
-func test_boss_stage_timeline_sorted_with_boss_and_region_events() -> void:
+func test_boss_stage_timeline_sorted_with_boss_and_no_rolled_events() -> void:
 	var stages := Stages.load_default()
 	var monsters := GameData.load_json("res://assets/data/monsters.json")
 	var cfg: Dictionary = GameData.load_json("res://assets/data/run_config.json")["events"]
@@ -23,8 +23,8 @@ func test_boss_stage_timeline_sorted_with_boss_and_region_events() -> void:
 		event = event or String(mk[1]).begins_with("Sự kiện")
 	if not boss:
 		failures.append("stage 30 timeline has no boss")
-	if not event:
-		failures.append("stage 30 timeline has no region event")
+	if event:   # user 2026-12-05: events are rolled each run, so the timeline has no time for them
+		failures.append("stage 30 timeline still lists a rolled event")
 
 
 func test_early_stage_has_no_region_events() -> void:

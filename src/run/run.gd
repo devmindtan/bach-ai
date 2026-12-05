@@ -344,15 +344,19 @@ func _ready() -> void:
 	stage_ground = stages.ground(stage_number)
 	challenges.ring_cfg = cfg.get("events", {}).get("ring", {})
 	challenges.ring_times = []
+	# user 2026-12-05: kinds and times are rolled each run from the region's pool (events.roll)
+	var ev_pool: Array = []
 	for ev: Dictionary in stages.region(stage_number).get("events", []):
-		if not events_open(cfg, stage_number) or not event_enabled(cfg, String(ev.get("kind", ""))):
-			continue   # stages before events.min_stage are quiet; --event below still forces one
-		if String(ev.get("kind", "")) == "ring" and challenge_id == "":
-			challenges.ring_times.append(float(ev.get("t", 60.0)))
-		elif String(ev.get("kind", "")) in RegionEvents.OWN_EVENTS and challenge_id == "":
-			region_ev.times.append([float(ev.get("t", 150.0)), String(ev["kind"])])
-		elif String(ev.get("kind", "")) in ["collect", "hunt"] and challenge_id == "":
-			challenges.field_times.append([float(ev.get("t", 120.0)), String(ev["kind"])])
+		if events_open(cfg, stage_number) and event_enabled(cfg, String(ev.get("kind", ""))) and challenge_id == "":
+			ev_pool.append(ev)   # stages before events.min_stage are quiet; --event below still forces one
+	for e: Array in roll_events(ev_pool, cfg.get("events", {}).get("roll", {}), rng):
+		var kind := String(e[1])
+		if kind == "ring":
+			challenges.ring_times.append(float(e[0]))
+		elif kind in RegionEvents.OWN_EVENTS:
+			region_ev.times.append([float(e[0]), kind])
+		elif kind in ["collect", "hunt"]:
+			challenges.field_times.append([float(e[0]), kind])
 	for fe: Array in _forced_events:   # --event (shots)
 		match String(fe[1]):
 			"ring": challenges.ring_times = [fe[0]]
@@ -3029,6 +3033,37 @@ func _draw() -> void:
 	var bar := Rect2(player_pos + Vector2(-w * 0.5, 8.0), Vector2(w, 5.0))
 	draw_rect(bar, Color(0.1, 0.05, 0.08))
 	draw_rect(Rect2(bar.position, Vector2(w * clampf(hp / float(stats["max_hp"]), 0.0, 1.0), 5.0)), Color(0.85, 0.2, 0.25))
+
+
+## This run's events (user 2026-12-05): [code]count[/code] [min, max] distinct kinds drawn from [param pool]
+## (stages.json regions[].events), each at a whole second in [from, to], at least [code]gap[/code] s apart,
+## as [[t, kind], ...] by time. Drawn from [param rng], so a --seed run rolls the same events.
+static func roll_events(pool: Array, roll: Dictionary, rng: RandomNumberGenerator) -> Array:
+	if pool.is_empty():
+		return []
+	var lo := float(roll.get("from", 45.0))
+	var hi := float(roll.get("to", 250.0))
+	var gap := float(roll.get("gap", 30.0))
+	var cnt: Array = roll.get("count", [3, 4])
+	var n := rng.randi_range(int(cnt[0]), int(cnt[1]))
+	n = mini(n, mini(pool.size(), int((hi - lo) / maxf(gap, 1.0)) + 1))
+	var kinds: Array = []
+	for e: Dictionary in pool:
+		kinds.append(String(e.get("kind", "")))
+	for i in range(kinds.size() - 1, 0, -1):   # Fisher-Yates on the run's rng
+		var j := rng.randi_range(0, i)
+		var tmp: String = kinds[i]
+		kinds[i] = kinds[j]
+		kinds[j] = tmp
+	var free := (hi - lo) - gap * (n - 1)   # spread: n points in the slack, then the gaps added back
+	var us: Array = []
+	for i in n:
+		us.append(floorf(rng.randf() * (free + 1.0)))
+	us.sort()
+	var out: Array = []
+	for i in n:
+		out.append([minf(hi, lo + us[i] + gap * i), kinds[i]])
+	return out
 
 
 ## The hero stays a body width plus its bar inside the edge, so the arena mask never cuts the hero or its hp bar.

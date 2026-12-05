@@ -1,5 +1,7 @@
 # Sự kiện trong trận (6B.2)
 
+> **Bốc ngẫu nhiên** (người dùng 2026-12-05): `stages.json` regions[].events chỉ là **bộ sự kiện có thể gặp** của vùng (không còn giờ). Mỗi trận `Run.roll_events` bốc 3–4 loại khác nhau, mỗi loại ở một giây ngẫu nhiên trong 45–260 s, cách nhau ≥ 35 s (`run_config.json` events.roll), theo `rng` của trận (cùng `--seed` thì cùng kết quả). Trang Chi tiết ải không ghi giờ sự kiện nữa. Giờ ghi ở các mục dưới là bản cũ. Test: `tests/unit/run/event_roll_test.gd`.
+
 > Mưa thiên thạch đã **bỏ** (2026-11-21): mỗi vùng có một sự kiện riêng hợp với địa hình của vùng, và sự kiện vùng
 > chỉ có từ màn 5 (`events.min_stage`). Kế hoạch và số liệu khởi đầu: [`region-events-plan.md`](region-events-plan.md).
 

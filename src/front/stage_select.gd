@@ -883,12 +883,7 @@ static func detail_timeline(st: Dictionary, monsters: Dictionary, region_events:
 			seen.append(id)
 			if t > 0.0:
 				marks.append([t, nm + " bắt đầu xuất hiện"])
-	if n >= min_stage:
-		for ev: Dictionary in region_events:
-			var kind := String(ev.get("kind", ""))
-			if not bool(cfg_events.get(kind, {}).get("enabled", true)):
-				continue
-			marks.append([float(ev.get("t", 0)), "Sự kiện: " + String(EVENT_NAMES.get(kind, kind))])
+	# region events are rolled each run (user 2026-12-05): no time to show, the page lists the pool instead
 	marks.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	return marks
 
