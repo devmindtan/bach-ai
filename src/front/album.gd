@@ -58,7 +58,14 @@ func _ready() -> void:
 	_build()
 
 
+## True when this screen lays itself out over the whole phone width.
+func full_width() -> bool:
+	return UiMode.mobile()
+
+
 func _draw() -> void:
+	if full_width():
+		return
 	Journal.draw_desk(self, get_viewport_rect().size)
 	Journal.draw_book(self, Journal.BOOK)
 
@@ -172,6 +179,9 @@ func _build() -> void:
 	root.size = get_viewport_rect().size
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(root)
+	if UiMode.mobile():
+		_build_mobile(root)
+		return
 	Journal.back_tab(root, func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE))   # "Trở lại" (web .back-tab)
 	# left page (web screen-album-journal): "Bách khoa", the unlock count, the chapter line, class tabs (skills), the grid
 	var title := Journal.ink("Bách khoa", 44)
@@ -498,3 +508,162 @@ func _row(k: String, val: String) -> HBoxContainer:
 	h.add_child(a)
 	h.add_child(UiKit.label(val, 20, UiKit.TEXT))
 	return h
+
+
+## The phone album ("Thanh đáy", user 2026-12-05 "hoàn thiện tất cả"): chapter chips (and class chips for skills) over
+## big cells on the left, the entry (art, name, stamps, numbers, notes) scrolling on the right.
+func _build_mobile(root: Control) -> void:
+	var vp := get_viewport_rect().size
+	var m := MobileKit.MARGIN
+	MobileKit.background(root, vp)
+	var opened := 0
+	var total := 0
+	for t in 2:
+		for id: String in entries(t):
+			total += 1
+			opened += 1 if unlocked(id) else 0
+	MobileKit.top_bar(root, vp.x, "Bách khoa", func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE),
+		[["nav_album", "Đã mở %d/%d" % [opened, total], "Mục đã mở"]], func() -> void: MobileKit.settings(root))
+	var top := MobileKit.TOP_H + 20.0
+	var rw := 600.0
+	var lw := vp.x - 2 * m - 24 - rw
+	var tabs := HBoxContainer.new()
+	tabs.position = Vector2(m, top)
+	tabs.add_theme_constant_override("separation", 10)
+	root.add_child(tabs)
+	for i in TABS.size():
+		var c := MobileKit.chip(TABS[i], i == _tab, func() -> void:
+			if i != _tab:
+				_tab = i
+				_sel = 0
+				_rebuild(), 72, 28)
+		c.custom_minimum_size.x = 150
+		tabs.add_child(c)
+	var y := top + 72 + 16
+	var h := vp.y - y - 24
+	var left := MobileKit.panel(root, Rect2(m, y, lw, h))
+	var gy := 20.0
+	if _tab == 2:
+		var cls := HBoxContainer.new()
+		cls.position = Vector2(20, 16)
+		cls.add_theme_constant_override("separation", 8)
+		left.add_child(cls)
+		var names := _class_names()
+		for i in names.size():
+			var c := MobileKit.chip(String(names[i]), i == _cls, func() -> void:
+				_cls = i
+				_sel = 0
+				_rebuild(), 64, 26)
+			cls.add_child(c)
+		gy = 96.0
+	var list := shown()
+	_sel = clampi(_sel, 0, maxi(0, list.size() - 1))
+	var sc := ScrollContainer.new()
+	sc.position = Vector2(20, gy)
+	sc.size = Vector2(lw - 40, h - gy - 20)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.scroll_deadzone = 12
+	left.add_child(sc)
+	var cs := 112.0
+	var grid := GridContainer.new()
+	grid.columns = maxi(1, int((lw - 40 - 22 + 12) / (cs + 12)))
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	sc.add_child(grid)
+	var chosen: Control = null
+	for i in list.size():
+		var e: Variant = list[i]
+		var on := i == _sel
+		var id := "" if _tab == 2 else String(e)
+		var lock := _tab < 2 and not unlocked(id)
+		var c := MobileKit.button(Rect2(), MobileKit.box(MobileKit.PANEL_IN if on else MobileKit.NODE,
+			MobileKit.GOLD if on else (Color("8a3a3a") if _tab == 1 else MobileKit.CHIP_RIM), 5 if on else 3),
+			MobileKit.box(MobileKit.PANEL_IN, MobileKit.GOLD, 5), func() -> void:
+				if i != _sel:
+					_sel = i
+					_rebuild())
+		c.custom_minimum_size = Vector2(cs, cs)
+		c.clip_contents = true
+		if _tab == 2:
+			var ic := UiKit.card_icon(String(e["id"]), 72.0)
+			ic.position = Vector2(20, 20)
+			ic.size = Vector2(72, 72)
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			c.add_child(ic)
+		else:
+			var art := Control.new()
+			art.size = Vector2(cs, cs)
+			art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			art.draw.connect(func() -> void:
+				_draw_monster(art, id, art.size * 0.5, 44.0, lock)
+				if lock:
+					art.draw_string(ThemeDB.fallback_font, Vector2(0, cs * 0.5 + 14), "?", HORIZONTAL_ALIGNMENT_CENTER, cs, 40, MobileKit.SOFT))
+			c.add_child(art)
+		grid.add_child(c)
+		if on:
+			chosen = c
+	if chosen != null:
+		(func() -> void: sc.ensure_control_visible(chosen)).call_deferred()
+	# the entry
+	var right := MobileKit.panel(root, Rect2(vp.x - m - rw, top, rw, vp.y - top - 24))
+	if list.is_empty():
+		return
+	var body := MobileKit.scroll_list(right, Rect2(24, 20, rw - 48, right.size.y - 40), 6)
+	_m_entry(body, list[_sel], rw - 80)
+
+
+## The phone album's entry column: art, name, line, weak / resist, numbers, notes.
+func _m_entry(v: VBoxContainer, e: Variant, w: float) -> void:
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 20)
+	v.add_child(head)
+	var art := Panel.new()
+	art.custom_minimum_size = Vector2(160, 160)
+	art.add_theme_stylebox_override("panel", MobileKit.box(MobileKit.NODE, MobileKit.CHIP_RIM, 3))
+	head.add_child(art)
+	var hv := VBoxContainer.new()
+	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hv.alignment = BoxContainer.ALIGNMENT_CENTER
+	head.add_child(hv)
+	if _tab == 2:
+		var sk: Dictionary = e
+		var ic := UiKit.card_icon(String(sk["id"]), 112.0)
+		ic.position = Vector2(24, 24)
+		ic.size = Vector2(112, 112)
+		art.add_child(ic)
+		hv.add_child(MobileKit.label(String(sk["name"]), 40, MobileKit.GOLD))
+		hv.add_child(MobileKit.label("%s · Hệ %s" % [sk["cls"], sk["element"] if String(sk["element"]) != "" else "—"], 28, MobileKit.ORANGE))
+		v.add_child(MobileKit.row("", "Hồi chiêu", ("%.1f s" % float(sk["cooldown"])).replace(".", ",") if float(sk["cooldown"]) > 0.0 else "—", MobileKit.GOLD, 28))
+		v.add_child(MobileKit.row("", "Số cấp", str(int(sk.get("max", 5))), MobileKit.GOLD, 28))
+		v.add_child(MobileKit.para(String(sk["desc"]), w, 28))
+		return
+	var id := String(e)
+	var lock := not unlocked(id)
+	var m: Dictionary = _monsters[id]
+	art.draw.connect(func() -> void: _draw_monster(art, id, art.size * 0.5, 64.0, lock))
+	if lock:
+		hv.add_child(MobileKit.label("???", 40, MobileKit.GOLD))
+		hv.add_child(MobileKit.para("Hạ một lần để ghi vào sổ", w - 180, 28, MobileKit.ORANGE))
+		return
+	var sp: Dictionary = _species.get("species", {}).get(String(m.get("species", "")), {})
+	hv.add_child(MobileKit.para(String(m.get("name", id)), w - 180, 40, MobileKit.GOLD))
+	hv.add_child(MobileKit.label(String(sp.get("name", "—")) + (" · Trùm" if bool(m.get("boss", false)) else ""), 28, MobileKit.ORANGE))
+	var names: Dictionary = _species.get("elements", {})
+	var marks := PackedStringArray()
+	for x: String in sp.get("weak", []):
+		marks.append("Yếu " + String(names.get(x, x)))
+	var res := PackedStringArray()
+	for x: String in sp.get("resist", []):
+		res.append("Kháng " + String(names.get(x, x)))
+	if marks.is_empty() and res.is_empty():
+		v.add_child(MobileKit.para("Không yếu, không kháng hệ nào", w, 26, MobileKit.SOFT))
+	if not marks.is_empty():
+		v.add_child(MobileKit.para(" · ".join(marks), w, 28, Color("8ad890")))
+	if not res.is_empty():
+		v.add_child(MobileKit.para(" · ".join(res), w, 28, Color("ff7a6a")))
+	for f: Array in monster_facts(m):
+		v.add_child(MobileKit.row("", String(f[0]), String(f[1]), MobileKit.GOLD, 28))
+	var skills := monster_skills(m, _monsters)
+	if skills != "":
+		v.add_child(MobileKit.para("Đặc tính: " + skills, w, 26))
+	v.add_child(MobileKit.para("Đã hạ: %d · Gặp ở: %s" % [int(_slot.bestiary.get(id, 0)), _where.get(id, "—")], w, 26, MobileKit.SOFT))

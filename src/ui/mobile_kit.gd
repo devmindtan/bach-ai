@@ -276,7 +276,12 @@ static func para(text: String, w: float, font := 28, col := TEXT) -> Label:
 
 ## A chip / segment button ([param on] = gold), 64+ px high: tabs, filters, modes.
 static func chip(text: String, on: bool, cb: Callable, h := 72, font := 30, enabled := true) -> Button:
-	var b := button(Rect2(), box(RIM if on else PANEL, GOLD if on else CHIP_RIM, 3), box(PANEL_IN, GOLD, 3), cb)
+	var n := box(RIM if on else PANEL, GOLD if on else CHIP_RIM, 3)
+	var o := box(PANEL_IN, GOLD, 3)
+	for s: StyleBoxFlat in [n, o]:   # text never touches the rim
+		s.content_margin_left = 16
+		s.content_margin_right = 16
+	var b := button(Rect2(), n, o, cb)
 	b.text = text
 	b.custom_minimum_size = Vector2(0, h)
 	b.add_theme_font_size_override("font_size", font)
