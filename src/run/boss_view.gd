@@ -20,12 +20,10 @@ func draw_bolts() -> void:
 	var clock: float = run.clock
 	for b in en.bolt_pos.size():
 		var sh: SpriteSheet = run.sheets.get(String(en.k_extra[en.bolt_kind[b]].get("bolt_sprite", "")))
-		# A3 (plan 2026-12-03-player-feedback): a dark disc and a pulsing pale-red rim under every monster bolt, so
+		# A3 (plan 2026-12-03-player-feedback): a dark disc under every monster bolt (its red rim was removed, user 2026-12-05), so
 		# it reads over any skill effect (drawn before the effects' alpha, always on)
 		var br := float(en.k_extra[en.bolt_kind[b]].get("bolt_radius", 6.0)) + 4.0
-		var pulse := 0.65 + 0.35 * sin(clock * 12.0 + b)
-		run.draw_circle(en.bolt_pos[b], br, Color(0.05, 0.02, 0.06, 0.45))
-		run.draw_arc(en.bolt_pos[b], br, 0.0, TAU, 20, Color(1.0, 0.45, 0.45, pulse), 2.0)
+		run.draw_circle(en.bolt_pos[b], br, Color(0.05, 0.02, 0.06, 0.45))   # no red rim (user 2026-12-05)
 		if sh != null:
 			sh.draw(run, "fly", fmod(clock + b * 0.1, sh.duration("fly")), en.bolt_pos[b], run._sprite_scale)
 
