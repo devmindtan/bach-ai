@@ -56,7 +56,14 @@ func _first_open() -> String:
 	return String(_tree.nodes(_slot.cls)[0]["id"])
 
 
+## True when this screen lays itself out over the whole phone width.
+func full_width() -> bool:
+	return UiMode.mobile()
+
+
 func _draw() -> void:
+	if full_width():
+		return
 	Journal.draw_desk(self, get_viewport_rect().size)
 	Journal.draw_book(self, Journal.BOOK)
 
@@ -90,6 +97,9 @@ func _build() -> void:
 	root.size = get_viewport_rect().size
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(root)
+	if UiMode.mobile():
+		_build_mobile(root)
+		return
 	Journal.back_tab(root, func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE))   # "Trở lại" (web .back-tab)
 	var title := Journal.ink("Cây kỹ năng", 44)
 	title.position = Vector2(110, 66)
@@ -324,3 +334,110 @@ func _learn() -> void:
 		_rebuild()
 	elif why != "":
 		Notice.note("Chưa học được", why, UiIcons.texture("essence"), true)
+
+
+## The phone skill tree ("Thanh đáy", user 2026-12-05 "hoàn thiện tất cả"): the tree fills the left panel with big
+## nodes (tap: view, tap again: learn), the node's text, price and the big "Học" on the right, Tẩy tuỷ beside it.
+func _build_mobile(root: Control) -> void:
+	var vp := get_viewport_rect().size
+	var m := MobileKit.MARGIN
+	MobileKit.background(root, vp)
+	MobileKit.top_bar(root, vp.x, "Cây kỹ năng", func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE),
+		[["essence", str(_slot.essence), "Tinh hoa"], ["pill", str(_slot.pills), "Tẩy Tủy Đan"]], func() -> void: MobileKit.settings(root))
+	var top := MobileKit.TOP_H + 24.0
+	var h := vp.y - top - 24.0
+	var rw := 560.0
+	var lw := vp.x - 2 * m - 24 - rw
+	var left := MobileKit.panel(root, Rect2(m, top, lw, h))
+	var nodes := _tree.nodes(_slot.cls)
+	var cols := 1
+	var rows := 1
+	for n: Dictionary in nodes:
+		cols = maxi(cols, int(n.get("col", 0)) + 1)
+		rows = maxi(rows, int(n.get("row", 0)) + 1)
+	var side := minf(96.0, (h - 40.0) / rows - 30.0)   # room under each node for its rank tag
+	var step := Vector2(minf(150.0, (lw - 60 - side) / maxf(1, cols - 1)), minf(140.0, (h - 40 - side - 16) / maxf(1, rows - 1)))
+	var origin := Vector2((lw - (cols - 1) * step.x) * 0.5, 20 + side * 0.5 + 8)
+	var at := func(n: Dictionary) -> Vector2:
+		return origin + Vector2(float(n.get("col", 0)) * step.x, float(n.get("row", 0)) * step.y)
+	var edges := Control.new()
+	edges.size = Vector2(lw, h)
+	edges.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left.add_child(edges)
+	edges.draw.connect(func() -> void:
+		for n: Dictionary in nodes:
+			for req: String in n.get("requires", []):
+				var a: Vector2 = at.call(_tree.node(req))
+				var b: Vector2 = at.call(n)
+				if _tree.rank(_slot, req) > 0:
+					edges.draw_line(a, b, MobileKit.RIM, 4.0)
+				else:
+					edges.draw_dashed_line(a, b, MobileKit.CHIP_RIM, 4.0, 8.0))
+	for n: Dictionary in nodes:
+		var id := String(n["id"])
+		var r := _tree.rank(_slot, id)
+		var mx := int(n.get("max_rank", 1))
+		var key := bool(n.get("keystone", false))
+		var s := side + (16.0 if key else 0.0)
+		var on := id == _view
+		var bg := MobileKit.PANEL_IN if on else (Color("5a2a3a") if r > 0 else MobileKit.NODE)
+		var b := MobileKit.button(Rect2((at.call(n) as Vector2) - Vector2(s, s) * 0.5, Vector2(s, s)),
+			MobileKit.box(bg, MobileKit.GOLD if on else (MobileKit.RIM if r > 0 else MobileKit.CHIP_RIM), 5 if on or key else 3),
+			MobileKit.box(MobileKit.PANEL_IN, MobileKit.GOLD, 5), func() -> void:
+				if _view == id:
+					_learn()
+				else:
+					_view = id
+					_rebuild())
+		var ic := UiKit.node_icon(String(n.get("vicon", "")), String(n.get("icon", "star")), s * 0.6)
+		ic.position = (Vector2(s, s) - ic.custom_minimum_size) * 0.5
+		ic.size = ic.custom_minimum_size
+		ic.modulate = MobileKit.GOLD if on or r > 0 else MobileKit.SOFT
+		b.add_child(ic)
+		var lv := MobileKit.label("%d/%d" % [r, mx], 26, MobileKit.GOLD if r >= mx else MobileKit.TEXT)
+		var tag := MobileKit.box(MobileKit.BAR, MobileKit.CHIP_RIM, 2)
+		tag.content_margin_left = 4
+		tag.content_margin_right = 4
+		lv.add_theme_stylebox_override("normal", tag)
+		lv.position = Vector2(s - 40, s - 22)
+		b.add_child(lv)
+		left.add_child(b)
+	# detail
+	var right := MobileKit.panel(root, Rect2(vp.x - m - rw, top, rw, h))
+	var n := _tree.node(_view)
+	if n.is_empty():
+		return
+	var r := _tree.rank(_slot, _view)
+	var mx := int(n.get("max_rank", 1))
+	var t := MobileKit.label(String(n.get("name", _view)), 40, MobileKit.GOLD)
+	t.position = Vector2(24, 14)
+	right.add_child(t)
+	var sub := MobileKit.label("Hàng %d · cấp %d/%d" % [int(n.get("row", 0)) + 1, r, mx], 28, MobileKit.ORANGE)
+	sub.position = Vector2(24, 64)
+	right.add_child(sub)
+	var body := MobileKit.scroll_list(right, Rect2(24, 108, rw - 48, h - 108 - 24 - 112 - 12 - 72 - 12), 4)
+	body.add_child(MobileKit.para(String(n.get("desc", "")), rw - 80, 28))
+	var price := _tree.cost(_view)
+	var have := int(_slot.essence)
+	if r < mx:
+		body.add_child(MobileKit.row("essence", "Giá cấp %d" % (r + 1), "%d" % price, MobileKit.GOLD, 28))
+		body.add_child(MobileKit.row("essence", "Đang có", "%d → %s" % [have, str(have - price) if have >= price else "thiếu %d" % (price - have)],
+			MobileKit.GOLD if have >= price else Color("ff7a6a"), 28))
+	var reqs := []
+	for q: String in n.get("requires", []):
+		reqs.append(String(_tree.node(q).get("name", q)))
+	if not reqs.is_empty():
+		body.add_child(MobileKit.para("Phải học trước: " + ", ".join(reqs), rw - 80, 26, MobileKit.SOFT))
+	body.add_child(MobileKit.para("Tinh hoa: quái tinh anh rơi 1, trùm rơi 10; nhặt được giữ lại cả khi thua.", rw - 80, 26, MobileKit.SOFT))
+	var cost := _tree.reset_cost(_slot)
+	var rs := MobileKit.action("Tẩy tuỷ · 1 Tẩy Tủy Đan + %d vàng" % int(cost["gold"]), _reset, 72, 28)
+	rs.position = Vector2(24, h - 24 - 112 - 12 - 72)
+	rs.size = Vector2(rw - 48, 72)
+	rs.disabled = _tree.why_not_reset(_slot) != ""
+	right.add_child(rs)
+	var why := _tree.why_not(_slot, _view) if r < mx else "Đã tối đa."
+	var buy := MobileKit.go_button(right, Rect2(24, h - 24 - 112, rw - 48, 112),
+		"Đã tối đa" if r >= mx else ("Học ▸ %d Tinh hoa" % price), _learn, 40)
+	buy.disabled = why != ""
+	if buy.disabled:
+		buy.modulate = Color(1, 1, 1, 0.5)
