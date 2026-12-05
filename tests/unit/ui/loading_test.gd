@@ -27,14 +27,8 @@ func test_the_stage_map_starts_runs_through_the_loading_screen() -> void:
 	_check(ResourceLoader.exists("res://src/front/loading.tscn"), "the loading scene exists")
 
 
-## V8 (user picked "Bị đuổi", 2026-12-04): the stage's own monsters chase the hero along the track.
-func test_chasers_are_the_stages_monsters_without_its_boss() -> void:
-	var stages := Stages.load_default()
-	var monsters: Dictionary = GameData.load_json("res://assets/data/monsters.json")
-	for n in [1, 10, 11]:
-		var list: Array = Loading.chasers(stages, n)
-		_check(list.size() >= 1 and list.size() <= Loading.CHASERS, "stage %d: %d chasers" % [n, list.size()])
-		for id: String in list:
-			_check(not bool(monsters.get(id, {}).get("boss", false)), "stage %d: boss %s chases" % [n, id])
-			var sprite := String(monsters.get(id, {}).get("sprite", id))
-			_check(DirAccess.dir_exists_absolute("res://assets/sprites/custom/" + sprite), "%s has no sprite" % id)
+## User 2026-12-05: "bỏ quái dí cho tải trận": the loading screen has no chasing monsters any more.
+func test_the_loading_screen_has_no_chasers() -> void:
+	var src := FileAccess.get_file_as_string("res://src/front/loading.gd")
+	_check(not "_chasers" in src and not "func chasers" in src, "loading.gd still draws chasing monsters")
+

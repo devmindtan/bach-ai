@@ -11,13 +11,10 @@ const TIPS := ["Đứng yên một giây để Mắt ưng mở rộng tầm bắ
 	"Space để lướt: không bị trúng đòn khi đang lướt.", "Mốc cấp 10 / 20 / 30 cho chọn thẻ đặc biệt.",
 	"Bấm C ở sổ để xem đủ chỉ số."]
 
-## V8 (user 2026-12-04, design-web screen-loading-chase): the stage's monsters chase the hero along the track.
-const CHASERS := 4
-const CHASE_GAP := 90.0
+## The V8 chase (monsters behind the hero) was removed: user 2026-12-05 "bỏ quái dí cho tải trận".
 
 var _t := 0.0
 var _hero: SpriteSheet
-var _chasers: Array[SpriteSheet] = []
 var _done := false
 
 
@@ -34,33 +31,12 @@ static func heading(stages: Stages, n: int, endless: bool, challenge: String) ->
 	return [region, ("Trùm · Ải %d" if boss else "Ải %d") % n]
 
 
-## Up to CHASERS monster ids of stage [param n]'s waves, in the order they come, without its boss.
-static func chasers(stages: Stages, n: int) -> Array:
-	var monsters: Dictionary = GameData.load_json("res://assets/data/monsters.json")
-	var out := []
-	for w: Dictionary in GameData.load_json(stages.waves_path(n)).get("waves", []):
-		var id := String(w.get("monster", "")).get_slice("@", 0)
-		if id == "" or out.has(id) or not monsters.has(id) or bool(monsters[id].get("boss", false)):
-			continue
-		out.append(id)
-		if out.size() == CHASERS:
-			break
-	return out
-
-
 func _ready() -> void:
 	var p := Prefs.current()
 	var h := heading(Stages.load_default(), p.stage_target, p.endless_target, p.challenge_target)
 	var classes := GameData.load_json("res://assets/data/classes.json")
 	var cls: String = p.active_slot.cls if p.active_slot != null else p.hero
 	_hero = FrontArt.hero_sheet(classes.get(cls, {}), p.active_slot.profile.equipped(cls).values() if p.active_slot != null else [])
-	var monsters: Dictionary = GameData.load_json("res://assets/data/monsters.json")
-	if p.challenge_target == "":
-		for id: String in chasers(Stages.load_default(), p.stage_target):
-			var sprite := String(monsters[id].get("sprite", id))
-			var sh := SpriteSheet.load_dir("res://assets/sprites/custom/" + sprite, sprite)
-			if sh != null:
-				_chasers.append(sh)
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var top := UiKit.label(String(h[0]), 22, Color("ffb070"))
@@ -112,17 +88,6 @@ func _draw() -> void:
 		x += 18.0
 	var k := _progress() if not OS.get_cmdline_user_args().has("--loading-hold") else 0.55
 	draw_rect(Rect2(TRACK.position, Vector2(TRACK.size.x * k, 4)), Color("ff7a3a"))
-	for i in _chasers.size():   # behind the hero, nearest first; one entering from the left edge is not drawn yet
-		var sh := _chasers[i]
-		var cx := TRACK.position.x + TRACK.size.x * k - CHASE_GAP * (i + 1)
-		if cx < TRACK.position.x - 10.0:
-			break
-		var anim := "move" if sh.has_animation("move") else String(sh.meta.get("animations", [{}])[0].get("name", ""))
-		var sc := FrontArt.scale_of(sh, 2.0)
-		var y := TRACK.position.y
-		if not bool(sh.meta.get("ground", false)):   # a flyer is anchored at its body: it flies above the track
-			y -= float(sh.meta.get("frame_size", [24, 24])[1]) * sc * 0.5 + 16.0
-		sh.draw(self, anim, _t + i * 0.13, Vector2(cx, y), sc, true)
 	if _hero != null:
 		var anim := "run" if _hero.has_animation("run") else "idle"
 		_hero.draw(self, anim, _t, TRACK.position + Vector2(TRACK.size.x * k, 0), FrontArt.scale_of(_hero, 2.0))
