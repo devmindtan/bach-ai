@@ -71,7 +71,14 @@ func _process(delta: float) -> void:
 
 
 
+## True when this screen lays itself out over the whole phone width.
+func full_width() -> bool:
+	return UiMode.mobile()
+
+
 func _draw() -> void:
+	if full_width():
+		return
 	Journal.draw_desk(self, get_viewport_rect().size)
 	Journal.draw_book(self, Journal.BOOK)
 
@@ -94,6 +101,9 @@ func _build() -> void:
 	root.size = get_viewport_rect().size
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(root)
+	if UiMode.mobile():
+		_build_mobile(root)
+		return
 	Journal.back_tab(root, func() -> void: get_tree().change_scene_to_file(TITLE_SCENE))   # "Trở lại" (web .back-tab)
 	var half := Journal.BOOK.size.x * 0.5
 	var left := _page(root, Rect2(Journal.BOOK.position + Vector2(40, 34), Vector2(half - 80, Journal.BOOK.size.y - 68)))
@@ -504,3 +514,225 @@ func _class_card(cid: String, w: float) -> Button:
 		stamp.rotation = 0.0   # straight: a rotated label blurs (user 2026-11-26)
 		b.add_child(stamp)
 	return b
+
+
+## The phone character screen ("Thanh đáy", user 2026-12-05 "hoàn thiện tất cả"): the notebooks as big rows (and
+## "+ Viết sổ mới") on the left; the chosen one (hero, worn items, numbers, passive, Đổi tên / Xóa sổ, "Dùng sổ
+## này") or the create page (class cards, name, "Viết sổ") on the right.
+func _build_mobile(root: Control) -> void:
+	var vp := get_viewport_rect().size
+	var m := MobileKit.MARGIN
+	MobileKit.background(root, vp)
+	MobileKit.top_bar(root, vp.x, "Các cuốn sổ", func() -> void: get_tree().change_scene_to_file(TITLE_SCENE), [],
+		func() -> void: MobileKit.settings(root))
+	var top := MobileKit.TOP_H + 24.0
+	var h := vp.y - top - 24.0
+	var lw := 520.0
+	var left := MobileKit.panel(root, Rect2(m, top, lw, h))
+	var list := MobileKit.scroll_list(left, Rect2(16, 16, lw - 32, h - 32), 10)
+	for e: Dictionary in _entries:
+		var id := String(e["id"])
+		var s: Slot = e["slot"]
+		var on := id == _chosen
+		var b := MobileKit.button(Rect2(), MobileKit.box(MobileKit.PANEL_IN if on else MobileKit.NODE, MobileKit.GOLD if on else MobileKit.CHIP_RIM, 3),
+			MobileKit.box(MobileKit.PANEL_IN, MobileKit.GOLD, 3), func() -> void:
+				_chosen = id
+				_rebuild())
+		b.custom_minimum_size = Vector2(lw - 54, 112)
+		if s == null:
+			var bad := MobileKit.label("Không đọc được", 30, Color("ff7a6a"))
+			bad.position = Vector2(20, 36)
+			b.add_child(bad)
+		else:
+			var box := _hero_box(s.cls, Vector2(88, 100), 2.0, 0.0, s.profile.equipped(s.cls).values())
+			box.position = Vector2(12, 6)
+			b.add_child(box)
+			var nm := MobileKit.label(s.name, 34, MobileKit.GOLD if on else MobileKit.TEXT)
+			nm.position = Vector2(116, 14)
+			nm.size = Vector2(lw - 54 - 130, 42)
+			nm.clip_text = true
+			b.add_child(nm)
+			var cl := MobileKit.label("%s · đã qua Ải %d" % [String(_classes.get(s.cls, {}).get("name", s.cls)), s.best], 28, MobileKit.ORANGE)
+			cl.position = Vector2(116, 60)
+			b.add_child(cl)
+		list.add_child(b)
+	if _entries.size() < SlotStore.MAX:
+		var add := MobileKit.chip("+  Viết sổ mới", _chosen == "+", func() -> void:
+			_chosen = "+"
+			_rebuild(), 96, 32)
+		add.custom_minimum_size.x = lw - 54
+		list.add_child(add)
+	var rx := m + lw + 24
+	var rw := vp.x - m - rx
+	var right := MobileKit.panel(root, Rect2(rx, top, rw, h))
+	var e := _entry(_chosen)
+	if _chosen == "+":
+		_m_create(right, rw, h)
+	elif e.get("slot") == null:
+		right.add_child(MobileKit.label("Sổ bị hỏng", 40, Color("ff7a6a")))
+		var why := MobileKit.para("Không đọc được: %s. Sổ này chỉ có thể xóa." % String(e.get("error", "")), rw - 48, 28)
+		why.position = Vector2(24, 70)
+		right.add_child(why)
+		var del := MobileKit.action("Xóa sổ", func() -> void:
+			Notice.ask("", "Xóa sổ hỏng?", "Sổ này không đọc được; xóa thì mất hẳn.", "", "Xóa sổ",
+				func() -> void: _delete(String(e.get("id", "")))), 88, 32)
+		del.position = Vector2(24, h - 24 - 88)
+		del.size = Vector2(240, 88)
+		right.add_child(del)
+	else:
+		_m_slot(right, rw, h, e["slot"])
+
+
+func _m_slot(p: Control, w: float, h: float, s: Slot) -> void:
+	var prefs := Prefs.current()
+	var cd: Dictionary = _classes.get(s.cls, {})
+	var pic := Panel.new()
+	pic.position = Vector2(24, 20)
+	pic.size = Vector2(180, 200)
+	pic.add_theme_stylebox_override("panel", MobileKit.box(MobileKit.NODE, MobileKit.CHIP_RIM, 3))
+	p.add_child(pic)
+	var hero := _hero_box(s.cls, Vector2(180, 200), 4.0, 0.0, s.profile.equipped(s.cls).values(), false)
+	pic.add_child(hero)
+	var tick := Timer.new()
+	tick.wait_time = 1.0 / 12.0
+	tick.autostart = true
+	tick.timeout.connect(hero.queue_redraw)
+	hero.add_child(tick)
+	var nm := MobileKit.label(s.name, 44, MobileKit.GOLD)
+	nm.position = Vector2(228, 20)
+	nm.size = Vector2(w - 252, 52)
+	nm.clip_text = true
+	p.add_child(nm)
+	var edit := LineEdit.new()
+	edit.text = s.name
+	edit.max_length = 18
+	edit.visible = false
+	edit.add_theme_font_size_override("font_size", 34)
+	edit.add_theme_color_override("font_color", MobileKit.GOLD)
+	edit.add_theme_stylebox_override("normal", MobileKit.box(MobileKit.NODE, MobileKit.GOLD, 3))
+	edit.add_theme_stylebox_override("focus", MobileKit.box(MobileKit.NODE, MobileKit.GOLD, 3))
+	edit.position = Vector2(228, 16)
+	edit.size = Vector2(w - 252, 60)
+	p.add_child(edit)
+	var cl := MobileKit.label("%s · %s" % [String(cd.get("name", s.cls)), String(cd.get("role", "")).to_lower()], 28, MobileKit.ORANGE)
+	cl.position = Vector2(228, 78)
+	p.add_child(cl)
+	var lasting := SkillTree.lasting(s)
+	var st := PlayerStats.compute(cd.get("stats", {}), lasting[0], lasting[1])
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.position = Vector2(228, 120)
+	grid.size = Vector2(w - 252, 0)
+	grid.add_theme_constant_override("h_separation", 24)
+	p.add_child(grid)
+	for t in [["star", "Ải", str(s.best)], ["heart", "Máu", str(roundi(float(st.get("max_hp", 0))))],
+			["coin", "Vàng", str(s.gold)], ["sword", "Sát thương", str(roundi(float(st.get("damage", 0))))],
+			["gem", "Đá", str(s.gems)], ["boot", "Tốc độ", str(roundi(float(st.get("move_speed", 0))))]]:
+		var r := MobileKit.row(t[0], t[1], t[2], MobileKit.GOLD, 28)
+		r.custom_minimum_size.x = (w - 252 - 24) * 0.5
+		grid.add_child(r)
+	var pv: Dictionary = cd.get("passive", {})
+	if not pv.is_empty():
+		var pas := MobileKit.para("Nội tại · %s: %s" % [String(pv.get("name", "")), String(pv.get("desc", ""))], w - 48, 26, MobileKit.SOFT)
+		pas.position = Vector2(24, 300)
+		p.add_child(pas)
+	var by := h - 24 - 112
+	var rename := MobileKit.action("Đổi tên", func() -> void: pass, 88, 32)
+	rename.position = Vector2(24, by + 12)
+	rename.size = Vector2(200, 88)
+	rename.pressed.connect(func() -> void:
+		if not edit.visible:
+			edit.visible = true
+			nm.visible = false
+			rename.text = "Lưu"
+			edit.grab_focus()
+			return
+		var nn := edit.text.strip_edges()
+		if nn != "":
+			s.name = nn
+		if not prefs.is_fixed():
+			prefs.slot_store().save(s)
+		_rebuild())
+	p.add_child(rename)
+	var del := MobileKit.action("Xóa sổ", func() -> void:
+		Notice.ask("", "Xóa sổ %s?" % s.name, "Mất hết túi đồ, tiến độ, vàng, đá của nhân vật này. Không lấy lại được.", "",
+			"Xóa sổ", func() -> void:
+				_delete(s.id)
+				Notice.note("Đã xóa sổ %s" % s.name, "", null, true)), 88, 32)
+	del.position = Vector2(236, by + 12)
+	del.size = Vector2(200, 88)
+	p.add_child(del)
+	var play := MobileKit.go_button(p, Rect2(w - 24 - 380, by, 380, 112), "Dùng sổ này ▸", func() -> void:
+		if prefs.is_fixed():
+			prefs.active_slot = s
+		else:
+			prefs.select_slot(s.id)
+		get_tree().change_scene_to_file(LOBBY_SCENE), 44)
+	play.call_deferred("grab_focus")
+
+
+func _m_create(p: Control, w: float, h: float) -> void:
+	var prefs := Prefs.current()
+	var t := MobileKit.label("Viết sổ mới · chọn lớp (không đổi được)", 32, MobileKit.GOLD)
+	t.position = Vector2(24, 14)
+	p.add_child(t)
+	var cw := (w - 48 - 3 * 12) / 4.0
+	for k in _class_ids.size():
+		var cid := String(_class_ids[k])
+		var cd: Dictionary = _classes[cid]
+		var on := cid == _create_class
+		var open := _unlocks.class_open(_entries, cid)
+		var b := MobileKit.button(Rect2(24 + (k % 4) * (cw + 12), 64 + (k / 4) * 232, cw, 220),
+			MobileKit.box(MobileKit.PANEL_IN if on else MobileKit.NODE, MobileKit.GOLD if on else MobileKit.CHIP_RIM, 5 if on else 3),
+			MobileKit.box(MobileKit.PANEL_IN, MobileKit.GOLD, 5), func() -> void:
+				if open:
+					_create_class = cid
+					_rebuild())
+		var hero := _hero_box(cid, Vector2(cw, 150), 3.0, 0.0, FrontArt.showcase_gear(cid))
+		hero.position = Vector2(0, 8)
+		if not open:
+			hero.modulate = Color(0.5, 0.5, 0.5, 0.7)
+		b.add_child(hero)
+		var nm := MobileKit.label(String(cd.get("name", cid)), 30, MobileKit.GOLD if on else (MobileKit.TEXT if open else MobileKit.OFF))
+		nm.position = Vector2(0, 162)
+		nm.size = Vector2(cw, 36)
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_child(nm)
+		if not open:
+			var lock := MobileKit.label("Qua ải %d" % _unlocks.need("class_" + cid), 26, Color("ff7a6a"))
+			lock.position = Vector2(0, 190)
+			lock.size = Vector2(cw, 30)
+			lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.add_child(lock)
+		p.add_child(b)
+	var cd2: Dictionary = _classes[_create_class]
+	var pv: Dictionary = cd2.get("passive", {})
+	var note := MobileKit.para("%s. Nội tại: %s." % [String(cd2.get("role", "")), String(pv.get("name", ""))], w - 48, 28, MobileKit.SOFT)
+	note.position = Vector2(24, 300 + (232 if _class_ids.size() > 4 else 0))
+	p.add_child(note)
+	var by := h - 24 - 112
+	var name_edit := LineEdit.new()
+	name_edit.placeholder_text = "%s %d" % [String(cd2.get("name", "")), _entries.size() + 1]
+	name_edit.max_length = 18
+	name_edit.add_theme_font_size_override("font_size", 34)
+	name_edit.add_theme_color_override("font_color", MobileKit.GOLD)
+	name_edit.add_theme_color_override("font_placeholder_color", MobileKit.OFF)
+	for st in ["normal", "focus"]:
+		var sb := MobileKit.box(MobileKit.NODE, MobileKit.GOLD if st == "focus" else MobileKit.CHIP_RIM, 3)
+		sb.content_margin_left = 14
+		name_edit.add_theme_stylebox_override(st, sb)
+	name_edit.position = Vector2(24, by + 12)
+	name_edit.size = Vector2(w - 48 - 380 - 20, 88)
+	p.add_child(name_edit)
+	var make := MobileKit.go_button(p, Rect2(w - 24 - 380, by, 380, 112), "Viết sổ ▸", func() -> void:
+		var n := name_edit.text.strip_edges()
+		if n == "":
+			n = name_edit.placeholder_text
+		var created := prefs.slot_store().create(n, _create_class)
+		if created == null:
+			return
+		prefs.select_slot(created.id)
+		_reload()
+		_chosen = created.id
+		_rebuild(), 44)
+	make.disabled = prefs.is_fixed() or not _unlocks.class_open(_entries, _create_class)
