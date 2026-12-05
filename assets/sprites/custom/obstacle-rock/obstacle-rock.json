@@ -1,5 +1,5 @@
 {
-  "frames": 1,
+  "frames": 9,
   "frame_size": [
     32,
     32
@@ -18,6 +18,13 @@
       "frames": 1,
       "fps": 1.0,
       "loop": true
+    },
+    {
+      "name": "variants",
+      "start": 1,
+      "frames": 8,
+      "fps": 1.0,
+      "loop": false
     }
   ],
   "source": "sprite-lab/sprites/obstacle-rock"

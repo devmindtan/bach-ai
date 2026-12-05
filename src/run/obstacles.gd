@@ -49,7 +49,7 @@ func _init(def: Dictionary, arena_half: float, seed: int) -> void:
 
 
 func add_solid(p: Vector2, r: float, sprite: String) -> void:
-	solids.append({"p": p, "r": r, "sprite": sprite})
+	solids.append({"p": p, "r": r, "sprite": sprite, "v": absi(int(p.x) * 73856093 ^ int(p.y) * 19349663)})
 	_max_r = maxf(_max_r, r)
 	var c := _cell(p)
 	if not _grid.has(c):

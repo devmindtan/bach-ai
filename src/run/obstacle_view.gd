@@ -27,6 +27,17 @@ func draw(view: Rect2, front: bool) -> void:
 			var behind: bool = run.player_pos.y < p.y and run.player_pos.y > p.y - size.y and absf(run.player_pos.x - p.x) < size.x * 0.45
 			if not behind:
 				continue
-			sh.draw(run, "idle", 0.0, p, run._sprite_scale, false, Color(1, 1, 1, 0.5))
+			sh.draw(run, _anim(sh), _frame(sh, s), p, run._sprite_scale, false, Color(1, 1, 1, 0.5))
 		else:
-			sh.draw(run, "idle", 0.0, p, run._sprite_scale)
+			sh.draw(run, _anim(sh), _frame(sh, s), p, run._sprite_scale)
+
+
+## Rock shape: "variants" frame picked by the solid's position (fps 1 → t = index).
+static func _anim(sh: SpriteSheet) -> String:
+	return "variants" if sh.has_animation("variants") else "idle"
+
+
+static func _frame(sh: SpriteSheet, s: Dictionary) -> float:
+	if not sh.has_animation("variants"):
+		return 0.0
+	return float(int(s.get("v", 0)) % maxi(1, int(sh.animation("variants")["frames"])))
