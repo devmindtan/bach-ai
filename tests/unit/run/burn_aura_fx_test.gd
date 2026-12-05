@@ -42,3 +42,10 @@ func test_hoa_y_shows_a_faint_range_ring() -> void:
 	var rings: Array = Run.range_rings([sp, {"kind": "pulse", "radius": 50.0}])
 	_check(rings.size() == 1 and is_equal_approx(float(rings[0]), float(sp.get("radius", 0.0))),
 		"range_rings must give Hoả y's radius only, got %s" % [rings])
+
+
+## User 2026-12-05: "vòng đỏ tôi thấy chưa được nằm ở giữa": the ring sat on the hero's feet (player_pos); the burn
+## itself is centred on the body (player_pos + _hit_center), so is the ring.
+func test_range_ring_is_centred_on_the_body() -> void:
+	var src := FileAccess.get_file_as_string("res://src/run/run.gd")
+	_check("draw_arc(player_pos + _hit_center, r," in src, "the Hoả y ring must be drawn at the burn's centre")
