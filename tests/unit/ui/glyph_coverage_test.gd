@@ -68,3 +68,19 @@ func test_every_shown_character_is_in_the_font_chain() -> void:
 		if not _covered(font, code):
 			missing.append("%s (U+%04X)" % [c, code])
 	_check(missing.is_empty(), "glyphs missing from the UI font chain: %s" % ", ".join(missing))
+
+
+## User 2026-12-05 ("font có nhiều chỗ bị lỗi"): "×" is not in VT323, the DejaVu fallback draws it high and small
+## ("Đổi ×2" read as a raised X). Shown text uses VT323's own "x" instead.
+func test_no_multiplication_sign_in_shown_text() -> void:
+	var files: Array[String] = []
+	_collect_gd("res://src", files)
+	for f in DirAccess.get_files_at("res://assets/data"):
+		if f.ends_with(".json"):
+			files.append("res://assets/data".path_join(f))
+	for path in files:
+		var lines := FileAccess.get_file_as_string(path).split("\n")
+		for i in lines.size():
+			var code := lines[i].split("#")[0] if path.ends_with(".gd") else lines[i]
+			if "×" in code:
+				failures.append("%s:%d uses × (write x)" % [path, i + 1])

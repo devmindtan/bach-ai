@@ -213,7 +213,7 @@ func _build() -> void:
 	pulls.add_theme_constant_override("separation", 16)
 	root.add_child(pulls)
 	for n in [1, 10]:
-		var b := Journal.seal("Quay ×%d\n%d đá" % [n, _g.cost(n)], Vector2(0, 72), 22)
+		var b := Journal.seal("Quay x%d\n%d đá" % [n, _g.cost(n)], Vector2(0, 72), 22)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.disabled = _slot.gems < _g.cost(n)
 		b.pressed.connect(func() -> void: _pull(n))
@@ -427,7 +427,7 @@ func _build_mobile(root: Control) -> void:
 	var bw := (rw - 48 - 16) * 0.5
 	for k in 2:
 		var n: int = [1, 10][k]
-		var b := MobileKit.go_button(right, Rect2(24 + k * (bw + 16), h - 24 - 120, bw, 120), "Quay ×%d · %d đá" % [n, _g.cost(n)],
+		var b := MobileKit.go_button(right, Rect2(24 + k * (bw + 16), h - 24 - 120, bw, 120), "Quay x%d · %d đá" % [n, _g.cost(n)],
 			func() -> void: _pull(n), 40)
 		b.disabled = _slot.gems < _g.cost(n)
 		if b.disabled:

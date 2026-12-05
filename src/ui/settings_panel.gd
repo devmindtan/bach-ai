@@ -14,7 +14,7 @@ const GOLD := Color("c9a65a")
 const CARD := Color("2a2438")
 const CARD_HOVER := Color("3b3352")
 
-const SCALE_NAMES := ["Tự động", "×1", "×2", "×3"]
+const SCALE_NAMES := ["Tự động", "x1", "x2", "x3"]
 
 
 ## A column with the title, one row per option and a back button.
@@ -31,7 +31,7 @@ static func build(on_back: Callable) -> VBoxContainer:
 			var s: String = SCALE_NAMES[Prefs.current().scale]
 			var k := Prefs.current().current_scale()
 			var shown := ("%d" % roundi(k)) if is_equal_approx(k, roundf(k)) else ("%.2f" % k)
-			return s + (" (×%s)" % shown if Prefs.current().scale == 0 else ""),
+			return s + (" (x%s)" % shown if Prefs.current().scale == 0 else ""),
 		func() -> void: Prefs.current().set_value("scale", (Prefs.current().scale + 1) % SCALE_NAMES.size()))
 	_row(col, "Số sát thương", func() -> String: return String(Prefs.NUMBER_MODES[Prefs.current().number_mode]),
 		func() -> void: Prefs.current().set_value("number_mode", (Prefs.current().number_mode + 1) % 3))
@@ -56,7 +56,7 @@ static func build(on_back: Callable) -> VBoxContainer:
 		func() -> void: Prefs.current().set_value("music_volume", next_volume(Prefs.current().music_volume)))
 	_row(col, "Hiệu ứng âm thanh", func() -> String: return "%d%%" % Prefs.current().sfx_volume,
 		func() -> void: Prefs.current().set_value("sfx_volume", next_volume(Prefs.current().sfx_volume)))
-	var hint := _label("Tỉ lệ là số nguyên; cửa sổ nhỏ hơn 1280×720 thì thu cả khung để pixel không méo.", 13, MUTED)
+	var hint := _label("Tỉ lệ là số nguyên; cửa sổ nhỏ hơn 1280x720 thì thu cả khung để pixel không méo.", 13, MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(hint)
 	var back := _button("Quay lại", on_back)
@@ -163,7 +163,7 @@ static func build_journal(on_back: Callable) -> Control:
 	var rows: Array[Button] = []
 	for o: Array in opts:
 		rows.append(_journal_row(left, o, ""))
-	var note := Journal.ink("Tỉ lệ hiển thị là số nguyên để pixel sắc nét; cửa sổ nhỏ hơn 1280×720 thì thu cả khung.", 20, Journal.INK_SOFT)
+	var note := Journal.ink("Tỉ lệ hiển thị là số nguyên để pixel sắc nét; cửa sổ nhỏ hơn 1280x720 thì thu cả khung.", 20, Journal.INK_SOFT)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(470, 0)
 	left.add_child(note)
@@ -207,7 +207,7 @@ static func _options() -> Array:
 			var s: String = SCALE_NAMES[p.scale]
 			var k := p.current_scale()
 			var shown := ("%d" % roundi(k)) if is_equal_approx(k, roundf(k)) else ("%.2f" % k)
-			return s + (" (×%s)" % shown if p.scale == 0 else ""),
+			return s + (" (x%s)" % shown if p.scale == 0 else ""),
 			func(d: int) -> void: p.set_value("scale", posmod(p.scale + d, SCALE_NAMES.size()))],
 		# Notice.ask "Không hỏi lại" ticks: Luôn = every confirm shows; Bỏ qua N = N kinds skipped, change it to ask again
 		["Hỏi trước khi làm", func() -> String: return "Luôn" if p.skip_confirm.is_empty() else "Bỏ qua %d" % p.skip_confirm.size(),

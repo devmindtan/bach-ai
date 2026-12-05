@@ -354,7 +354,7 @@ func _fmt(key: String, v: float) -> String:
 		"cooldown":
 			return "%+d%%" % roundi((v - 1.0) * 100.0) if not is_equal_approx(v, 1.0) else "0%"
 		"area", "magnet":
-			return "×%.2f" % v
+			return "x%.2f" % v
 		"regen":
 			return ("%.1f" % v).trim_suffix(".0") + "/giây"
 		"amount":

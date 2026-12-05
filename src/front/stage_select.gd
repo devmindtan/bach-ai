@@ -323,7 +323,7 @@ func _build() -> void:
 	var dl := Journal.ink("Độ khó so với Ải 1", 22, Journal.INK_SOFT)   # web proposal: difficulty on the page
 	col.add_child(dl)
 	for row in [["Máu quái", _stages.hp_mul(_n)], ["Sát thương quái", _stages.damage_mul(_n)], ["Mật độ quái", _stages.rate_mul(_n)]]:
-		col.add_child(Journal.ledger("", String(row[0]), ("×%.2f" % float(row[1])).replace(".", ","), 20))
+		col.add_child(Journal.ledger("", String(row[0]), ("x%.2f" % float(row[1])).replace(".", ","), 20))
 	var start := Journal.seal("Vào trận ▶", Vector2(240, 62), 26)
 	start.set_meta("sfx", "")   # ui_start instead of a click
 	start.position = RIGHT_PAGE.end - Vector2(240, 62)
@@ -550,7 +550,7 @@ func _detail(panel: PanelContainer, unlocked: int) -> void:
 	v.add_child(diff)
 	for row in [["Máu quái", _stages.hp_mul(_n)], ["Sát thương quái", _stages.damage_mul(_n)], ["Mật độ quái", _stages.rate_mul(_n)]]:
 		diff.add_child(UiKit.label(row[0], 15, UiKit.TEXT))
-		var val := UiKit.label("×%.2f" % float(row[1]), 15, UiKit.TEXT)
+		var val := UiKit.label("x%.2f" % float(row[1]), 15, UiKit.TEXT)
 		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		diff.add_child(val)
@@ -834,7 +834,7 @@ func _challenge_detail(panel: PanelContainer) -> void:
 	v.add_child(diff)
 	for row in [["Máu quái", _stages.hp_mul(base) * float(st.get("hp_mul", 1.0))], ["Sát thương quái", _stages.damage_mul(base)]]:
 		diff.add_child(UiKit.label(row[0], 15, UiKit.TEXT))
-		var val := UiKit.label("×%.2f" % float(row[1]), 15, UiKit.TEXT)
+		var val := UiKit.label("x%.2f" % float(row[1]), 15, UiKit.TEXT)
 		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		diff.add_child(val)
@@ -1243,7 +1243,7 @@ func _m_detail(root: Control, det_w: float, unlocked: int, chosen: Button) -> vo
 		var cdur := int(st.get("duration", 180))
 		var fw := int(_slot.challenge_wins.get(_ch, 0)) == 0
 		rows = [["Thời gian", "%02d:%02d" % [cdur / 60, cdur % 60]],
-			["Máu quái", "×%.2f" % (_stages.hp_mul(cb) * float(st.get("hp_mul", 1.0)))],
+			["Máu quái", "x%.2f" % (_stages.hp_mul(cb) * float(st.get("hp_mul", 1.0)))],
 			["Tẩy Tủy Đan", "+%d" % (int(_challenges.data.get("pills_first", 2)) if fw else int(_challenges.data.get("pills", 1)))]]
 		locked = not _challenges.is_open(_slot, _ch)
 		if locked:

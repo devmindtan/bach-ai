@@ -19,8 +19,8 @@ const RIGHT_PAGE := Rect2(660, 74, 470, 572)
 ## Stats compared and shown: [key, name, format, lower is better]
 const STATS := [["max_hp", "Máu tối đa", "%d", false], ["damage", "Sát thương", "%d", false],
 	["armor", "Giáp", "%d", false], ["move_speed", "Tốc độ chạy", "%d", false],
-	["cooldown", "Hồi chiêu", "×%.2f", true], ["area", "Vùng đánh", "×%.2f", false],
-	["regen", "Hồi máu", "%.1f/giây", false], ["magnet", "Tầm hút", "×%.2f", false]]
+	["cooldown", "Hồi chiêu", "x%.2f", true], ["area", "Vùng đánh", "x%.2f", false],
+	["regen", "Hồi máu", "%.1f/giây", false], ["magnet", "Tầm hút", "x%.2f", false]]
 ## each stat's icon (the lobby's STAT_ROWS icons; web screen-equipment-journal ?view=full, approved 2026-11-28)
 const STAT_ICON := {"max_hp": "heart", "damage": "sword", "armor": "shield", "move_speed": "boot", "cooldown": "haste",
 	"area": "reach", "regen": "regen", "magnet": "magnet"}
@@ -359,7 +359,7 @@ func _bag_height() -> float:
 
 
 ## Owned items the class can wear in the current tab, in the current order
-## (the same item owned twice is one row with ×2).
+## (the same item owned twice is one row with x2).
 func _bag_ids() -> Array:
 	var ids := []
 	for slot: String in Profile.slots_for(_cls):

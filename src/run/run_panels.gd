@@ -180,16 +180,29 @@ func _action_buttons(root: VBoxContainer) -> void:
 	root.add_child(row)
 	var gold := int(run.cfg.get("level_actions", {}).get("skip_gold", 0))
 	var acts := [
-		["Đổi%s  ×%d" % [UiKit.hint("R", "R-reroll"), run.rerolls], run.rerolls, func() -> void: run.reroll(), "Đổi cả 3 thẻ lấy 3 thẻ khác."],
-		[("Chọn thẻ để loại…" if banish_mode else "Loại%s  ×%d" % [UiKit.hint("X"), run.banishes]), run.banishes, func() -> void: toggle_banish(), "Bỏ hẳn một thẻ khỏi bộ thẻ đến hết trận, rồi đổi thẻ."],
-		["Bỏ qua  ×%d  · +%d vàng" % [run.skips, gold], run.skips, func() -> void: run.skip_level(), "Không lấy thẻ lần này, nhận vàng."]]
+		["Đổi%s x%d" % [UiKit.hint("R", "R-reroll"), run.rerolls], run.rerolls, func() -> void: run.reroll(), "Đổi cả 3 thẻ lấy 3 thẻ khác."],
+		[("Chọn thẻ để loại…" if banish_mode else "Loại%s x%d" % [UiKit.hint("X"), run.banishes]), run.banishes, func() -> void: toggle_banish(), "Bỏ hẳn một thẻ khỏi bộ thẻ đến hết trận, rồi đổi thẻ."],
+		["Bỏ qua x%d · +%d vàng" % [run.skips, gold], run.skips, func() -> void: run.skip_level(), "Không lấy thẻ lần này, nhận vàng."]]
+	var btns: Array[Button] = []
 	for a: Array in acts:
 		var btn := _button(String(a[0]), a[2])
 		btn.custom_minimum_size = Vector2(230, 40)
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.disabled = int(a[1]) <= 0
-		Tip.attach(btn, String(a[0]).get_slice("  ", 0), String(a[3]))
+		for k in ["normal", "hover", "focus", "pressed", "disabled"]:   # the text keeps 16 px off the rim
+			var sb := btn.get_theme_stylebox(k) as StyleBoxFlat
+			if sb != null:
+				sb.content_margin_left = 16
+				sb.content_margin_right = 16
+		Tip.attach(btn, String(a[0]).get_slice(" x", 0), String(a[3]))
 		row.add_child(btn)
+		btns.append(btn)
+	# one width for the three, the longest text's (user 2026-12-05: "chữ chỗ button đổi, hủy... chưa được đều")
+	var w := 230.0
+	for b in btns:
+		w = maxf(w, b.get_combined_minimum_size().x)
+	for b in btns:
+		b.custom_minimum_size.x = w
 
 
 ## Arms / disarms Loại (banish mode) and redraws the hand.
@@ -315,9 +328,9 @@ func _skill_pick_card(sid: String, pick: Callable) -> Button:
 	num.add_theme_constant_override("separation", 8)
 	num.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(num)
-	num.add_child(_label("×%d" % now, 20, TEXT))
+	num.add_child(_label("x%d" % now, 20, TEXT))
 	num.add_child(_label("→", 20, MUTED))
-	num.add_child(_label("×%d" % (now + 1), 20, GAIN))
+	num.add_child(_label("x%d" % (now + 1), 20, GAIN))
 	for c in num.get_children():
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for c in v.get_children():
@@ -747,7 +760,7 @@ func _show_owned_info(info: RichTextLabel, o: Dictionary) -> void:
 	if o["skill"]:
 		for si: Dictionary in run.skill_info():
 			if si["id"] == o["id"]:
-				body = "Sát thương %d · Hồi chiêu %.2f s · Vùng ×%.2f" % [roundi(si["damage"]), si["cooldown"], si["size"]]
+				body = "Sát thương %d · Hồi chiêu %.2f s · Vùng x%.2f" % [roundi(si["damage"]), si["cooldown"], si["size"]]
 	else:
 		body = run.card_effect_text(o["id"])
 	info.text = "[b][color=#%s]%s[/color][/b]  [color=#%s]%s[/color]\n[color=#%s]%s[/color]" % [
@@ -1017,9 +1030,9 @@ func _skill_row(si: Dictionary) -> PanelContainer:
 	nums.add_theme_constant_override("separation", 20)
 	nums.add_child(_chip(["sword"], "%d" % roundi(si["damage"]), "Sát thương (gốc %d)" % roundi(si["base_damage"]), TEXT, 16))
 	nums.add_child(_chip(["haste"], "%.2f s" % si["cooldown"], "Hồi chiêu (gốc %.2f s)" % si["base_cooldown"], TEXT, 16))
-	nums.add_child(_chip(["reach"], "×%.2f" % si["size"], "Vùng", TEXT, 16))
+	nums.add_child(_chip(["reach"], "x%.2f" % si["size"], "Vùng", TEXT, 16))
 	if int(si.get("count", 1)) > 1:
-		nums.add_child(_chip([], "×%d" % int(si["count"]), "Số lượng mỗi lần ra chiêu.\n" + String(si.get("count_parts", "")), MILESTONE, 16, "lần"))
+		nums.add_child(_chip([], "x%d" % int(si["count"]), "Số lượng mỗi lần ra chiêu.\n" + String(si.get("count_parts", "")), MILESTONE, 16, "lần"))
 	v.add_child(nums)
 	# total change per stat; each card / buff on hover
 	var tot := {}

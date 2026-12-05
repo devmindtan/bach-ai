@@ -6,7 +6,7 @@ var failures: Array[String] = []
 
 func test_walk_reaches_full_speed_after_accel_time() -> void:
 	var v := Vector2.ZERO
-	for i in 5:   # 5 × 0.02 s > 0.08 s
+	for i in 5:   # 5 x 0.02 s > 0.08 s
 		v = MoveFeel.step_velocity(v, Vector2(150, 0), 150.0, 0.08, 0.1, 0.02)
 	if not v.is_equal_approx(Vector2(150, 0)):
 		failures.append("not at full speed after accel_s: %s" % v)

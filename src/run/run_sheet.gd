@@ -12,7 +12,7 @@ func scale_text(id: String) -> String:
 	var sc: Dictionary = run.pool.get("skills", {}).get(id, {}).get("scale", {})
 	var parts = []
 	for k: String in sc:
-		parts.append("%s ×%s" % [String(run.STAT_LABEL.get(k, k)).to_lower(), str(sc[k])])
+		parts.append("%s x%s" % [String(run.STAT_LABEL.get(k, k)).to_lower(), str(sc[k])])
 	return "" if parts.is_empty() else "Scale theo: " + " + ".join(parts)
 
 
@@ -95,7 +95,7 @@ func upgrade_preview(id: String) -> Dictionary:
 		var sp: Dictionary = skills[id]
 		lines.append(["Sát thương", "—" if lv == 0 else str(roundi(run.skill_damage(id, run.stats))), str(roundi(run.skill_damage(id, after)))])
 		if lv == 0 or not is_equal_approx(run.skill_size(id, run.stats), run.skill_size(id, after)):
-			lines.append(["Cỡ", "—" if lv == 0 else "×%.2f" % run.skill_size(id, run.stats), "×%.2f" % run.skill_size(id, after)])
+			lines.append(["Cỡ", "—" if lv == 0 else "x%.2f" % run.skill_size(id, run.stats), "x%.2f" % run.skill_size(id, after)])
 		if sp.has("cooldown"):
 			var cd_now = "—" if lv == 0 else "%.1fs" % run.skill_cooldown(id, run.stats)
 			lines.append(["Hồi chiêu", cd_now, "%.1fs" % run.skill_cooldown(id, after)])

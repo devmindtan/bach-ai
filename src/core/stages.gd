@@ -62,7 +62,7 @@ func region(n: int) -> Dictionary:
 	return all.back() if not all.is_empty() else {}
 
 
-## All regions, in stage order (the grid of 3 vùng × 10 ải).
+## All regions, in stage order (the grid of 3 vùng x 10 ải).
 func regions() -> Array:
 	return data.get("regions", [])
 

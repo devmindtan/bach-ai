@@ -86,7 +86,7 @@ func test_after_keeps_lasting_bonuses_for_skill_cards() -> void:
 		"skill damage never drops on its own card, got %s" % [pv["lines"][0]])
 	for line: Array in pv["lines"]:
 		if line[0] == "Cỡ":
-			_check(float(String(line[2]).trim_prefix("×")) >= float(String(line[1]).trim_prefix("×")), "size never drops, got %s" % [line])
+			_check(float(String(line[2]).trim_prefix("x")) >= float(String(line[1]).trim_prefix("x")), "size never drops, got %s" % [line])
 	r.free()
 
 

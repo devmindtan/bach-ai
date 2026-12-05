@@ -1356,7 +1356,7 @@ func skill_count_now(sid: String) -> int:
 func count_parts(sid: String) -> String:
 	var own := int(skill_extra.get(sid, 0))
 	var all := int(stats.get("amount", 0.0))
-	var lines := ["Theo cấp của chiêu: ×%d" % (skill_count_now(sid) - own - all)]
+	var lines := ["Theo cấp của chiêu: x%d" % (skill_count_now(sid) - own - all)]
 	if own > 0:
 		lines.append("Thẻ Thêm đòn / Thêm phép chọn chiêu này: +%d" % own)
 	if all > 0:
@@ -1490,7 +1490,7 @@ static func _dir_name(d: Vector2) -> String:
 ## A skill's base damage before its own cards: "scale" {stat: coefficient} sums stat x coefficient
 ## (e.g. {"damage": 1.0, "armor": 1.0}: hits harder with more armor; roadmap 2026-11-21, after
 ## Brotato's per-weapon scaling); without "scale", damage x damage_mul.
-## "Scale theo: sát thương ×1.0 + giáp ×1.0" for a skill with "scale", "" otherwise.
+## "Scale theo: sát thương x1.0 + giáp x1.0" for a skill with "scale", "" otherwise.
 func scale_text(id: String) -> String:
 	return _sheet.scale_text(id)
 
@@ -2520,7 +2520,7 @@ static func _fmt_stat(key: String, v: float) -> String:
 			var pct := roundi((maxf(v, _cd_floor) - 1.0) * 100.0)
 			return ("0%" if pct == 0 else "%+d%%" % pct) + (" (tối đa)" if capped or (_cd_floor > 0.0 and is_equal_approx(v, _cd_floor)) else "")
 		"area", "magnet":
-			return "×%.2f" % v
+			return "x%.2f" % v
 		"regen":
 			return "%.1f/s" % v
 		"crit_chance", "crit_mul", "execute_below":
