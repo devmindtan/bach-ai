@@ -231,10 +231,14 @@ static func scroll_list(panel: Control, r: Rect2, gap := 8) -> VBoxContainer:
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.scroll_deadzone = 12   # a tap on a row is not a scroll
 	panel.add_child(sc)
+	var pad := MarginContainer.new()   # room for the scroll bar (it drew over the right column, 2026-11-26)
+	pad.add_theme_constant_override("margin_right", 22)
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(pad)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", gap)
-	sc.add_child(v)
+	pad.add_child(v)
 	return v
 
 

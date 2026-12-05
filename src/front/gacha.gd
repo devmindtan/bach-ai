@@ -50,7 +50,14 @@ func _ready() -> void:
 	_build()
 
 
+## True when this screen lays itself out over the whole phone width.
+func full_width() -> bool:
+	return UiMode.mobile()
+
+
 func _draw() -> void:
+	if full_width():
+		return
 	Journal.draw_desk(self, get_viewport_rect().size)
 	Journal.draw_book(self, Journal.BOOK)
 
@@ -107,6 +114,9 @@ func _build() -> void:
 	root.size = get_viewport_rect().size
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(root)
+	if UiMode.mobile():
+		_build_mobile(root)
+		return
 	Journal.back_tab(root, func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE))   # "Trở lại" (web .back-tab)
 	var hint := Journal.ink("Q / E đổi kệ · ← → chọn số lần quay · Enter quay · H lịch sử · Esc về sổ", 15, Journal.PAPER)
 	hint.position = Vector2(Journal.BOOK.position.x, Journal.BOOK.end.y + 14)
@@ -303,3 +313,124 @@ static func when(t: float) -> String:
 	var bias := 0 if Prefs.current() == null or Prefs.current().is_fixed() else int(Time.get_time_zone_from_system().get("bias", 0))
 	var d := Time.get_datetime_dict_from_unix_time(int(t) + bias * 60)
 	return "%02d/%02d %02d:%02d" % [d["day"], d["month"], d["hour"], d["minute"]]
+
+
+## The phone gacha ("Thanh đáy", user 2026-12-05 "hoàn thiện tất cả"): shelves as chips, the orb, odds, pity and gems
+## on the left; the last pull (or Lịch sử) on the right with the two big pull buttons.
+func _build_mobile(root: Control) -> void:
+	var vp := get_viewport_rect().size
+	var m := MobileKit.MARGIN
+	MobileKit.background(root, vp)
+	MobileKit.top_bar(root, vp.x, "Quay đồ", func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE),
+		[["gem", str(_slot.gems), "Đá (quay đồ)"]], func() -> void: MobileKit.settings(root))
+	var top := MobileKit.TOP_H + 24.0
+	var h := vp.y - top - 24.0
+	var lw := 560.0
+	var left := MobileKit.panel(root, Rect2(m, top, lw, h))
+	var shelves := HBoxContainer.new()
+	shelves.position = Vector2(24, 20)
+	shelves.size = Vector2(lw - 48, 72)
+	shelves.add_theme_constant_override("separation", 10)
+	left.add_child(shelves)
+	for b: Dictionary in _g.banners():
+		var id := String(b["id"])
+		var c := MobileKit.chip(String(b.get("name", id)), id == _bid, func() -> void:
+			var ids := _g.banners().map(func(x: Dictionary) -> String: return String(x["id"]))
+			_open_banner(ids.find(id)))
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		shelves.add_child(c)
+	var cur := _g.banner(_bid)
+	var desc := MobileKit.para(String(cur.get("desc", "")), lw - 48, 26, MobileKit.ORANGE)
+	desc.position = Vector2(24, 104)
+	left.add_child(desc)
+	var orb := Control.new()
+	orb.position = Vector2(24, 150)
+	orb.size = Vector2(180, 180)
+	orb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	orb.draw.connect(func() -> void:
+		var c := orb.size * 0.5
+		orb.draw_circle(c, 84, MobileKit.RIM)
+		orb.draw_circle(c, 78, MobileKit.BAR)
+		for k in 12:
+			var t := k / 11.0
+			orb.draw_circle(c.lerp(c + Vector2(-22, -22), t), 74.0 * (1.0 - t * 0.85), Color("3a1660").lerp(Color("f0e0ff"), t * t)))
+	left.add_child(orb)
+	var rows := VBoxContainer.new()
+	rows.position = Vector2(224, 150)
+	rows.size = Vector2(lw - 248, 0)
+	rows.add_theme_constant_override("separation", 2)
+	left.add_child(rows)
+	var rates: Dictionary = _g.data.get("rates", {})
+	for r in ["rare", "epic", "legendary"]:
+		if rates.has(r):
+			rows.add_child(MobileKit.row("", String(RNAME.get(r, r)), "%.0f%%" % (float(rates[r]) * 100.0), UiKit.RARITY.get(r, MobileKit.GOLD), 28))
+	var info := VBoxContainer.new()
+	info.position = Vector2(24, 350)
+	info.size = Vector2(lw - 48, 0)
+	info.add_theme_constant_override("separation", 2)
+	left.add_child(info)
+	info.add_child(MobileKit.row("", "Bảo đảm Huyền thoại", "còn %d / %d" % [_g.pity_at() - int(_slot.pity.get(_bid, 0)), _g.pity_at()], MobileKit.GOLD, 28))
+	info.add_child(MobileKit.row("gem", "Đá đang có", str(_slot.gems), MobileKit.GOLD, 28))
+	info.add_child(MobileKit.para("Trùng món đã có: đổi thành vàng và mảnh thẻ.", lw - 48, 26, MobileKit.SOFT))
+	# right: last pull / history and the pulls
+	var rx := m + lw + 24.0
+	var rw := vp.x - m - rx
+	var right := MobileKit.panel(root, Rect2(rx, top, rw, h))
+	var tabs := HBoxContainer.new()
+	tabs.position = Vector2(24, 20)
+	tabs.size = Vector2(rw - 48, 72)
+	tabs.add_theme_constant_override("separation", 10)
+	right.add_child(tabs)
+	for tb in [["result", "Lần quay trước"], ["history", "Lịch sử"]]:
+		var c := MobileKit.chip(String(tb[1]), _tab == tb[0], func() -> void:
+			_tab = String(tb[0])
+			_rebuild())
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tabs.add_child(c)
+	var area := Rect2(24, 108, rw - 48, h - 108 - 24 - 120 - 16)
+	if _tab == "history":
+		var list := MobileKit.scroll_list(right, area, 0)
+		var hist := Gacha.history(_slot, _bid)
+		if hist.is_empty():
+			list.add_child(MobileKit.para("Chưa quay lượt nào ở kệ này.", area.size.x, 28, MobileKit.SOFT))
+		for k in hist.size():
+			var r: Dictionary = hist[k]
+			var d: Dictionary = _slot.profile.defs.get(String(r["id"]), {})
+			var rar := String(r["rarity"])
+			list.add_child(MobileKit.row(String(d.get("icon", r["id"])), "#%d %s" % [hist.size() - k, String(d.get("name", r["id"]))],
+				String(RNAME.get(rar, "")), UiKit.RARITY.get(rar, MobileKit.GOLD), 28))
+	elif _last.is_empty():
+		var none := MobileKit.para("Chưa quay lần nào ở kệ này.", area.size.x, 28, MobileKit.SOFT)
+		none.position = area.position
+		right.add_child(none)
+	else:
+		var grid := GridContainer.new()
+		grid.position = area.position
+		grid.columns = 5
+		grid.add_theme_constant_override("h_separation", 14)
+		grid.add_theme_constant_override("v_separation", 14)
+		right.add_child(grid)
+		for r: Dictionary in _last:
+			var d: Dictionary = _slot.profile.defs.get(String(r["id"]), {})
+			var rar := String(r["rarity"])
+			var c := MobileKit.cell(String(d.get("icon", r["id"])), 112, UiKit.RARITY.get(rar, MobileKit.CHIP_RIM), func() -> void:
+				Notice.note(String(d.get("name", r["id"])), String(RNAME.get(rar, "")) + ((" · trùng → +%d vàng" % int(r["gold"])) if bool(r["dup"]) else " · mới"),
+					UiIcons.texture(String(d.get("icon", r["id"])))))
+			var holder := Control.new()
+			holder.custom_minimum_size = c.custom_minimum_size
+			c.size = c.custom_minimum_size
+			holder.add_child(c)
+			grid.add_child(holder)
+		if _reveal:
+			_reveal = false
+			_reveal_cards.call_deferred(grid, _last)
+	var bw := (rw - 48 - 16) * 0.5
+	for k in 2:
+		var n: int = [1, 10][k]
+		var b := MobileKit.go_button(right, Rect2(24 + k * (bw + 16), h - 24 - 120, bw, 120), "Quay ×%d · %d đá" % [n, _g.cost(n)],
+			func() -> void: _pull(n), 40)
+		b.disabled = _slot.gems < _g.cost(n)
+		if b.disabled:
+			b.modulate = Color(1, 1, 1, 0.5)
+		elif k == 0:
+			b.call_deferred("grab_focus")
