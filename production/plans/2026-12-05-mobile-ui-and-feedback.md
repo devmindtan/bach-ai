@@ -1,0 +1,58 @@
+# Kế hoạch 2026-12-05: soát giao diện mobile + góp ý của người dùng
+
+Nguồn: người dùng 2026-12-05 ("Giao diện còn rất nhiều chỗ lỗi hãy tiến hành đánh giá và lên kế hoạch đầy đủ",
+kèm 14 góp ý). Ảnh soát: 16 màn chụp 1560×720 `--mobile-ui` (tỉ lệ của máy tta35), xem cả màn rồi cắt từng vùng ×2.
+
+Mỗi dòng dưới đây là **một task nguyên tử** (một commit, tự kiểm được), làm theo thứ tự. Mục có dấu ❓ cần người dùng
+trả lời trước khi làm.
+
+## A. Lỗi giao diện tìm được khi soát
+
+| # | Màn | Lỗi | Hướng sửa | Kiểm |
+|---|---|---|---|---|
+| A1 | Mọi màn có "×" (lên cấp: "Đổi ×2", "Cỡ − → ×1.49"; Quay đồ: "Quay ×1") | "×" lấy từ font dự phòng, nằm cao hơn dòng chữ, nhìn như "X" in nhỏ | thêm glyph × vào font chính, hoặc đổi sang chữ "x" của font chính; test `glyph_coverage_test` phủ "×" | test fail trước; ảnh lên cấp ×2 |
+| A2 | Lên cấp: nút Đổi / Loại / Bỏ qua (góp ý số 10) | chữ trong nút căn không đều: "Đổi ×2" lệch trái, "Loại ×1" ở giữa, "Bỏ qua ×2 · +10 vàng" chạm viền | ba nút cùng bề rộng theo nội dung dài nhất, chữ căn giữa cả ngang lẫn dọc | ảnh vùng nút ×2 |
+| A3 | Lên cấp, các bảng trong trận trên mobile | chữ trong thẻ 11–16 px (dòng tỉ lệ hiếm, mô tả, "Ẩn bảng"): khó đọc trên điện thoại 6" | bản mobile riêng của bảng lên cấp: thẻ to hơn, ít chữ hơn (mô tả cắt gọn, chi tiết khi chạm); `panel_scale` không đủ | ảnh 1560×720 + emulator |
+| A4 | HUD trong trận | vòng cấp: chữ "cấp" bên dưới số bị cắt ở mép dưới vòng tròn | căn lại theo cỡ font sau khi nhân `hud_scale` | ảnh HUD ×2 |
+| A5 | Ghi công (Credits) | trên điện thoại không có nút quay lại (PC dùng Esc), chữ nhỏ | thêm ◂ (cùng loại với `MobileKit.top_bar`), cỡ chữ mobile; mở rộng `mobile_back_test` phủ cả màn không dùng top_bar | test fail trước; emulator |
+| A6 | Cây kỹ năng | ô nút 76 px (< 96 px nên chạm); nhãn "2/3" đè lên viền ô | ô theo số hàng nhưng tối thiểu 88 px, cho cột cuộn được; nhãn cấp nằm trong ô | ảnh ×2 |
+| A7 | Bộ thẻ | số giá thẻ ("0", "1", "2") và dấu ✓ ở góc ô quá nhỏ (≈12 px) | cỡ tối thiểu 22 px trên mobile | ảnh ×2 |
+| A8 | Trang bị | nhân vật ở giữa các ô rất nhỏ; ô trống chỉ có chữ | phóng nhân vật theo khoảng trống; ô trống có icon mờ của loại ô | ảnh |
+| A9 | Mọi lớp phủ mobile mở từ màn không full_width | lỗi lệch layer chỉ thấy trên máy thật (bài học 2026-12-05) | một lượt thử trên emulator cho từng màn và từng lớp phủ (cài đặt, hỏi xác nhận, bảng trong trận); ghi ảnh vào `production/qa/evidence/mobile-port/` | ảnh emulator |
+| A10 | Tổng quan font (góp ý số 11) | ngoài A1: kiểm mọi ký tự đặc biệt đang dùng (◂ ▸ → · ✓ ★ ×) trên mọi màn | lập danh sách ký tự từ `src/` + `assets/data`, so với font; sửa từng ký tự thiếu | `glyph_coverage_test` |
+
+## B. Góp ý của người dùng (2026-12-05)
+
+| # | Góp ý | Chỗ trong code / dữ liệu | Hướng làm | Kiểm |
+|---|---|---|---|---|
+| B1 | Bỏ quái dí ở màn tải trận | `src/front/loading.gd` (`_chasers`, V8 "loading-chase") | bỏ hàng quái, giữ tên ải + thanh tải + mẹo | `loading_test` + ảnh |
+| B2 | Các cục đá có hình dạng tự do, không giống nhau | `src/run/obstacles.gd`, `obstacle_view.gd` | mỗi cục đá sinh hình riêng từ seed (đa giác lệch, cỡ, vết nứt), vẫn pixel art; hitbox theo hình | ảnh nhiều đá trong một cảnh |
+| B3 | Chạm đúp vào nhân vật là vào luôn, không cần nút "Dùng sổ này" | `src/front/characters.gd` (cả PC lẫn mobile) | đúp chuột / chạm đúp vào dòng sổ = "Dùng sổ này"; chạm một lần vẫn chỉ chọn | test input + emulator |
+| B4 | Quái nấm bắn: không hiện vòng đỏ báo | `ed1a0669` (đĩa tối + viền đỏ nhấp nháy cho đạn quái), `src/run/enemies.gd` | tắt vòng đỏ riêng cho đạn của quái nấm (cờ trong `monsters.json`), quái khác giữ nguyên ❓ | ảnh lúc nấm bắn |
+| B5 | Lên cấp hơi nhanh | `assets/data/run_config.json` `xp` (base / growth / flat), `xp_mul`, `xp_drop_chance` | tăng `growth`, chạy `--demo` so số lần lên cấp trước/sau; con số chốt ghi vào `design/` | `/balance-check`, dòng "Run over" |
+| B6 | Rương của quái tinh anh rơi 15% | `run_config.json` mục elite (hiện tinh anh **luôn** rơi rương) | thêm `elite_chest_chance: 0.15`, code đọc từ dữ liệu; Săn tinh anh (sự kiện) vẫn chắc chắn có rương ❓ | test rơi rương với seed cố định |
+| B7 | Vào trang ải thì chọn sẵn ải mới nhất | `src/front/stage_select.gd` (`_n`) | mặc định `_n` = ải cao nhất đã mở, vùng của ải đó | test + ảnh |
+| B8 | Hoả y hiện vòng đỏ mờ cho phạm vi chiêu | `assets/data/upgrades_mage.json` "Hoả y", vẽ chiêu trong `src/run/` | vòng đỏ mờ (alpha thấp, không nhấp nháy) theo bán kính thật của chiêu, đi theo nhân vật | ảnh trong trận |
+| B9 | Chữ ở nút đổi, huỷ… của thẻ chưa đều | = A2 | | |
+| B10 | Thanh máu boss chưa về như cũ | `src/run/run_hud.gd`; đổi gần nhất: `80946ffd` (thanh tụt theo máu lúc sinh ra), `8a53b4ff` (HUD to 1,5× trên mobile) ❓ | cần biết "như cũ" là bản nào | |
+| B11 | Font nhiều chỗ lỗi | = A1, A10 | | |
+| B12 | Hiệu ứng cháy trên boss nhỏ quá to | vẽ hiệu ứng cháy trên quái (`src/run/`), đang theo cỡ boss/hạng chứ không theo sprite | cỡ lửa theo khung sprite thật của quái (`SpriteAnchor`), có trần | ảnh boss nhỏ đang cháy |
+| B13 | Đánh hộ vệ của boss mà máu boss không tụt | ❓ cần biết đó là boss nào (hộ vệ chia sát thương? boss miễn thương khi còn hộ vệ?) | tái hiện bằng `--stage` của boss đó + test hồi quy fail trước | test + ảnh thanh máu |
+
+## C. Câu hỏi cho người dùng (trước khi làm mục ❓)
+
+1. **B10**: "thanh máu boss như cũ" là cỡ / vị trí trước khi có HUD mobile (8a53b4ff), hay cách tụt máu trước 80946ffd, hay kiểu vẽ khác?
+2. **B13**: boss nào có "hộ vệ"? Ý là đánh hộ vệ thì máu boss cũng phải tụt, hay đánh thẳng vào boss mà máu không tụt?
+3. **B4**: chỉ quái nấm bỏ vòng đỏ, hay mọi quái bắn?
+4. **B6**: 15% áp cho mọi tinh anh, kể cả tinh anh của sự kiện "Săn tinh anh"?
+
+## D. Thứ tự làm
+
+1. Lỗi rõ, nhỏ: A1/A10 font, A2 nút lên cấp, A4 HUD, A5 Credits, B1, B7, B6 (sau khi chốt C4).
+2. Gameplay: B3, B5, B8, B12, B4 (sau C3), B13 (sau C2), B10 (sau C1).
+3. Giao diện mobile lớn hơn: A3 bảng lên cấp mobile (dựng bản thử trên `design-web/` trước, người dùng duyệt), A6, A7, A8.
+4. Đá B2 (làm trong Sprite Lab / code vẽ, xem ảnh nhiều mẫu).
+5. Lượt emulator A9 cho mọi màn, rồi báo.
+
+Mỗi task: `gamekit test bach-ai` → commit chỉ khi `grep -q " 0 failed"`; thứ người chơi thấy thì có ảnh trong
+`production/qa/evidence/<việc>/`.
