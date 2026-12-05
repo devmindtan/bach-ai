@@ -357,11 +357,17 @@ func set_value(key: String, value: Variant) -> void:
 	apply()
 
 
+## The window mode: a phone is always fullscreen (mobile audit 2026-12-05: a windowed phone showed the status bar),
+## a desktop follows the [param fullscreen] setting.
+static func window_mode(fullscreen: bool, phone: bool) -> DisplayServer.WindowMode:
+	return DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen or phone else DisplayServer.WINDOW_MODE_WINDOWED
+
+
 func apply() -> void:
 	if not is_inside_tree():
 		return
 	if not _fixed:
-		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+		var mode := window_mode(fullscreen, OS.has_feature("mobile"))
 		if DisplayServer.window_get_mode() != mode:
 			DisplayServer.window_set_mode(mode)
 	_fit_scale()

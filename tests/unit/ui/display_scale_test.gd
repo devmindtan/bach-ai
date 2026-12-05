@@ -62,3 +62,11 @@ func test_menu_backgrounds_fill_the_left_on_phones() -> void:
 			if src.contains("size.x") and RegEx.create_from_string("draw_rect\\(Rect2\\(0(\\.0)?, [^)]*size\\.x").search(src) != null:
 				bad.append(f)
 	_check(bad.is_empty(), "full-width background drawn from x=0 (use -Prefs.current().menu_off): %s" % [bad])
+
+
+## Mobile audit 2026-12-05 #1: the Android status bar showed because the "fullscreen" setting (off by default)
+## switched the phone to a window. A phone is always fullscreen; the desktop follows the setting.
+func test_phone_is_always_fullscreen() -> void:
+	_check(Prefs.window_mode(false, true) == DisplayServer.WINDOW_MODE_FULLSCREEN, "phone fullscreen even with the setting off")
+	_check(Prefs.window_mode(false, false) == DisplayServer.WINDOW_MODE_WINDOWED, "desktop windowed with the setting off")
+	_check(Prefs.window_mode(true, false) == DisplayServer.WINDOW_MODE_FULLSCREEN, "desktop fullscreen with the setting on")
