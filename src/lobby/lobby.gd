@@ -612,7 +612,8 @@ func _build_mobile(layer: CanvasLayer) -> void:
 			["essence", str(slot_now.essence), "Tinh hoa: học Cây kỹ năng"],
 			["shard", str(slot_now.shards), "Mảnh thẻ: nâng Cây thẻ"],
 			["pill", str(slot_now.pills), "Tẩy Tủy Đan: tẩy lại Cây kỹ năng"]]
-	MobileKit.top_bar(menu, vp.x, slot_now.name if slot_now != null else String(_class.get("name", "")), Callable(),
+	MobileKit.top_bar(menu, vp.x, slot_now.name if slot_now != null else String(_class.get("name", "")),
+		func() -> void: get_tree().change_scene_to_file(TITLE_SCENE),   # PC's "Tiêu đề" ribbon / Esc (user 2026-12-05: no way back)
 		purse, func() -> void: _show_settings(root, menu))
 	var m := MobileKit.MARGIN
 	var top := MobileKit.TOP_H + 28.0
