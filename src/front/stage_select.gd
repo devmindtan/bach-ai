@@ -1118,9 +1118,11 @@ func _build_mobile(root: Control) -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.text = String(md[1])
 		b.add_theme_font_size_override("font_size", 30)
-		var fc := MobileKit.NODE if on else (Color("8a7a8a") if ok else MobileKit.OFF)
-		for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_disabled_color"]:
-			b.add_theme_color_override(c, fc if c == "font_color" or on else MobileKit.GOLD)
+		var fc := MobileKit.NODE if on else (MobileKit.TEXT if ok else MobileKit.OFF)   # locked modes grey (2026-12-05)
+		for c in ["font_color", "font_disabled_color"]:
+			b.add_theme_color_override(c, fc)
+		for c in ["font_hover_color", "font_focus_color", "font_pressed_color"]:
+			b.add_theme_color_override(c, fc if on else MobileKit.GOLD)
 		if not ok:
 			b.disabled = true
 		modes.add_child(b)
