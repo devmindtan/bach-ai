@@ -355,9 +355,9 @@ func _build_mobile(root: Control) -> void:
 	for n: Dictionary in nodes:
 		cols = maxi(cols, int(n.get("col", 0)) + 1)
 		rows = maxi(rows, int(n.get("row", 0)) + 1)
-	var side := minf(96.0, (h - 40.0) / rows - 30.0)   # room under each node for its rank tag
-	var step := Vector2(minf(150.0, (lw - 60 - side) / maxf(1, cols - 1)), minf(140.0, (h - 40 - side - 16) / maxf(1, rows - 1)))
-	var origin := Vector2((lw - (cols - 1) * step.x) * 0.5, 20 + side * 0.5 + 8)
+	var side := minf(96.0, (h - 40.0) / rows - 12.0)   # the rank tag sits right of the node (plan 2026-12-05 A6)
+	var step := Vector2(minf(260.0, (lw - 60 - side - 60) / maxf(1, cols - 1)), minf(140.0, (h - 40 - side - 16) / maxf(1, rows - 1)))
+	var origin := Vector2((lw - (cols - 1) * step.x) * 0.5 - 30, 20 + side * 0.5 + 8)
 	var at := func(n: Dictionary) -> Vector2:
 		return origin + Vector2(float(n.get("col", 0)) * step.x, float(n.get("row", 0)) * step.y)
 	var edges := Control.new()
@@ -399,7 +399,7 @@ func _build_mobile(root: Control) -> void:
 		tag.content_margin_left = 4
 		tag.content_margin_right = 4
 		lv.add_theme_stylebox_override("normal", tag)
-		lv.position = Vector2(s - 40, s - 22)
+		lv.position = Vector2(s + 6, roundf((s - 34) * 0.5))   # beside the node, clear of its icon
 		b.add_child(lv)
 		left.add_child(b)
 	# detail
