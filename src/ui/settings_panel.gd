@@ -65,6 +65,12 @@ static func build(on_back: Callable) -> VBoxContainer:
 
 
 ## The next volume step (audio.json "volume" step, 20 %): 0 → 20 → … → 100 → 0.
+## The settings opened from the run's pause panel: the phone page on a phone (emulator 2026-12-05: the PC list was
+## cut off with no back), the PC list otherwise.
+static func for_run(on_back: Callable, phone := UiMode.mobile()) -> Control:
+	return build_mobile(on_back) if phone else build(on_back)
+
+
 static func next_volume(v: int) -> int:
 	var step := int(GameData.load_json("res://assets/data/audio.json").get("volume", {}).get("step", 20))
 	return 0 if v >= 100 else mini(100, (v / step + 1) * step)

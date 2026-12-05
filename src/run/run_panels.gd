@@ -1138,8 +1138,8 @@ static func pale_icon(tex: Texture2D) -> bool:
 
 
 func show_settings() -> void:
-	var root := _open("")
-	root.add_child(SettingsPanel.build(func() -> void: show_pause()))
+	var root := _open("", not UiMode.mobile())   # the phone page is full screen: no box round it
+	root.add_child(SettingsPanel.for_run(func() -> void: show_pause()))
 
 
 ## Win / lose: time, level, kills, gold; then the damage table (each skill's
