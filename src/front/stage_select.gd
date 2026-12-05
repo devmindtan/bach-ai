@@ -71,6 +71,8 @@ func _ready() -> void:
 
 
 func _draw() -> void:
+	if UiMode.mobile():
+		return   # the phone screen draws in its layer (_build_mobile)
 	Journal.draw_desk(self, get_viewport_rect().size)
 	Journal.draw_book(self, Journal.BOOK)
 
@@ -198,6 +200,9 @@ func _build() -> void:
 	root.size = get_viewport_rect().size
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(root)
+	if UiMode.mobile() and _mode == "campaign":
+		_build_mobile(root)
+		return
 	Journal.back_tab(root, func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE))   # "Trở lại" (web .back-tab)
 	var hint := Journal.ink({"campaign": "← → chọn ải · Q / E đổi vùng · ↑ ↓ chế độ · Tab đổi bộ thẻ · Enter vào trận · Esc về sổ",
 		"trials": "↑ ↓ chọn thử thách · Tab đổi bộ thẻ · Enter vào trận · Esc về sổ", "endless": "Tab đổi bộ thẻ · Enter vào trận · Esc về sổ"}.get(_mode, ""), 15, Journal.PAPER)
@@ -604,7 +609,7 @@ static func stage_monsters(st: Dictionary, monsters: Dictionary) -> Array:
 	return seen
 
 
-func _monster_box(id: String) -> Control:
+func _monster_box(id: String, dark := false) -> Control:
 	var m: Dictionary = _monsters[id]
 	var sprite := String(m.get("sprite", id))
 	if not _sheets.has(sprite):
@@ -615,14 +620,14 @@ func _monster_box(id: String) -> Control:
 	c.clip_contents = true
 	Tip.attach(c, String(m.get("name", id)), "", UiKit.GOLD, "", "Quái vật")
 	c.draw.connect(func() -> void:
-		c.draw_rect(Rect2(Vector2.ZERO, c.size), Journal.SKETCH)   # a sketch box on the page
-		c.draw_rect(Rect2(Vector2.ZERO, c.size), Journal.INK, false, 2.0)
+		c.draw_rect(Rect2(Vector2.ZERO, c.size), MobileKit.NODE if dark else Journal.SKETCH)   # a sketch box on the page
+		c.draw_rect(Rect2(Vector2.ZERO, c.size), MobileKit.CHIP_RIM if dark else Journal.INK, false, 3.0 if dark else 2.0)
 		if sheet == null:
 			return
 		# whole-number scale from the body radius, the body centred in the box
 		var body := SpriteHitbox.body(sheet, Vector2.ZERO, 1.0)
 		var r := body.radius if body != null else 8.0
-		var k := clampf(floorf(18.0 / maxf(r, 1.0)), 1.0, 3.0)
+		var k := clampf(floorf(c.size.x * 0.4 / maxf(r, 1.0)), 1.0, 3.0)
 		var off := body.center * k if body != null else Vector2(0, 8.0 * k)
 		sheet.draw(c, sheet.animation_names()[0], 0.0, c.size * 0.5 + Vector2(0, 6) - off, k))
 	return c
@@ -992,3 +997,164 @@ func _close_detail() -> void:
 	if _detail_layer != null:
 		_detail_layer.queue_free()
 		_detail_layer = null
+
+
+## The phone stage select, direction 1 "Thanh đáy" (design-web screen-mobile-tabbar.html?s=stage, user 2026-12-05):
+## top bar with ◂, region chips, the region's ten stages as big squares, the detail panel with the modes, monsters,
+## rewards and "Vào trận". Endless / trials keep their own pages.
+func _build_mobile(root: Control) -> void:
+	var vp := get_viewport_rect().size
+	var m := MobileKit.MARGIN
+	MobileKit.background(root, vp)
+	var purse: Array = [["coin", str(_slot.gold), "Vàng"], ["gem", str(_slot.gems), "Đá (quay đồ)"]]
+	MobileKit.top_bar(root, vp.x, "Chọn ải", func() -> void: get_tree().change_scene_to_file(LOBBY_SCENE), purse,
+		func() -> void: _mobile_settings(root))
+	var unlocked := _slot.unlocked(_stages.count())
+	var r := _stages.region(_n)
+	var from := int(r.get("from", 1))
+	var to := int(r.get("to", 10))
+	var det_w := 576.0
+	var left_w := vp.x - 2 * m - 28 - det_w
+	# region chips
+	var regs := _stages.regions()
+	var rx := m
+	for rg: Dictionary in regs:
+		var rf := int(rg.get("from", 1))
+		var open := rf <= unlocked
+		var on := rg == r
+		var nb := MobileKit.box(MobileKit.PANEL_IN if on else MobileKit.PANEL, MobileKit.GOLD if on else MobileKit.CHIP_RIM)
+		var name := String(rg.get("name", ""))
+		var w := 56.0 + name.length() * 17.0 + (44.0 if not open else 0.0)
+		var b := MobileKit.button(Rect2(rx, 124, w, 88), nb, MobileKit.box(MobileKit.PANEL_IN, MobileKit.GOLD),
+			func() -> void:
+				if open:
+					_n = rf
+					_rebuild())
+		var h := HBoxContainer.new()
+		h.set_anchors_preset(Control.PRESET_FULL_RECT)
+		h.alignment = BoxContainer.ALIGNMENT_CENTER
+		h.add_theme_constant_override("separation", 8)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if not open:
+			h.add_child(MobileKit.icon("nav_lock", 36))
+		h.add_child(MobileKit.label(name, 34, MobileKit.GOLD if on else (MobileKit.TEXT if open else MobileKit.OFF)))
+		b.add_child(h)
+		root.add_child(b)
+		rx += w + 12
+	# the stage squares
+	var path := MobileKit.panel(root, Rect2(m, 236, left_w, vp.y - 236 - 36))
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.position = Vector2(24, 24)
+	grid.add_theme_constant_override("h_separation", 20)
+	grid.add_theme_constant_override("v_separation", 20)
+	path.add_child(grid)
+	var nw := (left_w - 48 - 4 * 20) / 5.0
+	var nh := (path.size.y - 48 - 20) / 2.0
+	var chosen: Button = null
+	for n in range(from, to + 1):
+		var open := n <= unlocked
+		var on := n == _n
+		var bg := MobileKit.PANEL_IN if open else MobileKit.NODE
+		var nbox := MobileKit.box(bg, MobileKit.GOLD if on else (MobileKit.RIM if open else MobileKit.CHIP_RIM), 6 if on else 4)
+		var b := MobileKit.button(Rect2(0, 0, nw, nh), nbox, MobileKit.box(MobileKit.PANEL_IN, MobileKit.GOLD, 6),
+			func() -> void:
+				_n = n
+				_rebuild())
+		b.custom_minimum_size = Vector2(nw, nh)
+		var col := VBoxContainer.new()
+		col.set_anchors_preset(Control.PRESET_FULL_RECT)
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.add_theme_constant_override("separation", 8)
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ic := MobileKit.icon("nav_stages" if open else "nav_lock", 56)
+		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		if not open:
+			ic.modulate = Color(0.5, 0.5, 0.5)
+		col.add_child(ic)
+		var l := MobileKit.label("Trùm" if _stages.is_boss(n) else "Ải %d" % n, 34, MobileKit.GOLD if open else MobileKit.OFF)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(l)
+		b.add_child(col)
+		grid.add_child(b)
+		if on:
+			chosen = b
+	# detail panel
+	var det := MobileKit.panel(root, Rect2(vp.x - m - det_w, 124, det_w, vp.y - 124 - 36))
+	var iw := det_w - 56
+	var h2 := HBoxContainer.new()
+	h2.position = Vector2(28, 18)
+	h2.add_theme_constant_override("separation", 20)
+	det.add_child(h2)
+	h2.add_child(MobileKit.label(("Trùm · " if _stages.is_boss(_n) else "") + "Ải %d" % _n, 52, MobileKit.GOLD))
+	var first := not _slot.won(_n)
+	var status := "Chưa mở: qua Ải %d trước" % (_n - 1) if _n > unlocked else ("Lần đầu: thưởng đá nhiều hơn" if first else "Đã qua")
+	var stl := MobileKit.label(status, 28, MobileKit.ORANGE)
+	stl.size_flags_vertical = Control.SIZE_SHRINK_END
+	h2.add_child(stl)
+	var col2 := VBoxContainer.new()
+	col2.position = Vector2(28, 92)
+	col2.size = Vector2(iw, 0)
+	col2.add_theme_constant_override("separation", 6)
+	det.add_child(col2)
+	var modes := HBoxContainer.new()
+	modes.add_theme_constant_override("separation", 8)
+	col2.add_child(modes)
+	var opens := {"campaign": true, "endless": _endless.is_open(_slot), "trials": _challenges.mode_open(_slot)}
+	for md in [["campaign", "Thường"], ["endless", "Vô tận"], ["trials", "Thử thách"]]:
+		var on: bool = _mode == md[0]
+		var ok := bool(opens[md[0]])
+		var sb := MobileKit.box(MobileKit.RIM if on else Color(0, 0, 0, 0), MobileKit.GOLD if on else MobileKit.CHIP_RIM, 3)
+		var b := MobileKit.button(Rect2(), sb, MobileKit.box(MobileKit.PANEL_IN, MobileKit.GOLD, 3), func() -> void:
+			if ok:
+				_mode = String(md[0])
+				_rebuild())
+		b.custom_minimum_size = Vector2(0, 72)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.text = String(md[1])
+		b.add_theme_font_size_override("font_size", 30)
+		var fc := MobileKit.NODE if on else (Color("8a7a8a") if ok else MobileKit.OFF)
+		for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_disabled_color"]:
+			b.add_theme_color_override(c, fc if c == "font_color" or on else MobileKit.GOLD)
+		if not ok:
+			b.disabled = true
+		modes.add_child(b)
+	var foes := HBoxContainer.new()
+	foes.add_theme_constant_override("separation", 8)
+	col2.add_child(foes)
+	var st := _stages.load_stage(_n)
+	for id: String in stage_monsters(st, _monsters).slice(0, 6):
+		var bx := _monster_box(id, true)
+		bx.custom_minimum_size = Vector2(72, 72)
+		foes.add_child(bx)
+	var dur := int(st.get("duration", 300))
+	var rw_first := _stages.rewards(_n, true)
+	var rw_again := _stages.rewards(_n, false)
+	for row in [["Thời gian", "%02d:%02d" % [dur / 60, dur % 60]], ["Vàng khi thắng", str(int(rw_first["gold"]))],
+			["Đá", str(int(rw_first["gems"] if first else rw_again["gems"]))]]:
+		var rr := HBoxContainer.new()
+		rr.custom_minimum_size = Vector2(0, 40)
+		var k := MobileKit.label(String(row[0]), 30)
+		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rr.add_child(k)
+		rr.add_child(MobileKit.label(String(row[1]), 30, MobileKit.GOLD))
+		col2.add_child(rr)
+		var rule := ColorRect.new()
+		rule.color = MobileKit.CHIP_RIM
+		rule.custom_minimum_size = Vector2(0, 2)
+		col2.add_child(rule)
+	var go := MobileKit.go_button(det, Rect2(24, det.size.y - 24 - 112, det_w - 48, 112), "Vào trận ▸", _start, 52)
+	go.disabled = _n > unlocked
+	if not go.disabled:
+		go.call_deferred("grab_focus")
+	elif chosen != null:
+		chosen.call_deferred("grab_focus")
+
+
+## The shared settings page over the phone screen; closing it rebuilds the page.
+func _mobile_settings(root: Control) -> void:
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(center)
+	UiKit.dim(center)
+	center.add_child(SettingsPanel.build_journal(func() -> void: center.queue_free()))
