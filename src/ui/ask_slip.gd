@@ -22,6 +22,7 @@ func setup(key: String, title: String, text: String, cost: String, yes: String, 
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
 	dim.color = Color(0.043, 0.031, 0.063, 0.66)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)   # the whole view: a phone view is wider than 1280 (2026-12-05)
 	dim.size = size
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
@@ -33,21 +34,32 @@ func setup(key: String, title: String, text: String, cost: String, yes: String, 
 	sb.set_content_margin_all(28)
 	sb.shadow_color = Color(0, 0, 0, 0.5)
 	sb.shadow_offset = Vector2(0, 8)
+	var phone: bool = UiMode.mobile()   # Thanh đáy on phones: the dark panel, big text and buttons (2026-12-05)
+	var w: int = 760 if phone else W
+	if phone:
+		sb = MobileKit.box(MobileKit.PANEL, MobileKit.GOLD, 4)
+		sb.set_content_margin_all(32)
 	p.add_theme_stylebox_override("panel", sb)
-	p.custom_minimum_size = Vector2(W, 0)
+	p.custom_minimum_size = Vector2(w, 0)
 	add_child(p)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
+	v.add_theme_constant_override("separation", 14 if phone else 8)
 	p.add_child(v)
-	v.add_child(Journal.ink(title, 30, Journal.INK_RED))
-	var t := Journal.ink(text, 20)
+	v.add_child(MobileKit.label(title, 44, MobileKit.GOLD) if phone else Journal.ink(title, 30, Journal.INK_RED))
+	var t: Label = MobileKit.label(text, 30) if phone else Journal.ink(text, 20)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t.custom_minimum_size.x = W - 56
+	t.custom_minimum_size.x = w - (64 if phone else 56)
 	v.add_child(t)
 	if cost != "":
-		v.add_child(Journal.ink(cost, 18, Journal.INK_SOFT))
+		var cl: Label = MobileKit.label(cost, 26, MobileKit.ORANGE) if phone else Journal.ink(cost, 18, Journal.INK_SOFT)
+		cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cl.custom_minimum_size.x = t.custom_minimum_size.x
+		v.add_child(cl)
 	if key != "":
-		_box = Journal.ink("", 18)
+		_box = MobileKit.label("", 28, MobileKit.SOFT) if phone else Journal.ink("", 18)
+		if phone:
+			_box.custom_minimum_size.y = 64
+			_box.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_box.mouse_filter = Control.MOUSE_FILTER_STOP   # a click ticks it too (user 2026-11-28)
 		_box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		_box.gui_input.connect(func(e: InputEvent) -> void:
@@ -86,6 +98,14 @@ func setup(key: String, title: String, text: String, cost: String, yes: String, 
 func _button(text: String, red: bool) -> Button:
 	var b := Button.new()
 	b.text = UiMode.strip_keys(text)
+	if UiMode.mobile():
+		var mb: Button = MobileKit.action(b.text, func() -> void: pass, 88, 34) if not red else MobileKit.go_button(Control.new(), Rect2(0, 0, 0, 88), b.text, func() -> void: pass, 34)
+		mb.custom_minimum_size = Vector2(200, 88)
+		if mb.get_parent() != null:
+			mb.get_parent().remove_child(mb)
+		mb.focus_neighbor_left = NodePath()
+		b.free()
+		return mb
 	b.add_theme_font_size_override("font_size", 22)
 	for st in ["normal", "hover", "focus", "pressed"]:
 		var s := StyleBoxFlat.new()
@@ -109,7 +129,7 @@ func _toggle_skip() -> void:
 
 
 func _paint_box() -> void:
-	_box.text = ("[✓]" if _skip else "[  ]") + "  Không hỏi lại (Space)"
+	_box.text = UiMode.strip_keys(("[✓]" if _skip else "[  ]") + "  Không hỏi lại (Space)")
 
 
 func _input(event: InputEvent) -> void:

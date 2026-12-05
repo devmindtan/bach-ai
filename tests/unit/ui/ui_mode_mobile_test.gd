@@ -33,6 +33,7 @@ func test_key_hints_are_stripped_on_phones() -> void:
 		["Thôi (Esc)", "Thôi"],
 		["Quay lại chọn thẻ (Tab)", "Quay lại chọn thẻ"],
 		["Nhận (Enter)", "Nhận"],
+		["[  ]  Không hỏi lại (Space)", "[  ]  Không hỏi lại"],
 		["↑ ↓ chọn · Enter nhận · Esc về sổ", ""],
 		["D / Esc đóng", ""],
 		["tự cuộn · ↑ ↓ cuộn nhanh · Esc về tiêu đề", ""],

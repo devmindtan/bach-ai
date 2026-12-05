@@ -48,7 +48,7 @@ static func strip_keys(text: String, phone := mobile()) -> String:
 	if not phone or text == "":
 		return text
 	if _key_re == null:
-		_key_re = RegEx.create_from_string("\\s*\\((?:Esc|Enter|Tab|[A-Z]|[A-Z] / [A-Z]|LB|RB|Start|Select)\\)")
+		_key_re = RegEx.create_from_string("\\s*\\((?:Esc|Enter|Tab|Space|[A-Z]|[A-Z] / [A-Z]|LB|RB|Start|Select)\\)")
 		_line_re = RegEx.create_from_string("(?:← →|↑ ↓|←↑↓→|\\bEsc\\b|\\bEnter\\b|\\bTab\\b|^[A-Z] / )")
 	var out := _key_re.sub(text, "", true)
 	if _line_re.search(out) != null:
