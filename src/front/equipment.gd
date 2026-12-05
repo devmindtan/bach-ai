@@ -975,7 +975,7 @@ func _build_mobile(root: Control) -> void:
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pic.draw.connect(func() -> void:
 		if _hero != null:
-			_hero.draw(pic, "idle", _t, Vector2(pic.size.x * 0.5, pic.size.y * 0.62), FrontArt.scale_of(_hero, 4.0)))
+			_hero.draw(pic, "idle", _t, Vector2(pic.size.x * 0.5, pic.size.y * 0.86), FrontArt.scale_of(_hero, 6.0)))   # as big as the 168 px between the slots allows, low in the free lower half (plan 2026-12-05 A8)
 	left.add_child(pic)
 	_m_pic = pic
 	# the bag of the chosen slot
