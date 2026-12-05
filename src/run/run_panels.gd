@@ -150,6 +150,12 @@ func show_level_up(ids: Array[String], title := "Lên cấp! Chọn một") -> v
 	_reshow = func() -> void: show_level_up(ids, title)
 	if ids != _flipped:
 		banish_mode = false   # a new hand: Loại is not armed
+		_flipped = ids.duplicate() if UiMode.mobile() else _flipped
+	if UiMode.mobile():   # phone: design-web mobile-levelup direction 3 (user 2026-12-05)
+		hide_all()
+		_palette(true)
+		LevelUpMobile.show(self, ids, title)
+		return
 	var root := _open(title, false, true)
 	_view_buttons(root)
 	if title.begins_with("Lên cấp") and run.rarity != null:   # this level's card odds (user 2026-11-21)
