@@ -238,8 +238,9 @@ func _build() -> void:
 	_menu.add_child(sub)
 
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 40)
-	row.position = Vector2(72, 500)
+	var phone := UiMode.mobile()   # a phone: bigger words and touch rows (specs/mobile.md: text >= 26, touch >= 96)
+	row.add_theme_constant_override("separation", 28 if phone else 40)
+	row.position = Vector2(72, 470 if phone else 500)
 	_menu.add_child(row)
 	var slot := Prefs.current().active_slot
 	var items: Array = []
@@ -250,7 +251,8 @@ func _build() -> void:
 	items.append(["Chọn nhân vật", "", func() -> void: get_tree().change_scene_to_file(CHARACTERS_SCENE)])
 	items.append(["Cài đặt", "", func() -> void: _show_settings()])
 	items.append(["Ghi công", "", func() -> void: get_tree().change_scene_to_file(CREDITS_SCENE)])
-	items.append(["Thoát", "", func() -> void: get_tree().quit()])
+	if not phone:   # Android leaves with its own back / home button
+		items.append(["Thoát", "", func() -> void: get_tree().quit()])
 	var buttons: Array[Button] = []
 	for it: Array in items:
 		var b := _item(String(it[0]), String(it[1]), it[2])
@@ -261,10 +263,10 @@ func _build() -> void:
 		buttons[k].focus_neighbor_left = buttons[(k + buttons.size() - 1) % buttons.size()].get_path()
 	buttons[0].call_deferred("grab_focus")
 
-	var version := UiKit.label("Phiên bản " + String(ProjectSettings.get_setting("application/config/version", "")), 15, Color("a07868"))
+	var version := UiKit.label("Phiên bản " + String(ProjectSettings.get_setting("application/config/version", "")), 26 if phone else 15, Color("a07868"))
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	version.position = Vector2(minf(root.size.x, 1280.0) - 330, root.size.y - 34)
-	version.size = Vector2(300, 22)
+	version.position = Vector2(minf(root.size.x, 1280.0) - 330, root.size.y - (48 if phone else 34))
+	version.size = Vector2(300, 30 if phone else 22)
 	_menu.add_child(version)
 	var hint := UiKit.label("← → chọn  ·  Enter xác nhận", 15, Color("a07868"))
 	hint.position = Vector2(72, root.size.y - 34)
@@ -277,7 +279,10 @@ func _item(title: String, line: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = title
 	b.focus_mode = Control.FOCUS_ALL
-	b.add_theme_font_size_override("font_size", 30)
+	var phone := UiMode.mobile()
+	b.add_theme_font_size_override("font_size", 40 if phone else 30)
+	if phone:
+		b.custom_minimum_size = Vector2(0, 96)
 	var plain := StyleBoxEmpty.new()
 	var on := StyleBoxFlat.new()
 	on.bg_color = Color(0, 0, 0, 0)
@@ -293,8 +298,8 @@ func _item(title: String, line: String, cb: Callable) -> Button:
 	b.pressed.connect(cb)
 	b.mouse_entered.connect(func() -> void: b.grab_focus())
 	if line != "":
-		var l := UiKit.label(line, 15, Color("e0b890"))
-		l.position = Vector2(2, 50)
+		var l := UiKit.label(line, 26 if phone else 15, Color("e0b890"))
+		l.position = Vector2(2, 92 if phone else 50)
 		b.add_child(l)
 	return b
 
