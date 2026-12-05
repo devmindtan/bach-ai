@@ -246,9 +246,13 @@ static func _options() -> Array:
 static func build_mobile(on_back: Callable) -> Control:
 	var vp: Vector2 = (Engine.get_main_loop() as SceneTree).root.get_visible_rect().size
 	var root := Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.custom_minimum_size = vp
+	root.size = vp
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	# the whole view whatever the host: a screen that is not full_width() (the title) shifts its layer right by
+	# GameSettings.menu_off, which pushed the page's right column off a phone (emulator 2026-12-05)
+	root.top_level = true
+	root.tree_entered.connect(func() -> void: root.position = Vector2(-GameSettings.menu_off, 0))
 	MobileKit.background(root, vp)
 	MobileKit.top_bar(root, vp.x, "Cài đặt", on_back, [], Callable())
 	var o3 := _options()
