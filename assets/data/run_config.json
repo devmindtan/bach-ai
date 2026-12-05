@@ -122,7 +122,16 @@
     "hp_bar_time": 2.0
   },
   "events": {
-    "roll": {"count": [3, 4], "from": 45, "to": 260, "gap": 35, "_doc": "each run draws count distinct kinds from the region pool (stages.json regions[].events) at random whole seconds in [from, to], gap s apart (user 2026-12-05)"},
+    "roll": {
+      "count": [
+        3,
+        4
+      ],
+      "from": 45,
+      "to": 260,
+      "gap": 35,
+      "_doc": "each run draws count distinct kinds from the region pool (stages.json regions[].events) at random whole seconds in [from, to], gap s apart (user 2026-12-05)"
+    },
     "_doc": "6B events (design/events.md). ring = Vòng thử thách: opens `distance` px from the player at the region's event times (stages.json regions[].events), radius px, need = seconds inside to complete, limit = seconds before it fails, gold = coins dropped with the chest. meteor = Mưa thiên thạch: for duration s a mark every interval s within spread px of the player, lands warn s later (radius px), at most max_marks at once; hits the player for player_damage (armor applies) and monsters for monster_damage. gold_chest = Rương vàng: chance a dropped chest is gold; opening gives picks card picks in a row, gold coins, a sure item, and counts_as chests for Mảnh thẻ. source_names / source_icons: name (starting \"Sự kiện:\", so it is not mistaken for a skill) and icon of each event damage source in the end-of-run table. collect = Thu thập sao: count stars within spread px, pick each within pick px, all before limit s. hunt = Săn tinh anh: the region's elite (marked) appears distance px away, kill it before limit s. min_stage: region events (every kind) start at this stage, earlier stages are quiet (user 2026-11-21; --event still forces one). tornado / root_snare (replaced falling_trees 2026-11-23) / poison_tide: each region's own event, numbers in design/region-events-plan.md §4. enabled: false switches an event off (its region times are skipped; --event still forces it). (Mưa thiên thạch was removed 2026-11-21: every region has its own event.) Rewards: a chest + gold coins (user 2026-11-21: challenges easier and more varied; ring radius 110 / need 5 / limit 40).",
     "ring": {
       "distance": 220.0,
@@ -452,5 +461,10 @@
     "ring": 44.0,
     "call": "Một rương báu có quái canh!",
     "open_call": "Rương đã mở!"
+  },
+  "mobile": {
+    "_doc": "Phone interface (UiMode.mobile: a phone or --mobile-ui). camera_zoom: the run camera closer by this (user 2026-12-05: 'gameplay cần gần hơn'; hero ~8 mm on a 6\" phone); hud_scale: the in-run HUD drawn this much bigger (text >= 2.2 mm). design-web specs/mobile.md, direction 1.",
+    "camera_zoom": 1.5,
+    "hud_scale": 1.5
   }
 }

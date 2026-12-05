@@ -39,8 +39,11 @@ func _ready() -> void:
 
 
 func _fit() -> void:
+	# a phone draws the whole HUD bigger: laid out on a smaller rect, then scaled up to the screen (run_config "mobile")
+	var k := UiMode.hud_scale()
+	scale = Vector2.ONE * k
 	position = Vector2.ZERO
-	size = get_viewport_rect().size
+	size = get_viewport_rect().size / k
 	if _gear != null:
 		_gear.position = Vector2(size.x - 52, 20)
 

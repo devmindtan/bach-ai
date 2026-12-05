@@ -586,6 +586,7 @@ func _ready() -> void:
 	hp = float(stats.get("max_hp", 100.0))
 
 	_camera = Camera2D.new()
+	_camera.zoom = Vector2.ONE * UiMode.camera_zoom()   # a phone sees the field closer (run_config "mobile")
 	add_child(_camera)
 	_camera.make_current()
 	var layer := CanvasLayer.new()
