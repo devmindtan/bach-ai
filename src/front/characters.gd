@@ -181,12 +181,39 @@ func _row_button(on: bool) -> Button:
 
 
 ## A character in the left page: hero, name, class and highest stage.
+## Opens notebook [param s] like "Dùng sổ này": makes it the active one and goes to the lobby.
+func _use_slot(s: Slot) -> void:
+	if s == null:
+		return
+	var prefs := Prefs.current()
+	if prefs.is_fixed():
+		prefs.active_slot = s
+	else:
+		prefs.select_slot(s.id)
+	get_tree().change_scene_to_file(LOBBY_SCENE)
+
+
+## True for a left double click; a phone's double tap comes in as one (mouse emulated from touch).
+static func is_double(ev: InputEvent) -> bool:
+	var m := ev as InputEventMouseButton
+	return m != null and m.pressed and m.double_click and m.button_index == MOUSE_BUTTON_LEFT
+
+
+## A double click / tap on a notebook row opens it (user 2026-12-05); one click still only picks the row.
+func _open_on_double(b: Button, s: Slot) -> void:
+	b.gui_input.connect(func(ev: InputEvent) -> void:
+		if is_double(ev):
+			b.accept_event()
+			_use_slot.call_deferred(s))
+
+
 func _slot_row(e: Dictionary) -> Button:
 	var id := String(e["id"])
 	var s: Slot = e["slot"]
 	var on := id == _chosen
 	var b := _row_button(on)
 	b.custom_minimum_size = Vector2(0, 80)
+	_open_on_double(b, s)
 	b.focus_entered.connect(func() -> void:
 		if _chosen != id:
 			_chosen = id
@@ -340,12 +367,7 @@ func _slot_page(v: VBoxContainer, root: Control, r: Rect2, s: Slot) -> void:
 	# actions: the seal (main) at the page's bottom right, two ink words beside it
 	var play := Journal.seal("Dùng sổ này ▶", Vector2(240, 62), 26)
 	play.position = r.end - Vector2(240, 62)
-	play.pressed.connect(func() -> void:
-		if prefs.is_fixed():
-			prefs.active_slot = s
-		else:
-			prefs.select_slot(s.id)
-		get_tree().change_scene_to_file(LOBBY_SCENE))
+	play.pressed.connect(func() -> void: _use_slot(s))
 	root.add_child(play)
 	var rename := _ink_button("Đổi tên")
 	rename.position = Vector2(r.position.x, r.end.y - 50)
@@ -539,6 +561,7 @@ func _build_mobile(root: Control) -> void:
 				_chosen = id
 				_rebuild())
 		b.custom_minimum_size = Vector2(lw - 54, 112)
+		_open_on_double(b, s)
 		if s == null:
 			var bad := MobileKit.label("Không đọc được", 30, Color("ff7a6a"))
 			bad.position = Vector2(20, 36)
@@ -662,12 +685,7 @@ func _m_slot(p: Control, w: float, h: float, s: Slot) -> void:
 	del.position = Vector2(236, by + 12)
 	del.size = Vector2(200, 88)
 	p.add_child(del)
-	var play := MobileKit.go_button(p, Rect2(w - 24 - 380, by, 380, 112), "Dùng sổ này ▸", func() -> void:
-		if prefs.is_fixed():
-			prefs.active_slot = s
-		else:
-			prefs.select_slot(s.id)
-		get_tree().change_scene_to_file(LOBBY_SCENE), 44)
+	var play := MobileKit.go_button(p, Rect2(w - 24 - 380, by, 380, 112), "Dùng sổ này ▸", func() -> void: _use_slot(s), 44)
 	play.call_deferred("grab_focus")
 
 
