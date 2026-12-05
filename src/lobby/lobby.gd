@@ -98,7 +98,8 @@ func _process(delta: float) -> void:
 ## appendix); two ribbons on the edge are Cài đặt, Tiêu đề.
 const BOOK := Journal.BOOK
 const RUN := preload("res://src/run/run.gd")   # armor_mul: what armour takes off a hit
-const PORTRAIT := Rect2(130, 170, 220, 220)
+const PAGE_PAD := 40.0   # the left page's text edge from the book's edge: title, portrait, notes, purse (user 2026-12-05)
+const PORTRAIT := Rect2(BOOK.position.x + PAGE_PAD, 170, 220, 220)
 
 
 func _draw() -> void:
@@ -143,7 +144,7 @@ func _build_ui() -> void:
 	menu.size = vp
 	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(menu)
-	var lx := BOOK.position.x + 40.0
+	var lx := BOOK.position.x + PAGE_PAD
 	var rx := BOOK.position.x + BOOK.size.x * 0.5 + 36.0
 	var page_w := BOOK.size.x * 0.5 - 80.0
 
@@ -175,8 +176,8 @@ func _build_ui() -> void:
 	menu.add_child(more)
 	var notes := VBoxContainer.new()
 	notes.add_theme_constant_override("separation", 2)
-	notes.position = Vector2(lx + 20, PORTRAIT.end.y + 36)   # long passives (mage) ran into the purse rule (2026-11-27)
-	notes.custom_minimum_size = Vector2(BOOK.size.x * 0.5 - 100, 0)
+	notes.position = Vector2(lx, PORTRAIT.end.y + 36)   # long passives (mage) ran into the purse rule (2026-11-27)
+	notes.custom_minimum_size = Vector2(BOOK.size.x * 0.5 - 80, 0)
 	menu.add_child(notes)
 	var pv: Dictionary = _class.get("passive", {})
 	if not pv.is_empty():
@@ -189,14 +190,14 @@ func _build_ui() -> void:
 	if slot_now != null:   # the purse: every resource the character holds (user 2026-11-26)
 		var rule := ColorRect.new()
 		rule.color = Journal.INK
-		rule.position = Vector2(lx + 20, BOOK.end.y - 84)
-		rule.size = Vector2(BOOK.size.x * 0.5 - 100, 3)
+		rule.position = Vector2(lx, BOOK.end.y - 84)
+		rule.size = Vector2(BOOK.size.x * 0.5 - 80, 3)
 		menu.add_child(rule)
 		var purse := GridContainer.new()
 		purse.columns = 3
 		purse.add_theme_constant_override("h_separation", 22)
 		purse.add_theme_constant_override("v_separation", 0)
-		purse.position = Vector2(lx + 20, BOOK.end.y - 76)
+		purse.position = Vector2(lx, BOOK.end.y - 76)
 		menu.add_child(purse)
 		for it in [["coin", "%d vàng" % slot_now.gold, "Vàng"], ["gem", "%d đá" % slot_now.gems, "Đá (quay đồ)"],
 				["essence", "%d Tinh hoa" % slot_now.essence, "Tinh hoa: học Cây kỹ năng"],
