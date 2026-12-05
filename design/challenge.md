@@ -28,3 +28,16 @@ Dữ liệu: `assets/data/challenges.json`. Màn: chế độ "Thử thách" ở
 - Màn chọn ải: chế độ "Thử thách" mở (khoá kèm điều kiện khi chưa đủ); lưới là các thẻ thử thách: tên, dựa trên ải,
   luật, phần thưởng, số lần đã thắng.
 - Màn kết quả: "Tẩy Tủy Đan +1".
+
+## Thử thách thêm (kế hoạch E3, 2026-12-05)
+
+Chỉ dùng luật có sẵn (`rate_mul`, `every`, `hp_mul`, `win_on_boss`), không code mới:
+
+| id | Tên | Mở | Ải gốc | Luật |
+|---|---|---|---|---|
+| spore_bloom | Mùa nấm nở | 12 | 12 | nấm x3, mỗi 40 s 30 nấm |
+| wolf_hunt | Bầy sói săn đêm | 18 | 18 | sói x2, mỗi 25 s đàn 20 sói, máu quái x1.2 |
+| bog_siege | Đầm lầy vây hãm | 25 | 25 | chằng tinh + cóc x2, mỗi 30 s 2 cóc tinh anh, trụ hết giờ |
+
+Sương mù (tầm nhìn) và Triều độc lan cần code mới: để sau, chỉ làm khi người dùng muốn.
+Danh sách thử thách trên trang trái cuộn được (6 thẻ dài hơn trang).

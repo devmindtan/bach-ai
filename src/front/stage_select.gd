@@ -719,9 +719,20 @@ func _build_trials(root: Control) -> void:
 	sub.custom_minimum_size = Vector2(LEFT_PAGE.size.x, 0)
 	col.add_child(sub)
 	var chosen: Button = null
+	# six challenges ran past the page (plan E3, 2026-12-05): the cards scroll, the focused one stays in view
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	col.add_child(scroll)
+	var cards := VBoxContainer.new()
+	cards.add_theme_constant_override("separation", 8)
+	cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(cards)
 	for id in _challenges.ids():
 		var card := _challenge_card(id)
-		col.add_child(card)
+		card.custom_minimum_size.x = LEFT_PAGE.size.x - 18   # room for the scroll bar
+		cards.add_child(card)
 		if id == _ch:
 			chosen = card
 	Journal.restyle(col)

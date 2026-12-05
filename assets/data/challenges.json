@@ -38,6 +38,23 @@
       ]
     },
     {
+      "id": "spore_bloom",
+      "name": "Mùa nấm nở",
+      "desc": "Nấm bắn đông gấp ba, mỗi 40 giây một rừng nấm 30 cây mọc quanh.",
+      "unlock": 12,
+      "base": 12,
+      "duration": 180.0,
+      "rate_mul": {
+        "spore": 3.0
+      },
+      "every": {
+        "monster": "spore",
+        "every": 40.0,
+        "from": 40.0,
+        "burst": 30
+      }
+    },
+    {
       "id": "elite_gather",
       "name": "Hội tinh anh",
       "desc": "Mỗi 20 giây ba quái tinh anh kéo tới.",
@@ -49,6 +66,24 @@
         "every": 20.0,
         "from": 20.0,
         "burst": 3
+      }
+    },
+    {
+      "id": "wolf_hunt",
+      "name": "Bầy sói săn đêm",
+      "desc": "Sói kéo tới theo đàn 20 con mỗi 25 giây; quái trâu hơn.",
+      "unlock": 18,
+      "base": 18,
+      "duration": 200.0,
+      "hp_mul": 1.2,
+      "rate_mul": {
+        "wolf": 2.0
+      },
+      "every": {
+        "monster": "wolf",
+        "every": 25.0,
+        "from": 25.0,
+        "burst": 20
       }
     },
     {
@@ -79,6 +114,26 @@
           "announce": "Vua Thạch Nhầy đang tới!"
         }
       ]
+    },
+    {
+      "id": "bog_siege",
+      "name": "Đầm lầy vây hãm",
+      "desc": "Chằng tinh và cóc độc vây kín; mỗi 30 giây hai cóc tinh anh. Trụ tới hết giờ.",
+      "unlock": 25,
+      "base": 25,
+      "duration": 210.0,
+      "hp_mul": 1.15,
+      "rate_mul": {
+        "bog_spirit": 2.0,
+        "toad": 2.0
+      },
+      "win_on_boss": false,
+      "every": {
+        "monster": "toad@elite",
+        "every": 30.0,
+        "from": 30.0,
+        "burst": 2
+      }
     }
   ],
   "music": "challenge"
