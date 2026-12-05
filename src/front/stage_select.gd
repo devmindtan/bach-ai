@@ -45,7 +45,7 @@ func _ready() -> void:
 		return
 	_run_cfg = GameData.load_json("res://assets/data/run_config.json")
 	_species = GameData.load_json("res://assets/data/species.json")
-	_n = clampi(prefs.stage_target, 1, _slot.unlocked(_stages.count()))
+	_n = entry_stage(prefs.stage_target, _slot.unlocked(_stages.count()))
 	_challenges = Challenges.load_default()
 	_endless = Endless.load_default()
 	if prefs.endless_target and _endless.is_open(_slot):
@@ -71,6 +71,11 @@ func _ready() -> void:
 
 
 ## True when this screen lays itself out over the whole phone width (the phone campaign page).
+## The stage the page opens on: the newest open one (user 2026-12-05), whatever was played last.
+static func entry_stage(_last: int, unlocked: int) -> int:
+	return maxi(1, unlocked)
+
+
 func full_width() -> bool:
 	return UiMode.mobile()
 
@@ -1170,7 +1175,7 @@ func _m_detail(root: Control, det_w: float, unlocked: int, chosen: Button) -> vo
 	det.add_child(h2)
 	var first := not _slot.won(_n)
 	var title := ("Trùm · " if _stages.is_boss(_n) else "") + "Ải %d" % _n
-	var status := "Chưa mở: qua Ải %d trước" % (_n - 1) if _n > unlocked else ("Lần đầu: thưởng đá nhiều hơn" if first else "Đã qua")
+	var status := "Chưa mở" if _n > unlocked else ("Lần đầu: thêm đá" if first else "Đã qua")   # fits beside the title (2026-12-05)
 	if _mode == "endless":
 		var eb := _endless.base_stage(_slot.best, _stages)
 		title = "Vô tận"
