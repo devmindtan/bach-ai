@@ -95,7 +95,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	queue_redraw()
+	if _idle != null:
+		_idle.queue_redraw()   # only the hero moves; the desk and the book stay drawn (gamekit perf 2026-12-05)
 	if _mobile_pic != null:
 		_mobile_pic.queue_redraw()
 
@@ -115,8 +116,20 @@ func _draw() -> void:
 	Journal.draw_desk(self, get_viewport_rect().size)
 	Journal.draw_book(self, BOOK)
 	Journal.draw_sketch(self, PORTRAIT)
-	if _hero != null:
-		_hero.draw(self, "idle", _t, PORTRAIT.position + Vector2(PORTRAIT.size.x * 0.5, PORTRAIT.size.y - 26), FrontArt.scale_of(_hero, 4.0))
+	if _idle == null:
+		_idle = Node2D.new()
+		_idle.draw.connect(_draw_idle)
+		add_child.call_deferred(_idle)
+		get_viewport().size_changed.connect(queue_redraw)   # the desk fills the view
+
+
+## The hero's idle loop on the portrait, on its own child so only it redraws each frame.
+var _idle: Node2D
+
+
+func _draw_idle() -> void:
+	if _hero != null and not UiMode.mobile():
+		_hero.draw(_idle, "idle", _t, PORTRAIT.position + Vector2(PORTRAIT.size.x * 0.5, PORTRAIT.size.y - 26), FrontArt.scale_of(_hero, 4.0))
 
 
 var _desc: Label
