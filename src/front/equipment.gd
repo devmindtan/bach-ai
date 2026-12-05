@@ -932,6 +932,19 @@ func _unlock_lines(v: VBoxContainer, d: Dictionary, id: String) -> void:
 ## The phone equipment screen ("Thanh đáy", specs/mobile.md, user 2026-12-05 "hoàn thiện tất cả"): the hero with
 ## its slots (tap one: the bag shows that slot), the bag of that slot, the chosen item with what it changes, Cường hoá
 ## (one level a tap, its gold on the button) and Mặc / Bỏ ra. Same data and actions as the journal.
+## The icon an empty [param slot] shows faintly on the phone page (plan 2026-12-05 A8): the class's common item of
+## that slot (the first by id when there are several), so the hint is drawn in the game's own gear set.
+static func slot_hint_icon(defs: Dictionary, cls: String, slot: String) -> String:
+	var ids := defs.keys()
+	ids.sort()
+	for id: Variant in ids:
+		var d: Variant = defs[id]
+		if d is Dictionary and String(d.get("slot", "")) == slot and String(d.get("class", cls)) == cls \
+				and String(d.get("rarity", "")) == "common":
+			return String(d.get("icon", id))
+	return ""
+
+
 func _build_mobile(root: Control) -> void:
 	var vp := get_viewport_rect().size
 	var m := MobileKit.MARGIN
@@ -960,6 +973,13 @@ func _build_mobile(root: Control) -> void:
 			_filter = slot
 			_view = _default_view()
 			_rebuild(), slot == _sel)
+		if item == "":   # empty: a faint icon of what goes here, not a bare box
+			var hint := UiKit.icon(slot_hint_icon(_prof.defs, _cls, slot), cs * 0.75)
+			hint.position = (Vector2(cs, cs) - hint.custom_minimum_size) * 0.5
+			hint.size = hint.custom_minimum_size
+			hint.modulate = Color(1, 1, 1, 0.22)
+			hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			c.add_child(hint)
 		var col := k / per
 		c.position = Vector2(20 + col * (lw - 40 - cs), 20 + (k % per) * step)
 		c.size = Vector2(cs, cs)
