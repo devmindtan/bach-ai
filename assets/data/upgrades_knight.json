@@ -494,6 +494,7 @@
         "spin": 3.0,
         "beat": 0.5,
         "spin_frames": [2, 11],
+        "sfx": "sword_spin",
         "knockback": 160.0,
         "desc": "Mỗi 4,6 giây: một vòng kiếm xoay quanh người 3 giây, mỗi 0,5 giây gây 60% sát thương."
       },

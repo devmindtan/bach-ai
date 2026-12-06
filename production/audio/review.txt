@@ -49,6 +49,14 @@ sfx/sweep_slash	0.388s	peak 0.6	rms 0.096
 sfx/great_sword	1.011s	peak 0.7	rms 0.09
 sfx/roar_cone	1.234s	peak 0.65	rms 0.13
 sfx/heal	1.12s	peak 0.45	rms 0.108
+sfx/rune	1.035s	peak 0.6	rms 0.135
+sfx/revive	1.84s	peak 0.8	rms 0.144
+sfx/burn_aura	0.636s	peak 0.5	rms 0.074
+sfx/enemy_shot	0.111s	peak 0.4	rms 0.105
+sfx/sword_spin	1.091s	peak 0.65	rms 0.049
+sfx/sword_beat	0.227s	peak 0.45	rms 0.083
+sfx/equip	0.495s	peak 0.6	rms 0.099
+sfx/unequip	0.427s	peak 0.5	rms 0.058
 music/menu	22.857s	peak 0.6	rms 0.116
 music/run	14.545s	peak 0.6	rms 0.109
 music/boss	12.8s	peak 0.62	rms 0.13

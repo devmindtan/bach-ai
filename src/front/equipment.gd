@@ -732,10 +732,11 @@ func _detail(root: Control) -> void:
 	act.pressed.connect(func() -> void:
 		if is_worn:
 			_prof.unequip(_cls, _sel)
+			Sfx.play("unequip")
 			_note_worn(_view, false)
 		else:
 			_prof.equip(_cls, _view)
-			Sfx.play("buy")
+			Sfx.play("equip")
 			_note_worn(_view, true)
 		prefs.save_profile()
 		_rebuild())
@@ -1093,10 +1094,11 @@ func _build_mobile(root: Control) -> void:
 	var go := MobileKit.go_button(right, Rect2(24, h - 24 - 96, rw - 48, 96), "Bỏ ra" if is_worn else "Mặc ▸", func() -> void:
 		if is_worn:
 			_prof.unequip(_cls, _sel)
+			Sfx.play("unequip")
 			_note_worn(_view, false)
 		else:
 			_prof.equip(_cls, _view)
-			Sfx.play("buy")
+			Sfx.play("equip")
 			_note_worn(_view, true)
 		prefs.save_profile()
 		_rebuild(), 44)

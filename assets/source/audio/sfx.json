@@ -1070,5 +1070,142 @@
       "size": 0.6
     },
     "drive": 2.0
+  },
+  "revive": {
+    "volume": 0.8,
+    "layers": [
+      {
+        "sample": "r_spell_01",
+        "pitch": 0.8
+      },
+      {
+        "sample": "r_metal_02",
+        "pitch": 1.2,
+        "delay": 0.1,
+        "gain": 0.5
+      },
+      {
+        "wave": "triangle",
+        "freq": 392,
+        "arp": [
+          [
+            0.12,
+            1.26
+          ],
+          [
+            0.24,
+            1.19
+          ],
+          [
+            0.36,
+            1.33
+          ]
+        ],
+        "attack": 0.01,
+        "sustain": 0.5,
+        "decay": 0.6,
+        "gain": 0.35
+      }
+    ],
+    "reverb": {
+      "mix": 0.35,
+      "size": 0.8
+    }
+  },
+  "burn_aura": {
+    "volume": 0.5,
+    "layers": [
+      {
+        "sample": "r_spell_fire_03",
+        "length": 0.7,
+        "pitch": 1.1
+      }
+    ],
+    "drive": 2.0
+  },
+  "enemy_shot": {
+    "volume": 0.4,
+    "layers": [
+      {
+        "sample": "r_spell_02",
+        "pitch": 1.8,
+        "length": 0.2
+      },
+      {
+        "sample": "k_cloth4",
+        "pitch": 2.2,
+        "length": 0.12,
+        "gain": 0.6
+      }
+    ],
+    "drive": 2.0
+  },
+  "sword_spin": {
+    "volume": 0.65,
+    "layers": [
+      {
+        "sample": "k_drawKnife1",
+        "pitch": 0.9
+      },
+      {
+        "sample": "r_blade_03",
+        "delay": 0.06,
+        "pitch": 0.8,
+        "gain": 0.8
+      },
+      {
+        "sample": "r_metal_03",
+        "delay": 0.12,
+        "pitch": 1.3,
+        "gain": 0.4
+      }
+    ],
+    "reverb": {
+      "mix": 0.25,
+      "size": 0.5
+    },
+    "drive": 2.0
+  },
+  "sword_beat": {
+    "volume": 0.45,
+    "layers": [
+      {
+        "sample": "r_blade_01",
+        "pitch": 1.25,
+        "gain": 1
+      }
+    ],
+    "drive": 2.0
+  },
+  "equip": {
+    "volume": 0.6,
+    "layers": [
+      {
+        "sample": "k_metalClick",
+        "pitch": 0.9
+      },
+      {
+        "sample": "k_cloth1",
+        "length": 0.3,
+        "gain": 0.6
+      }
+    ],
+    "drive": 2.0
+  },
+  "unequip": {
+    "volume": 0.5,
+    "layers": [
+      {
+        "sample": "k_cloth4",
+        "pitch": 0.9
+      },
+      {
+        "sample": "k_metalLatch",
+        "pitch": 0.8,
+        "delay": 0.05,
+        "gain": 0.5
+      }
+    ],
+    "drive": 2.0
   }
 }

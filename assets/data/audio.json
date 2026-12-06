@@ -178,6 +178,41 @@
       "voices": 1,
       "gap": 0.2,
       "db": -3.0
+    },
+    "revive": {
+      "voices": 1,
+      "gap": 1.0
+    },
+    "burn_aura": {
+      "voices": 1,
+      "gap": 0.5,
+      "db": -6.0
+    },
+    "enemy_shot": {
+      "voices": 2,
+      "gap": 0.12,
+      "jitter": 0.1,
+      "db": -10.0
+    },
+    "sword_spin": {
+      "voices": 1,
+      "gap": 1.0,
+      "db": -3.0
+    },
+    "sword_beat": {
+      "voices": 1,
+      "gap": 0.3,
+      "jitter": 0.08,
+      "db": -9.0
+    },
+    "equip": {
+      "voices": 1,
+      "gap": 0.15
+    },
+    "unequip": {
+      "voices": 1,
+      "gap": 0.15,
+      "db": -3.0
     }
   },
   "skills": {

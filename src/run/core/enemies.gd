@@ -1009,6 +1009,7 @@ func fire_bolt(i: int, dir: Vector2) -> void:
 	bolt_life.append(float(e.get("bolt_range", 420.0)) / speed)
 	bolt_dmg.append(float(e.get("bolt_damage", k_damage[k])))
 	bolt_kind.append(k)
+	Sfx.play("enemy_shot")
 
 
 ## Moves bolts; returns the damage of one touching the player (it bursts).

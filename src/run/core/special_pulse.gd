@@ -61,4 +61,5 @@ func step(dt: float) -> void:
 			due.append(b)
 	for b: Dictionary in due:
 		_beats.erase(b)
+		Sfx.play("sword_beat")
 		run.enemies.hit_circle(run.player_pos + run._hit_center, float(b["reach"]), float(b["dmg"]), 0.0, String(b["src"]))

@@ -2026,7 +2026,7 @@ func trigger_special(sp: Dictionary) -> void:
 				var fps := spin / maxf(1.0, float(ring_sheet.animation("cast").get("frames", 1)))
 				ring["life"] = float(sp["spin"]) + spin - float(sp["spin_frames"][1]) * fps
 				ring["sustain"] = [float(sp["spin_frames"][0]) * fps, float(sp["spin_frames"][1]) * fps]
-			Sfx.play("quake")
+			Sfx.play(String(sp.get("sfx", "quake")))
 		"chain_shock":
 			for i in enemies.nearest_n(center, int(sp.get("count", 6))):
 				if String(sp.get("strike_fx", "")) != "":   # a bolt falls on each struck monster (H3, 2026-11-22)
@@ -2040,6 +2040,7 @@ func trigger_special(sp: Dictionary) -> void:
 			for i in enemies.living_within(center, float(sp.get("radius", 100.0))):
 				enemies.apply_status(i, String(sp.get("status", "burn")), {"time": float(sp.get("time", 2.0)), "dps_mul": float(sp.get("damage_mul", 0.3))},
 					float(stats.get("damage", 10.0)), src)
+			Sfx.play("burn_aura")
 			# no ring round the hero (user 2026-11-25: it only sets monsters on fire; the spinning ring took too much
 			# room): the burning monsters show it. A card can still name an fx ring.
 			if String(sp.get("fx", "")) != "":
@@ -2218,6 +2219,7 @@ func try_undying() -> bool:
 	if r.is_empty():
 		return false
 	_undying_used = true
+	Sfx.play("revive")
 	hp = float(stats.get("max_hp", 100.0)) * float(r.get("revive_hp", 0.5))
 	invuln = float(milestones.number(rewards, "invuln", 2.0))
 	_play_action("hurt")
