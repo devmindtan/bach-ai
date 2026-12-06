@@ -173,6 +173,11 @@
       "voices": 1,
       "gap": 0.8,
       "db": -6.0
+    },
+    "rune": {
+      "voices": 1,
+      "gap": 0.2,
+      "db": -3.0
     }
   },
   "skills": {

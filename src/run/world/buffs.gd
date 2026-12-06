@@ -24,6 +24,9 @@ var blink := 4.0
 var _max_on_field := 2
 var _collect := 22.0
 var _picked: Array = []
+const PICK_SFX := "rune"     # pick-up sound (user 2026-12-06: picking a rune was silent)
+## Sound player; null = the Audio autoload (tests inject an Sfx).
+var audio: Sfx = null
 
 
 func _init(p_defs: Dictionary, cfg: Dictionary, seed_value: int) -> void:
@@ -67,6 +70,9 @@ func step(dt: float, player_center: Vector2, player_radius := 0.0) -> Array:
 		if (g["pos"] as Vector2).distance_to(player_center) <= _collect + player_radius:
 			got.append(g["id"])
 			activate(String(g["id"]))
+			var sfx := audio if audio != null else Sfx.current()
+			if sfx != null:
+				sfx.play_id(PICK_SFX)
 			ground.remove_at(i)
 			continue
 		if float(g["age"]) >= lifetime:

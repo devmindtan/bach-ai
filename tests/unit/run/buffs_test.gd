@@ -78,3 +78,15 @@ func test_buff_touching_the_hero_body_is_picked_up() -> void:
 	_check(got.has("power"), "badge overlapping the hero body is taken, got %s" % [got])
 	b.ground.append({"id": "shield", "pos": Vector2(40, 0), "age": 0.0})   # 14 + 20 < 40: not touching
 	_check(b.step(0.1, Vector2.ZERO, 14.0).is_empty(), "a buff beyond touch stays on the ground")
+
+
+func test_picking_a_rune_plays_its_sound() -> void:   # user 2026-12-06: "không có âm thanh khi nhặt rune"
+	var b := Buffs.new(DEFS, CFG, 7)
+	var s := Sfx.new()
+	s.now_ms = 1000
+	s.record = true
+	b.audio = s
+	b.ground.append({"id": "power", "pos": Vector2.ZERO, "age": 0.0})
+	b.step(0.1, Vector2.ZERO)
+	_check(s.played.has(Buffs.PICK_SFX), "rune pickup sound played, got %s" % [s.played])
+	s.free()
