@@ -56,3 +56,31 @@ Boss mọi vùng dùng chung `boss`.
 | Đầm Lầy Độc | Nước độc dâng | vũng độc của đầm |
 
 Chi tiết: [`events.md`](events.md) mục "Sự kiện riêng của vùng".
+
+## Không khí vùng (2026-12-06)
+
+Người dùng 2026-12-06: "làm hiệu ứng môi trường và các vật thể ở trên mỗi map". Mỗi vùng có thêm **vật trang trí
+động** trên nền và **hạt bay** trong không khí, vẽ bằng three.js qua `gamekit art fx3d` (sprite-lab, rồi promote).
+
+### Tham khảo
+
+| Nguồn | Điều lấy |
+|---|---|
+| [RMCAD: The Art of Environmental Effects](https://www.rmcad.edu/blog/the-art-of-environmental-effects-bringing-game-worlds-to-life/) | Hạt môi trường (phấn hoa, bụi, tro) nói lên vùng đất ngay lập tức, nhưng phải chỉnh để không làm rối lối chơi. |
+| [Hollow Knight art (PC Gamer)](https://www.pcgamer.com/uk/hollow-knights-charming-art-sets-the-bar-for-hand-drawn-games) | Môi trường tối, chỉ vài nguồn sáng nhỏ (đom đóm, đèn) sáng lên: hợp với nấm phát sáng của rừng. |
+| [Indie DB: feeling the environments](https://www.indiedb.com/tutorials/feeling-the-environments-the-magic-of-particle-effects) | Lá đặt quá gần camera làm vỡ cảm giác 2D: lá giữ nhỏ, thưa, cùng một độ sâu. |
+
+**Học:** mỗi vùng một loại hạt riêng, nhận ra ngay. **Tránh:** hạt sáng, to, dày hoặc cùng màu quái/ngọc.
+**Quyết định:** hạt bay thưa (1 hạt mỗi ô 220–260 px), vẽ mờ (`alpha` 0.7–0.85) trên các đơn vị; vật trang trí
+không chặn, không gây hại, tránh chân vật cản; màu theo bảng màu sẵn có của vùng.
+
+| Vùng | Vật trang trí (`ambient.decor`) | Hạt bay (`ambient.air`) |
+|---|---|---|
+| Đồng cỏ | khóm hoa dại đung đưa (`decor-wildflower`, 70) | phấn hoa (`amb-pollen`), gió sang phải |
+| Rừng Âm U | nấm phát sáng tím (`decor-glowshroom`, 55) | lá rơi lật 3D (`amb-leaf`), rơi xuống |
+| Đầm Lầy Độc | cỏ nến (`decor-cattail`, 55), bong bóng độc vỡ (`decor-bubble`, 45) | bào tử độc (`amb-spore`), bay lên |
+
+Code: `src/run/world/ambience.gd` (rải theo seed của ải, hạt bay theo lưới ô quanh camera, trượt theo gió và
+quay vòng trong ô nên không giật), `run.gd` `_draw_decor` (dưới vật cản) và `_draw_air` (trên các đơn vị).
+Test: `tests/unit/run/ambience_test.gd`, `tests/integration/data/regions_test.gd::test_regions_have_their_own_ambience`.
+Ảnh: `production/qa/evidence/region-ambience/`.

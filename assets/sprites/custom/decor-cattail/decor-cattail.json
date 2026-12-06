@@ -1,0 +1,24 @@
+{
+  "frames": 12,
+  "frame_size": [
+    24,
+    32
+  ],
+  "fps": 5.99,
+  "loop": true,
+  "anchor": [
+    12.0,
+    29.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "play",
+      "start": 0,
+      "frames": 12,
+      "fps": 5.99,
+      "loop": true
+    }
+  ],
+  "source": "sprite-lab/sprites/decor-cattail"
+}

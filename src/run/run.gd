@@ -217,6 +217,8 @@ var map_events := MapEvents.new()      # Tế đàn / Xe hàng rong on the field
 var challenges := ChallengeEvents.new()   # Vòng thử thách / Thu thập sao / Săn tinh anh (challenge_events.gd)
 var _forced_events: Array = []   # --event=K@T
 var obstacles: Obstacles = null   # the stage's rocks / trees / poison pools (design/obstacles.md)
+var ambience: Ambience   # Không khí vùng: animated ground decor + airborne motes (design/regions.md)
+var _air_alpha := 0.7
 var _obstacle_view := ObstacleView.new()   # rocks / trees drawing (obstacle_view.gd)
 var _sheet := RunSheet.new()   # character sheet / card preview data (run_sheet.gd)
 var _kill_drops := KillDrops.new()
@@ -423,6 +425,11 @@ func _ready() -> void:
 			names.append(String(_buff_defs[b]["break_sprite"]))
 	for kind: Dictionary in stages.region(stage_number).get("obstacles", {}).get("solid", []):
 		names.append(String(kind.get("sprite", "")))
+	var amb: Dictionary = stages.region(stage_number).get("ambient", {})   # Không khí vùng
+	for kind: Dictionary in amb.get("decor", []):
+		names.append(String(kind.get("sprite", "")))
+	if amb.has("air"):
+		names.append(String(amb["air"].get("sprite", "")))
 	for m: String in monsters:
 		if not m.begins_with("_"):
 			names.append(String(monsters[m].get("sprite", m)))
@@ -487,6 +494,9 @@ func _ready() -> void:
 	if challenge_id == "" and bench == 0:   # the region's props, seeded by the stage (same map every time)
 		obstacles = Obstacles.new(stages.region(stage_number).get("obstacles", {}), _arena_half, stage_number * 7919 + 13)
 		enemies.obstacles = obstacles
+		var amb_def: Dictionary = stages.region(stage_number).get("ambient", {})
+		ambience = Ambience.new(amb_def, _arena_half, stage_number * 7919 + 29, obstacles.solids)
+		_air_alpha = float(amb_def.get("air", {}).get("alpha", 0.7))
 	if _pool_here and obstacles != null:
 		obstacles.pools.append({"p": player_pos, "r": 60.0})
 		obstacles.pool_dps = maxf(obstacles.pool_dps, 1.0)
@@ -2904,6 +2914,7 @@ func _draw() -> void:
 		add_child(_ground)
 	_ground.follow(_camera.position, get_viewport_rect().size)
 	_boss_view.draw_hazard_pools()
+	_draw_decor(view)
 	_obstacle_view.draw(view, false)
 	var gem: SpriteSheet = sheets.get(_gem_sprite)
 	var coin: SpriteSheet = sheets.get(_coin_sprite)
@@ -3039,6 +3050,7 @@ func _draw() -> void:
 				draw_rect(Rect2(dp, Vector2(1, 1)), Color(1.0, 0.6, 0.6, al))
 		_draw_auras("front")
 	_obstacle_view.draw(view, true)   # a tree the hero walks behind: drawn again, see-through, over the hero
+	_draw_air(view)
 	_draw_statuses(view)
 	_draw_fx(false)
 	_draw_pets()
@@ -3121,6 +3133,29 @@ static func outside_rects(view: Rect2, half: float) -> Array:
 
 ## Roadmap C (user 2026-11-22): cut everything at the arena edge. Solid outside colour over whatever spilled past
 ## it, then a thick dark band with a light inner line so the edge reads as a wall.
+## Không khí vùng: the region's animated ground decor, under everything that moves.
+func _draw_decor(view: Rect2) -> void:
+	if ambience == null:
+		return
+	for d: Dictionary in ambience.decor:
+		if view.has_point(d["p"]):
+			var sh: SpriteSheet = sheets.get(String(d["sprite"]))
+			if sh != null:
+				sh.draw(self, "play", clock + float(d["phase"]), d["p"], _sprite_scale)
+
+
+## Không khí vùng: airborne motes (pollen, leaves, spores) drifting with the wind, faint, over the units.
+func _draw_air(view: Rect2) -> void:
+	if ambience == null:
+		return
+	var sh: SpriteSheet = sheets.get(ambience.air_sprite)
+	if sh == null:
+		return
+	var tint := Color(1, 1, 1, _air_alpha)
+	for q: Dictionary in ambience.air_points(view, clock):
+		sh.draw(self, "play", clock + float(q["phase"]), q["p"], _sprite_scale, false, tint)
+
+
 func _draw_arena_mask(view: Rect2) -> void:
 	var rects := outside_rects(view, _arena_half)
 	if rects.is_empty():
