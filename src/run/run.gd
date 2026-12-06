@@ -222,7 +222,8 @@ var _air_alpha := 0.7
 var _obstacle_view := ObstacleView.new()   # rocks / trees drawing (obstacle_view.gd)
 var _sheet := RunSheet.new()   # character sheet / card preview data (run_sheet.gd)
 var _kill_drops := KillDrops.new()
-var keystones := KeystoneMods.new(self)   # echo / pull / execute / death burst / around hero / heal (plan E1)
+var keystones := KeystoneMods.new(self)
+var pulses := SpecialPulse.new(self)   # Thánh kiếm hits while its ring spins   # echo / pull / execute / death burst / around hero / heal (plan E1)
 var _echo_mul := 1.0                      # damage share of the cast being echoed (1 = a real cast)
 var _level := LevelFlow.new()
 var region_ev := RegionEvents.new()   # the region's own event (region_events.gd)
@@ -1955,6 +1956,7 @@ func set_specials(list: Array) -> void:
 ## Timed specials: shield, pulse, chain_shock, reset_cd fire every "every" s;
 ## retaliate's cooldown runs down here too.
 func step_specials(dt: float) -> void:
+	pulses.step(dt)
 	if show_special_fx_at >= 0.0 and clock >= show_special_fx_at:   # shots: every special card's look, once
 		show_special_fx_at = -1.0
 		for sp: Dictionary in specials:
@@ -2015,8 +2017,10 @@ func trigger_special(sp: Dictionary) -> void:
 			_special_buff(sp)
 		"pulse":
 			var reach := float(sp.get("radius", 150.0)) * float(stats.get("area", 1.0))
-			enemies.hit_circle(center, reach, dmg, float(sp.get("knockback", 160.0)), src)
 			var ring_sprite := String(sp.get("fx", "stomp-i"))
+			var ring_sheet: SpriteSheet = sheets.get(ring_sprite)
+			var spin := ring_sheet.duration("cast") if ring_sheet != null and ring_sheet.has_animation("cast") else 0.0
+			pulses.start(sp, reach, dmg, src, spin)
 			_ring_fx(reach, ring_sprite, "cast" if ring_sprite != "stomp-i" else "burst")
 			Sfx.play("quake")
 		"chain_shock":

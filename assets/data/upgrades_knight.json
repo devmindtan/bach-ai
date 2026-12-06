@@ -483,16 +483,17 @@
       "max_level": 1,
       "weight": 4,
       "from_item": "aegis_blade",
-      "desc": "Mỗi 4,6 giây: một vòng kiếm quanh người gây 300% sát thương.",
+      "desc": "Mỗi 4,6 giây: một vòng kiếm xoay quanh người, gây tổng 300% sát thương trong lúc quay.",
       "special": {
         "kind": "pulse",
         "name": "Thánh kiếm",
         "fx": "ward-pulse",
         "every": 4.56,
-        "radius": 150.0,
+        "radius": 120.0,
         "damage_mul": 3.0,
+        "ticks": 5,
         "knockback": 160.0,
-        "desc": "Mỗi 4,6 giây: một vòng kiếm quanh người gây 300% sát thương."
+        "desc": "Mỗi 4,6 giây: một vòng kiếm xoay quanh người, gây tổng 300% sát thương trong lúc quay."
       },
       "effects": {},
       "unique": true
