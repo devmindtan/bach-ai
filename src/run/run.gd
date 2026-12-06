@@ -1891,6 +1891,8 @@ func heal_max(frac: float, src := "heal") -> float:
 	hp = minf(top, hp + top * frac)
 	healed += hp - before
 	_add_to(heal_by, src, hp - before)
+	if hp - before > 0.0:
+		Sfx.play("heal")
 	return hp - before
 
 

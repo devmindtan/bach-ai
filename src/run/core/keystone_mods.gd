@@ -40,6 +40,8 @@ func on_cast(sid: String, ts: Dictionary, how: String) -> void:
 		run.hp = minf(float(run.stats["max_hp"]), run.hp + float(run.stats["max_hp"]) * float(m["heal_cast"]))
 		run.healed += run.hp - before
 		run._add_to(run.heal_by, sid, run.hp - before)
+		if run.hp > before:
+			Sfx.play("heal")
 
 
 ## Runs the echoes due this step.
@@ -63,6 +65,7 @@ func on_kill(src: String, at: Vector2) -> void:
 	if not m.has("death_burst") or _bursts_left <= 0:
 		return
 	_bursts_left -= 1
+	Sfx.skill(src)
 	var b: Dictionary = m["death_burst"]
 	var ts: Dictionary = run.pool.get("skills", {}).get(src, {})
 	var sc: float = run._sprite_scale * run.skill_size(src) * float(b.get("size", 0.6))

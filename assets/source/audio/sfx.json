@@ -1,246 +1,167 @@
 {
   "_doc": "Effects for gamekit audio (tools/gamekit/pipeline/soundkit.py: layer keys). Ids are used by assets/data/audio.json. design/audio.md",
   "ui_click": {
-    "volume": 0.5,
+    "volume": 0.55,
     "layers": [
       {
-        "wave": "square",
-        "duty": 0.5,
-        "freq": 220,
-        "freq_end": 110,
-        "attack": 0.001,
-        "sustain": 0.01,
-        "decay": 0.08,
-        "lowpass": 2500
-      },
-      {
-        "wave": "triangle",
-        "freq": 660,
-        "attack": 0.001,
-        "sustain": 0.0,
-        "decay": 0.05,
-        "gain": 0.6
+        "sample": "u_click3"
       }
-    ]
+    ],
+    "drive": 3.0
   },
   "ui_tick": {
-    "wave": "triangle",
-    "freq": 1800,
-    "attack": 0.001,
-    "sustain": 0.0,
-    "decay": 0.03,
-    "volume": 0.3
+    "volume": 0.35,
+    "layers": [
+      {
+        "sample": "u_rollover2",
+        "gain": 0.8
+      }
+    ],
+    "drive": 3.0
   },
   "ui_deny": {
-    "wave": "saw",
-    "freq": 110,
-    "freq_end": 77,
-    "attack": 0.001,
-    "sustain": 0.02,
-    "decay": 0.12,
-    "lowpass": 1200,
-    "volume": 0.4
+    "volume": 0.55,
+    "layers": [
+      {
+        "sample": "u_switch22",
+        "pitch": 0.75,
+        "lowpass": 2500
+      }
+    ],
+    "drive": 3.0
   },
   "ui_start": {
     "volume": 0.7,
     "layers": [
       {
-        "wave": "square",
-        "duty": 0.5,
-        "freq": 523,
-        "attack": 0.002,
-        "sustain": 0.05,
-        "decay": 0.12,
-        "arp": [
-          [
-            0.06,
-            1.26
-          ],
-          [
-            0.12,
-            1.19
-          ]
-        ],
-        "lowpass": 4000
+        "sample": "k_metalLatch"
       },
       {
-        "wave": "triangle",
-        "freq": 262,
-        "attack": 0.002,
-        "sustain": 0.1,
-        "decay": 0.2,
+        "sample": "r_spell_01",
+        "delay": 0.05,
+        "gain": 0.6,
+        "length": 0.5
+      }
+    ],
+    "reverb": {
+      "mix": 0.25,
+      "size": 0.5
+    },
+    "drive": 2.0
+  },
+  "hit": {
+    "volume": 0.5,
+    "layers": [
+      {
+        "sample": "k_chop",
+        "pitch": 1.25,
+        "length": 0.12,
+        "gain": 1
+      }
+    ]
+  },
+  "kill": {
+    "volume": 0.55,
+    "layers": [
+      {
+        "sample": "r_creature_misc_01",
+        "pitch": 1.3
+      },
+      {
+        "sample": "k_chop",
+        "pitch": 0.8,
+        "length": 0.15,
         "gain": 0.6
       }
     ]
   },
-  "hit": {
-    "wave": "noise",
-    "freq": 9000,
-    "freq_end": 3000,
-    "attack": 0.001,
-    "sustain": 0.0,
-    "decay": 0.06,
-    "lowpass": 4000,
-    "volume": 0.35,
-    "seed": 11
-  },
-  "kill": {
-    "volume": 0.5,
+  "gem": {
+    "volume": 0.45,
     "layers": [
       {
-        "wave": "noise",
-        "freq": 1800,
-        "freq_end": 400,
-        "attack": 0.001,
-        "sustain": 0.01,
-        "decay": 0.12,
-        "lowpass": 2500,
-        "seed": 12
-      },
-      {
-        "wave": "square",
-        "duty": 0.25,
-        "freq": 330,
-        "freq_end": 110,
-        "attack": 0.001,
-        "sustain": 0.0,
-        "decay": 0.09,
-        "gain": 0.35,
-        "lowpass": 2000
+        "sample": "r_item_gem_01",
+        "pitch": 1.2
       }
-    ]
-  },
-  "gem": {
-    "wave": "sine",
-    "freq": 1320,
-    "attack": 0.001,
-    "sustain": 0.02,
-    "decay": 0.07,
-    "arp": [
-      [
-        0.03,
-        1.5
-      ]
     ],
-    "volume": 0.3
+    "drive": 3.0
   },
   "coin": {
-    "wave": "square",
-    "duty": 0.5,
-    "freq": 988,
-    "attack": 0.001,
-    "sustain": 0.04,
-    "decay": 0.18,
-    "arp": [
-      [
-        0.05,
-        1.335
-      ]
+    "volume": 0.6,
+    "layers": [
+      {
+        "sample": "r_item_coins_01"
+      }
     ],
-    "lowpass": 6000,
-    "volume": 0.45
+    "drive": 3.0
   },
   "essence": {
     "volume": 0.6,
     "layers": [
       {
-        "wave": "sine",
-        "freq": 660,
-        "freq_end": 1320,
-        "attack": 0.01,
-        "sustain": 0.15,
-        "decay": 0.35,
-        "vibrato": [
-          0.02,
-          9
-        ]
-      },
-      {
-        "wave": "triangle",
-        "freq": 1980,
-        "attack": 0.01,
-        "sustain": 0.05,
-        "decay": 0.3,
-        "gain": 0.35,
-        "delay": 0.08
+        "sample": "r_spell_02",
+        "pitch": 1.2
       }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.3,
+      "size": 0.6
+    },
+    "drive": 3.0
   },
   "chest": {
-    "volume": 0.7,
+    "volume": 0.75,
     "layers": [
       {
-        "wave": "square",
-        "duty": 0.5,
-        "freq": 392,
-        "attack": 0.002,
-        "sustain": 0.06,
-        "decay": 0.1,
-        "lowpass": 3500
+        "sample": "r_lock_01"
       },
       {
-        "wave": "square",
-        "duty": 0.5,
-        "freq": 523,
-        "attack": 0.002,
-        "sustain": 0.06,
-        "decay": 0.1,
-        "lowpass": 3500,
-        "delay": 0.09
-      },
-      {
-        "wave": "square",
-        "duty": 0.5,
-        "freq": 784,
-        "attack": 0.002,
-        "sustain": 0.12,
-        "decay": 0.3,
-        "lowpass": 3500,
+        "sample": "r_item_misc_02",
         "delay": 0.18
+      },
+      {
+        "sample": "r_spell_02",
+        "delay": 0.3,
+        "gain": 0.4,
+        "pitch": 1.2
       }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.2,
+      "size": 0.5
+    },
+    "drive": 3.0
   },
   "hurt": {
     "volume": 0.7,
     "layers": [
       {
-        "wave": "saw",
-        "freq": 300,
-        "freq_end": 90,
-        "attack": 0.001,
-        "sustain": 0.03,
-        "decay": 0.15,
-        "lowpass": 1800
+        "sample": "r_creature_hurt_02",
+        "pitch": 1.15,
+        "length": 0.4
       },
       {
-        "wave": "noise",
-        "freq": 3000,
-        "attack": 0.001,
-        "sustain": 0.0,
-        "decay": 0.08,
-        "gain": 0.5,
-        "seed": 21
+        "sample": "k_chop",
+        "pitch": 0.7,
+        "length": 0.15,
+        "gain": 0.8
       }
     ]
   },
   "dash": {
-    "wave": "noise",
-    "freq": 1500,
-    "freq_end": 6000,
-    "attack": 0.02,
-    "sustain": 0.04,
-    "decay": 0.12,
-    "highpass": 600,
-    "lowpass": 5000,
-    "volume": 0.45,
-    "seed": 22
+    "volume": 0.55,
+    "layers": [
+      {
+        "sample": "k_cloth4",
+        "pitch": 1.3
+      }
+    ],
+    "drive": 2.0
   },
   "level_up": {
     "volume": 0.75,
     "layers": [
       {
-        "wave": "square",
-        "duty": 0.25,
+        "wave": "triangle",
         "freq": 523,
         "attack": 0.002,
         "sustain": 0.36,
@@ -269,30 +190,40 @@
         "decay": 0.3,
         "gain": 0.5
       }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.3,
+      "size": 0.6
+    }
   },
   "card_pick": {
-    "wave": "square",
-    "duty": 0.5,
-    "freq": 784,
-    "attack": 0.001,
-    "sustain": 0.03,
-    "decay": 0.12,
-    "arp": [
-      [
-        0.04,
-        1.5
-      ]
+    "volume": 0.55,
+    "layers": [
+      {
+        "wave": "triangle",
+        "freq": 784,
+        "attack": 0.001,
+        "sustain": 0.03,
+        "decay": 0.12,
+        "arp": [
+          [
+            0.04,
+            1.5
+          ]
+        ],
+        "lowpass": 4500
+      }
     ],
-    "lowpass": 4500,
-    "volume": 0.55
+    "reverb": {
+      "mix": 0.3,
+      "size": 0.6
+    }
   },
   "milestone": {
     "volume": 0.8,
     "layers": [
       {
-        "wave": "square",
-        "duty": 0.5,
+        "wave": "triangle",
         "freq": 392,
         "attack": 0.003,
         "sustain": 0.5,
@@ -334,67 +265,62 @@
         "gain": 0.25,
         "delay": 0.3
       }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.3,
+      "size": 0.6
+    }
   },
   "boss_spawn": {
     "volume": 0.85,
     "layers": [
       {
+        "sample": "r_creature_roar_02",
+        "pitch": 0.8
+      },
+      {
         "wave": "saw",
         "freq": 55,
         "freq_end": 45,
         "attack": 0.2,
-        "sustain": 0.6,
-        "decay": 0.6,
-        "lowpass": 600,
-        "vibrato": [
-          0.03,
-          5
-        ]
-      },
-      {
-        "wave": "noise",
-        "freq": 300,
-        "attack": 0.3,
-        "sustain": 0.3,
+        "sustain": 0.4,
         "decay": 0.6,
         "lowpass": 400,
-        "gain": 0.6,
-        "seed": 31
+        "gain": 0.5
       }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.3,
+      "size": 0.8
+    }
   },
   "boss_slam": {
-    "volume": 0.8,
+    "volume": 0.85,
     "layers": [
       {
-        "wave": "sine",
-        "freq": 120,
-        "freq_end": 35,
-        "attack": 0.001,
-        "sustain": 0.05,
-        "decay": 0.35,
-        "punch": 0.6
+        "sample": "r_stones_01",
+        "pitch": 0.6
       },
       {
-        "wave": "noise",
-        "freq": 700,
-        "freq_end": 150,
+        "wave": "sine",
+        "freq": 90,
+        "freq_end": 30,
         "attack": 0.001,
-        "sustain": 0.02,
-        "decay": 0.3,
-        "lowpass": 900,
-        "gain": 0.7,
-        "seed": 32
+        "sustain": 0.06,
+        "decay": 0.5,
+        "gain": 1
       }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.25,
+      "size": 0.7
+    }
   },
   "win": {
     "volume": 0.8,
     "layers": [
       {
-        "wave": "square",
-        "duty": 0.5,
+        "wave": "triangle",
         "freq": 523,
         "attack": 0.003,
         "sustain": 0.1,
@@ -402,8 +328,7 @@
         "lowpass": 4000
       },
       {
-        "wave": "square",
-        "duty": 0.5,
+        "wave": "triangle",
         "freq": 659,
         "attack": 0.003,
         "sustain": 0.1,
@@ -412,8 +337,7 @@
         "delay": 0.15
       },
       {
-        "wave": "square",
-        "duty": 0.5,
+        "wave": "triangle",
         "freq": 784,
         "attack": 0.003,
         "sustain": 0.1,
@@ -422,8 +346,7 @@
         "delay": 0.3
       },
       {
-        "wave": "square",
-        "duty": 0.5,
+        "wave": "triangle",
         "freq": 1047,
         "attack": 0.003,
         "sustain": 0.4,
@@ -443,7 +366,11 @@
         "decay": 0.5,
         "gain": 0.6
       }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.3,
+      "size": 0.6
+    }
   },
   "lose": {
     "volume": 0.6,
@@ -488,173 +415,145 @@
           5
         ]
       }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.3,
+      "size": 0.6
+    }
   },
   "slash": {
-    "wave": "noise",
-    "freq": 4000,
-    "freq_end": 9000,
-    "attack": 0.005,
-    "sustain": 0.02,
-    "decay": 0.09,
-    "highpass": 1200,
-    "volume": 0.4,
-    "seed": 41
-  },
-  "whirl": {
-    "wave": "noise",
-    "freq": 2000,
-    "attack": 0.03,
-    "sustain": 0.1,
-    "decay": 0.15,
-    "highpass": 700,
-    "lowpass": 4000,
-    "vibrato": [
-      0.5,
-      14
-    ],
-    "volume": 0.4,
-    "seed": 42
-  },
-  "quake": {
-    "volume": 0.6,
+    "volume": 0.55,
     "layers": [
       {
-        "wave": "sine",
-        "freq": 90,
-        "freq_end": 40,
-        "attack": 0.002,
-        "sustain": 0.04,
-        "decay": 0.25,
-        "punch": 0.5
+        "sample": "r_blade_01",
+        "pitch": 1.1
+      }
+    ],
+    "drive": 2.0
+  },
+  "whirl": {
+    "volume": 0.55,
+    "layers": [
+      {
+        "sample": "k_cloth1",
+        "pitch": 1.2
       },
       {
-        "wave": "noise",
-        "freq": 500,
-        "freq_end": 120,
-        "attack": 0.002,
-        "sustain": 0.03,
-        "decay": 0.25,
-        "lowpass": 800,
-        "gain": 0.8,
-        "seed": 43
+        "sample": "r_blade_03",
+        "pitch": 0.9,
+        "gain": 0.5,
+        "delay": 0.1
       }
-    ]
+    ],
+    "drive": 2.0
+  },
+  "quake": {
+    "volume": 0.75,
+    "layers": [
+      {
+        "sample": "r_stones_03",
+        "pitch": 0.75,
+        "length": 1.2
+      },
+      {
+        "wave": "sine",
+        "freq": 80,
+        "freq_end": 35,
+        "attack": 0.002,
+        "sustain": 0.05,
+        "decay": 0.4,
+        "gain": 0.8
+      }
+    ],
+    "reverb": {
+      "mix": 0.2,
+      "size": 0.6
+    }
   },
   "wave": {
-    "wave": "noise",
-    "freq": 3000,
-    "freq_end": 1200,
-    "attack": 0.01,
-    "sustain": 0.08,
-    "decay": 0.2,
-    "highpass": 500,
-    "lowpass": 5000,
-    "volume": 0.4,
-    "seed": 44
-  },
-  "holy": {
     "volume": 0.5,
     "layers": [
       {
-        "wave": "sine",
-        "freq": 880,
-        "attack": 0.02,
-        "sustain": 0.1,
-        "decay": 0.3,
-        "vibrato": [
-          0.01,
-          8
-        ]
+        "sample": "r_spell_fire_05",
+        "pitch": 1.3,
+        "length": 0.7
+      }
+    ]
+  },
+  "holy": {
+    "volume": 0.55,
+    "layers": [
+      {
+        "sample": "r_spell_01",
+        "pitch": 1.15
       },
       {
         "wave": "sine",
         "freq": 1320,
         "attack": 0.02,
         "sustain": 0.1,
-        "decay": 0.3,
-        "gain": 0.6
-      },
-      {
-        "wave": "noise",
-        "freq": 9000,
-        "attack": 0.01,
-        "sustain": 0.05,
-        "decay": 0.2,
-        "highpass": 4000,
-        "gain": 0.2,
-        "seed": 45
+        "decay": 0.4,
+        "gain": 0.25,
+        "vibrato": [
+          0.01,
+          6
+        ]
       }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.35,
+      "size": 0.7
+    },
+    "drive": 2.0
   },
   "bolt": {
-    "wave": "square",
-    "duty": 0.25,
-    "freq": 1400,
-    "freq_end": 500,
-    "attack": 0.001,
-    "sustain": 0.02,
-    "decay": 0.1,
-    "lowpass": 4000,
-    "volume": 0.35
+    "volume": 0.45,
+    "layers": [
+      {
+        "sample": "r_spell_02",
+        "pitch": 1.6,
+        "length": 0.35
+      }
+    ],
+    "drive": 2.0
   },
   "fire": {
+    "volume": 0.55,
+    "layers": [
+      {
+        "sample": "r_spell_fire_01",
+        "length": 0.8
+      }
+    ],
+    "drive": 3.0
+  },
+  "frost": {
     "volume": 0.5,
     "layers": [
       {
-        "wave": "noise",
-        "freq": 900,
-        "freq_end": 300,
-        "attack": 0.01,
-        "sustain": 0.05,
-        "decay": 0.25,
-        "lowpass": 1600,
-        "seed": 46
+        "sample": "r_item_gem_03",
+        "pitch": 0.8
       },
       {
-        "wave": "saw",
-        "freq": 180,
-        "freq_end": 90,
-        "attack": 0.005,
-        "sustain": 0.03,
-        "decay": 0.15,
-        "lowpass": 900,
-        "gain": 0.4
+        "sample": "r_spell_02",
+        "pitch": 1.4,
+        "gain": 0.6
       }
-    ]
-  },
-  "frost": {
-    "volume": 0.45,
-    "layers": [
-      {
-        "wave": "noise",
-        "freq": 8000,
-        "attack": 0.005,
-        "sustain": 0.05,
-        "decay": 0.25,
-        "highpass": 3000,
-        "seed": 47
-      },
-      {
-        "wave": "triangle",
-        "freq": 1760,
-        "freq_end": 1500,
-        "attack": 0.005,
-        "sustain": 0.05,
-        "decay": 0.2,
-        "gain": 0.5,
-        "arp": [
-          [
-            0.05,
-            1.19
-          ]
-        ]
-      }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.25,
+      "size": 0.5
+    },
+    "drive": 3.0
   },
   "zap": {
-    "volume": 0.45,
+    "volume": 0.5,
     "layers": [
+      {
+        "sample": "r_chain_01",
+        "pitch": 1.5,
+        "length": 0.35
+      },
       {
         "wave": "square",
         "duty": 0.1,
@@ -662,43 +561,37 @@
         "freq_end": 300,
         "attack": 0.001,
         "sustain": 0.02,
-        "decay": 0.12,
-        "vibrato": [
-          0.3,
-          40
-        ],
-        "lowpass": 6000
-      },
-      {
-        "wave": "noise",
-        "freq": 6000,
-        "attack": 0.001,
-        "sustain": 0.01,
         "decay": 0.1,
-        "highpass": 2000,
-        "gain": 0.6,
-        "seed": 48
+        "gain": 0.3,
+        "lowpass": 5000
       }
     ]
   },
   "gacha_pull": {
-    "wave": "noise",
-    "freq": 1000,
-    "freq_end": 7000,
-    "attack": 0.15,
-    "sustain": 0.1,
-    "decay": 0.1,
-    "highpass": 400,
-    "lowpass": 6000,
     "volume": 0.5,
-    "seed": 51
+    "layers": [
+      {
+        "wave": "noise",
+        "freq": 1000,
+        "freq_end": 7000,
+        "attack": 0.15,
+        "sustain": 0.1,
+        "decay": 0.1,
+        "highpass": 400,
+        "lowpass": 6000,
+        "seed": 51
+      }
+    ],
+    "reverb": {
+      "mix": 0.3,
+      "size": 0.6
+    }
   },
   "gacha_epic": {
     "volume": 0.7,
     "layers": [
       {
-        "wave": "square",
-        "duty": 0.25,
+        "wave": "triangle",
         "freq": 659,
         "attack": 0.003,
         "sustain": 0.25,
@@ -724,14 +617,17 @@
         "gain": 0.4,
         "delay": 0.16
       }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.3,
+      "size": 0.6
+    }
   },
   "gacha_legend": {
     "volume": 0.8,
     "layers": [
       {
-        "wave": "square",
-        "duty": 0.5,
+        "wave": "triangle",
         "freq": 523,
         "attack": 0.003,
         "sustain": 0.6,
@@ -778,338 +674,183 @@
         "gain": 0.25,
         "seed": 52
       }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.3,
+      "size": 0.6
+    }
   },
   "enhance": {
+    "volume": 0.7,
+    "layers": [
+      {
+        "sample": "r_metal_02"
+      },
+      {
+        "sample": "r_spell_01",
+        "delay": 0.12,
+        "gain": 0.5,
+        "pitch": 1.3
+      }
+    ],
+    "reverb": {
+      "mix": 0.25,
+      "size": 0.5
+    },
+    "drive": 2.0
+  },
+  "buy": {
     "volume": 0.65,
     "layers": [
       {
-        "wave": "square",
-        "duty": 0.5,
-        "freq": 1568,
-        "freq_end": 1400,
-        "attack": 0.001,
-        "sustain": 0.02,
-        "decay": 0.25,
-        "lowpass": 6000
-      },
-      {
-        "wave": "noise",
-        "freq": 5000,
-        "attack": 0.001,
-        "sustain": 0.0,
-        "decay": 0.05,
-        "highpass": 2000,
-        "gain": 0.5,
-        "seed": 53
-      },
-      {
-        "wave": "sine",
-        "freq": 2093,
-        "attack": 0.01,
-        "sustain": 0.05,
-        "decay": 0.3,
-        "gain": 0.4,
-        "delay": 0.1
+        "sample": "k_handleCoins",
+        "length": 0.6
       }
-    ]
-  },
-  "buy": {
-    "wave": "square",
-    "duty": 0.5,
-    "freq": 784,
-    "attack": 0.001,
-    "sustain": 0.05,
-    "decay": 0.15,
-    "arp": [
-      [
-        0.05,
-        1.26
-      ],
-      [
-        0.1,
-        1.19
-      ]
     ],
-    "lowpass": 5000,
-    "volume": 0.5
+    "drive": 3.0
   },
   "page": {
-    "wave": "noise",
-    "freq": 5000,
-    "freq_end": 1800,
-    "attack": 0.02,
-    "sustain": 0.08,
-    "decay": 0.18,
-    "lowpass": 3200,
-    "volume": 0.22,
-    "seed": 41
-  },
-  "shield_slam": {
     "volume": 0.6,
     "layers": [
       {
-        "wave": "square",
-        "duty": 0.3,
-        "freq": 880,
-        "freq_end": 620,
-        "attack": 0.001,
-        "sustain": 0.02,
-        "decay": 0.18,
-        "lowpass": 4000,
-        "gain": 0.5
-      },
-      {
-        "wave": "sine",
-        "freq": 110,
-        "freq_end": 45,
-        "attack": 0.001,
-        "sustain": 0.04,
-        "decay": 0.3,
-        "punch": 0.6
-      },
-      {
-        "wave": "noise",
-        "freq": 900,
-        "freq_end": 200,
-        "attack": 0.001,
-        "sustain": 0.02,
-        "decay": 0.22,
-        "lowpass": 1200,
-        "gain": 0.6,
-        "seed": 71
+        "sample": "k_bookFlip1",
+        "length": 0.5
       }
-    ]
+    ],
+    "drive": 2.0
   },
-  "arcane_drop": {
-    "volume": 0.5,
+  "shield_slam": {
+    "volume": 0.7,
     "layers": [
       {
-        "wave": "sine",
-        "freq": 1400,
-        "freq_end": 300,
-        "attack": 0.01,
-        "sustain": 0.12,
-        "decay": 0.06,
-        "vibrato": [
-          0.4,
-          18
-        ],
-        "gain": 0.6
+        "sample": "r_metal_01"
       },
       {
-        "wave": "triangle",
-        "freq": 320,
-        "freq_end": 120,
-        "attack": 0.001,
-        "sustain": 0.03,
-        "decay": 0.22,
-        "punch": 0.4
-      },
-      {
-        "wave": "noise",
-        "freq": 3000,
-        "freq_end": 800,
-        "attack": 0.001,
-        "sustain": 0.02,
-        "decay": 0.15,
-        "highpass": 800,
-        "gain": 0.4,
-        "seed": 72
+        "sample": "r_stones_01",
+        "pitch": 0.7,
+        "gain": 0.6,
+        "length": 0.4
       }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.15,
+      "size": 0.4
+    },
+    "drive": 3.0
+  },
+  "arcane_drop": {
+    "volume": 0.55,
+    "layers": [
+      {
+        "sample": "r_spell_02",
+        "pitch": 0.85
+      }
+    ],
+    "reverb": {
+      "mix": 0.3,
+      "size": 0.6
+    },
+    "drive": 3.0
   },
   "crow_caw": {
     "volume": 0.5,
     "layers": [
       {
-        "wave": "saw",
-        "freq": 620,
-        "freq_end": 420,
-        "attack": 0.005,
-        "sustain": 0.07,
-        "decay": 0.09,
-        "vibrato": [
-          0.5,
-          30
-        ],
-        "lowpass": 2600,
+        "sample": "r_creature_misc_03",
+        "pitch": 1.3
+      }
+    ],
+    "drive": 2.0
+  },
+  "arrow_rain": {
+    "volume": 0.5,
+    "layers": [
+      {
+        "sample": "r_wood_01",
+        "pitch": 1.4
+      },
+      {
+        "sample": "r_wood_03",
+        "pitch": 1.6,
+        "delay": 0.07,
         "gain": 0.7
       },
       {
-        "wave": "noise",
-        "freq": 2500,
-        "freq_end": 5000,
-        "attack": 0.01,
-        "sustain": 0.03,
-        "decay": 0.1,
-        "highpass": 1200,
-        "gain": 0.35,
-        "seed": 73
+        "sample": "r_wood_01",
+        "pitch": 1.8,
+        "delay": 0.15,
+        "gain": 0.5
       }
-    ]
-  },
-  "arrow_rain": {
-    "volume": 0.45,
-    "layers": [
-      {
-        "wave": "noise",
-        "freq": 4000,
-        "freq_end": 1500,
-        "attack": 0.005,
-        "sustain": 0.06,
-        "decay": 0.05,
-        "highpass": 1500,
-        "gain": 0.6,
-        "seed": 81
-      },
-      {
-        "wave": "triangle",
-        "freq": 260,
-        "freq_end": 140,
-        "attack": 0.001,
-        "sustain": 0.02,
-        "decay": 0.08,
-        "punch": 0.3,
-        "gain": 0.6
-      }
-    ]
+    ],
+    "drive": 3.0
   },
   "snipe": {
-    "volume": 0.5,
+    "volume": 0.55,
     "layers": [
       {
-        "wave": "square",
-        "duty": 0.2,
-        "freq": 1800,
-        "freq_end": 400,
-        "attack": 0.001,
-        "sustain": 0.01,
-        "decay": 0.1,
-        "lowpass": 5000,
-        "gain": 0.5
+        "sample": "k_cloth4",
+        "pitch": 2.0,
+        "length": 0.15
       },
       {
-        "wave": "noise",
-        "freq": 5000,
-        "freq_end": 1200,
-        "attack": 0.001,
-        "sustain": 0.03,
-        "decay": 0.12,
-        "highpass": 1500,
-        "gain": 0.6,
-        "seed": 82
+        "sample": "r_wood_03",
+        "pitch": 1.3,
+        "delay": 0.05
       }
-    ]
+    ],
+    "drive": 2.0
   },
   "shadow_cut": {
-    "volume": 0.5,
+    "volume": 0.55,
     "layers": [
       {
-        "wave": "noise",
-        "freq": 1200,
-        "freq_end": 5000,
-        "attack": 0.003,
-        "sustain": 0.03,
-        "decay": 0.1,
-        "highpass": 900,
-        "gain": 0.7,
-        "seed": 83
-      },
-      {
-        "wave": "saw",
-        "freq": 220,
-        "freq_end": 90,
-        "attack": 0.001,
-        "sustain": 0.04,
-        "decay": 0.15,
-        "lowpass": 1200,
-        "gain": 0.5
+        "sample": "k_knifeSlice2",
+        "length": 0.35
       }
     ]
   },
   "knife_burst": {
+    "volume": 0.55,
+    "layers": [
+      {
+        "sample": "k_drawKnife1"
+      },
+      {
+        "sample": "r_blade_03",
+        "delay": 0.08,
+        "pitch": 1.3,
+        "gain": 0.7
+      }
+    ],
+    "drive": 3.0
+  },
+  "war_roar": {
+    "volume": 0.65,
+    "layers": [
+      {
+        "sample": "r_creature_roar_01",
+        "pitch": 1.1
+      }
+    ],
+    "reverb": {
+      "mix": 0.2,
+      "size": 0.5
+    }
+  },
+  "leaf_ward": {
     "volume": 0.45,
     "layers": [
       {
-        "wave": "square",
-        "duty": 0.15,
-        "freq": 2400,
-        "freq_end": 1600,
-        "attack": 0.001,
-        "sustain": 0.01,
-        "decay": 0.08,
-        "lowpass": 7000,
-        "gain": 0.4
-      },
-      {
-        "wave": "noise",
-        "freq": 6000,
-        "freq_end": 3000,
-        "attack": 0.001,
-        "sustain": 0.02,
-        "decay": 0.1,
-        "highpass": 2500,
-        "gain": 0.6,
-        "seed": 84
+        "sample": "k_cloth1",
+        "pitch": 1.5,
+        "length": 0.4
       }
-    ]
-  },
-  "war_roar": {
-    "volume": 0.6,
-    "layers": [
-      {
-        "wave": "saw",
-        "freq": 160,
-        "freq_end": 110,
-        "attack": 0.02,
-        "sustain": 0.18,
-        "decay": 0.2,
-        "vibrato": [
-          0.6,
-          25
-        ],
-        "lowpass": 1500,
-        "gain": 0.7
-      },
-      {
-        "wave": "noise",
-        "freq": 800,
-        "freq_end": 300,
-        "attack": 0.02,
-        "sustain": 0.12,
-        "decay": 0.2,
-        "lowpass": 1400,
-        "gain": 0.5,
-        "seed": 85
-      }
-    ]
-  },
-  "leaf_ward": {
-    "volume": 0.4,
-    "layers": [
-      {
-        "wave": "noise",
-        "freq": 2500,
-        "freq_end": 4000,
-        "attack": 0.03,
-        "sustain": 0.12,
-        "decay": 0.15,
-        "highpass": 1500,
-        "lowpass": 6000,
-        "gain": 0.6,
-        "seed": 91
-      },
-      {
-        "wave": "sine",
-        "freq": 660,
-        "freq_end": 880,
-        "attack": 0.02,
-        "sustain": 0.05,
-        "decay": 0.12,
-        "gain": 0.35
-      }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.2,
+      "size": 0.4
+    },
+    "drive": 3.0
   },
   "hunt_pulse": {
     "volume": 0.5,
@@ -1133,7 +874,11 @@
         "punch": 0.5,
         "gain": 0.8
       }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.3,
+      "size": 0.6
+    }
   },
   "shade_step": {
     "volume": 0.45,
@@ -1159,14 +904,17 @@
         "decay": 0.1,
         "gain": 0.4
       }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.3,
+      "size": 0.6
+    }
   },
   "shade_reset": {
     "volume": 0.45,
     "layers": [
       {
-        "wave": "square",
-        "duty": 0.2,
+        "wave": "triangle",
         "freq": 1500,
         "attack": 0.001,
         "sustain": 0.01,
@@ -1175,8 +923,7 @@
         "gain": 0.5
       },
       {
-        "wave": "square",
-        "duty": 0.2,
+        "wave": "triangle",
         "freq": 1100,
         "attack": 0.09,
         "sustain": 0.01,
@@ -1193,59 +940,100 @@
         "decay": 0.12,
         "gain": 0.4
       }
-    ]
+    ],
+    "reverb": {
+      "mix": 0.3,
+      "size": 0.6
+    }
   },
   "combo_slash": {
-    "wave": "noise",
-    "freq": 3500,
-    "freq_end": 9500,
-    "attack": 0.005,
-    "sustain": 0.22,
-    "decay": 0.12,
-    "highpass": 1400,
-    "vibrato": [
-      0.8,
-      7.5
+    "volume": 0.6,
+    "layers": [
+      {
+        "sample": "r_blade_02"
+      },
+      {
+        "sample": "r_blade_01",
+        "delay": 0.1,
+        "pitch": 1.2,
+        "gain": 0.8
+      }
     ],
-    "volume": 0.4,
-    "seed": 77
+    "drive": 2.0
   },
   "sweep_slash": {
-    "wave": "noise",
-    "freq": 2500,
-    "freq_end": 7000,
-    "attack": 0.01,
-    "sustain": 0.06,
-    "decay": 0.14,
-    "highpass": 900,
-    "lowpass": 7000,
-    "volume": 0.38,
-    "seed": 81
+    "volume": 0.6,
+    "layers": [
+      {
+        "sample": "r_blade_03"
+      }
+    ],
+    "drive": 3.0
   },
   "great_sword": {
-    "wave": "noise",
-    "freq": 900,
-    "freq_end": 3200,
-    "attack": 0.005,
-    "sustain": 0.08,
-    "decay": 0.35,
-    "lowpass": 3000,
-    "volume": 0.5,
-    "seed": 83
+    "volume": 0.7,
+    "layers": [
+      {
+        "sample": "r_blade_02",
+        "pitch": 0.7
+      },
+      {
+        "sample": "r_metal_03",
+        "pitch": 0.8,
+        "gain": 0.5,
+        "delay": 0.05
+      }
+    ],
+    "reverb": {
+      "mix": 0.15,
+      "size": 0.4
+    },
+    "drive": 2.0
   },
   "roar_cone": {
-    "wave": "saw",
-    "freq": 180,
-    "freq_end": 110,
-    "attack": 0.03,
-    "sustain": 0.25,
-    "decay": 0.3,
-    "lowpass": 1400,
-    "vibrato": [
-      0.4,
-      22
+    "volume": 0.65,
+    "layers": [
+      {
+        "sample": "r_creature_roar_01",
+        "pitch": 0.9
+      }
     ],
-    "volume": 0.42,
-    "seed": 85
+    "reverb": {
+      "mix": 0.2,
+      "size": 0.5
+    }
+  },
+  "heal": {
+    "volume": 0.45,
+    "layers": [
+      {
+        "sample": "r_spell_01",
+        "pitch": 1.5,
+        "gain": 0.8
+      },
+      {
+        "wave": "sine",
+        "freq": 880,
+        "arp": [
+          [
+            0.08,
+            1.25
+          ],
+          [
+            0.16,
+            1.2
+          ]
+        ],
+        "attack": 0.01,
+        "sustain": 0.2,
+        "decay": 0.3,
+        "gain": 0.3
+      }
+    ],
+    "reverb": {
+      "mix": 0.3,
+      "size": 0.6
+    },
+    "drive": 2.0
   }
 }

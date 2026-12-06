@@ -13,9 +13,20 @@
    "title": "Công cụ",
    "lines": [
     "Godot Engine 4.7 (MIT)",
-    "Âm thanh và nhạc sinh bằng gamekit audio"
+    "Nhạc sinh bằng gamekit audio"
    ],
    "files": []
+  },
+  {
+   "title": "Âm thanh",
+   "lines": [
+    "Kenney (kenney.nl), CC0",
+    "rubberduck (OpenGameArt), CC0",
+    "xử lý bằng gamekit audio"
+   ],
+   "files": [
+    "sounds-cc0.txt"
+   ]
   },
   {
    "title": "Chữ",
