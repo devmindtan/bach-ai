@@ -1,5 +1,5 @@
 {
-  "_doc": "Card trees (design/skill-tree-v2.md, CardTree): per skill card a free-branching tree of multi-rank nodes bought with Mảnh thẻ (slot.shards). Point k (from 0) in a card costs cost_base + cost_step*k. Node: id, name, desc (per rank), col/row (grid place in the tree screen), max_rank, requires (node ids needing rank>=1), requires_points (spent in the card), excludes (keystones), effects (like card effects, per rank: skill_damage/skill_area/skill_cd.<id> mul, skill_count.<id> add), on_hit (statuses added to the skill's hits), glyph (the change symbol drawn on the node icon), keystone (bigger gold frame). shards: where Mảnh thẻ comes from. deck: what a deck holds (skills, stats) and how many decks a slot keeps. Keystone nodes may carry mods (CardTree.mods): bounce, zone, still_cd, leech (Kiếm sĩ / Sát thủ only), kill_cd (s off the cooldown per kill, mage / archer, plan E2 2026-12-05), count_set: they change how the skill works (upgrade plan A1, 2026-11-30).",
+  "_doc": "Card trees (design/skill-tree-v2.md, CardTree): per skill card a free-branching tree of multi-rank nodes bought with Mảnh thẻ (slot.shards). Point k (from 0) in a card costs cost_base + cost_step*k. Node: id, name, desc (per rank), col/row (grid place in the tree screen), max_rank, requires (node ids needing rank>=1), requires_points (spent in the card), excludes (keystones), effects (like card effects, per rank: skill_damage/skill_area/skill_cd.<id> mul, skill_count.<id> add), on_hit (statuses added to the skill's hits), glyph (the change symbol drawn on the node icon), keystone (bigger gold frame). shards: where Mảnh thẻ comes from. deck: what a deck holds (skills, stats) and how many decks a slot keeps. Keystone nodes may carry mods (CardTree.mods): bounce, zone, still_cd, leech (Kiếm sĩ / Sát thủ only), kill_cd (s off the cooldown per kill, mage / archer, plan E2 2026-12-05), count_set, and the plan E1 keystones read by KeystoneMods (echo, pull, execute, death_burst, around_hero, heal_cast; design/keystones-e1.md): they change how the skill works (upgrade plan A1, 2026-11-30).",
   "cost_base": 2,
   "cost_step": 1,
   "shards": {
@@ -305,12 +305,12 @@
         },
         {
           "id": "key_freeze",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Mắt bão",
+          "desc": "Mỗi lần xoáy hút quái quanh người vào gần (40 px). Sát thương −20%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "area",
           "keystone": true,
           "requires": [
             "count"
@@ -319,9 +319,16 @@
           "excludes": [
             "key_burn"
           ],
-          "effects": {},
+          "effects": {
+            "skill_damage.whirlwind": {
+              "mul": -0.2
+            }
+          },
           "mods": {
-            "leech": 0.1
+            "pull": {
+              "radius": 170.0,
+              "px": 40.0
+            }
           }
         }
       ]
@@ -621,12 +628,12 @@
         },
         {
           "id": "key_shock",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Dư chấn",
+          "desc": "Sau 0,6 giây dậm thêm một lần 50% sát thương. Hồi chiêu +20%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "count",
           "keystone": true,
           "requires": [
             "count"
@@ -635,9 +642,16 @@
           "excludes": [
             "key_burn"
           ],
-          "effects": {},
+          "effects": {
+            "skill_cd.ground_slam": {
+              "mul": 0.2
+            }
+          },
           "mods": {
-            "leech": 0.1
+            "echo": {
+              "delay": 0.6,
+              "mul": 0.5
+            }
           }
         }
       ]
@@ -930,8 +944,8 @@
         },
         {
           "id": "key_shock",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Thánh địa",
+          "desc": "Mỗi lần gọi cột hồi 3% máu tối đa. Bớt 1 cột.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
@@ -944,9 +958,13 @@
           "excludes": [
             "key_burn"
           ],
-          "effects": {},
+          "effects": {
+            "skill_count.holy_column": {
+              "add": -1
+            }
+          },
           "mods": {
-            "leech": 0.1
+            "heal_cast": 0.03
           }
         }
       ]
@@ -1576,12 +1594,12 @@
         },
         {
           "id": "key_shock",
-          "name": "Đà săn",
-          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
+          "name": "Vỡ băng",
+          "desc": "Quái chết vì chiêu này nổ băng, 50% sát thương. Hồi chiêu +15%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "cooldown",
+          "glyph": "damage",
           "keystone": true,
           "requires": [
             "count"
@@ -1590,9 +1608,16 @@
           "excludes": [
             "key_freeze"
           ],
-          "effects": {},
+          "effects": {
+            "skill_cd.frost_nova": {
+              "mul": 0.15
+            }
+          },
           "mods": {
-            "kill_cd": 0.3
+            "death_burst": {
+              "mul": 0.5,
+              "size": 0.6
+            }
           }
         }
       ]
@@ -1885,12 +1910,12 @@
         },
         {
           "id": "key_freeze",
-          "name": "Nảy đạn",
-          "desc": "Trúng quái thì nảy tiếp sang 2 quái gần đó.",
+          "name": "Cột thu lôi",
+          "desc": "Sau 0,5 giây phóng thêm một loạt giáo 60% sát thương. Hồi chiêu +20%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "shock",
+          "glyph": "count",
           "keystone": true,
           "requires": [
             "count"
@@ -1899,9 +1924,16 @@
           "excludes": [
             "key_burn"
           ],
-          "effects": {},
+          "effects": {
+            "skill_cd.thunder_javelin": {
+              "mul": 0.2
+            }
+          },
           "mods": {
-            "bounce": 2
+            "echo": {
+              "delay": 0.5,
+              "mul": 0.6
+            }
           }
         }
       ]
@@ -2053,12 +2085,12 @@
         },
         {
           "id": "key_freeze",
-          "name": "Tách ba",
-          "desc": "Tách thành 3 quả nhỏ bay xoè quạt (+2 lượt), mỗi quả −30% sát thương.",
+          "name": "Sao chổi",
+          "desc": "Quái chết vì thiên thạch nổ thêm, 50% sát thương. Hồi chiêu +15%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "count",
+          "glyph": "damage",
           "keystone": true,
           "requires": [
             "count"
@@ -2068,11 +2100,14 @@
             "key_burn"
           ],
           "effects": {
-            "skill_count.meteor": {
-              "add": 2
-            },
-            "skill_damage.meteor": {
-              "mul": -0.3
+            "skill_cd.meteor": {
+              "mul": 0.15
+            }
+          },
+          "mods": {
+            "death_burst": {
+              "mul": 0.5,
+              "size": 0.6
             }
           }
         }
@@ -2854,12 +2889,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Ảnh sát",
+          "desc": "Sau 0,5 giây bóng của bạn chém lại, 60% sát thương. Hồi chiêu +20%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "count",
           "keystone": true,
           "requires": [
             "more"
@@ -2868,9 +2903,16 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
+          "effects": {
+            "skill_cd.flurry": {
+              "mul": 0.2
+            }
+          },
           "mods": {
-            "leech": 0.1
+            "echo": {
+              "delay": 0.5,
+              "mul": 0.6
+            }
           }
         }
       ]
@@ -3164,12 +3206,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Lây ấn",
+          "desc": "Quái chết vì ấn nổ, 50% sát thương lên quái quanh. Hồi chiêu +15%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "damage",
           "keystone": true,
           "requires": [
             "more"
@@ -3178,9 +3220,16 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
+          "effects": {
+            "skill_cd.death_sigil": {
+              "mul": 0.15
+            }
+          },
           "mods": {
-            "leech": 0.1
+            "death_burst": {
+              "mul": 0.5,
+              "size": 0.6
+            }
           }
         }
       ]
@@ -3313,12 +3362,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra.",
+          "name": "Quạ đêm",
+          "desc": "Sau 0,6 giây quạ lao lại lần hai, 60% sát thương. Hồi chiêu +20%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "count",
           "keystone": true,
           "requires": [
             "more"
@@ -3327,9 +3376,16 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
+          "effects": {
+            "skill_cd.shadow_crow": {
+              "mul": 0.2
+            }
+          },
           "mods": {
-            "leech": 0.1
+            "echo": {
+              "delay": 0.6,
+              "mul": 0.6
+            }
           }
         }
       ]
@@ -3779,12 +3835,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Tử hình",
+          "desc": "Đòn trúng quái thường dưới 15% máu thì giết ngay. Sát thương −15%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "damage",
           "keystone": true,
           "requires": [
             "more"
@@ -3793,9 +3849,13 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
+          "effects": {
+            "skill_damage.judgement": {
+              "mul": -0.15
+            }
+          },
           "mods": {
-            "leech": 0.1
+            "execute": 0.15
           }
         }
       ]
@@ -4403,12 +4463,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Đà săn",
-          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
+          "name": "Vòng lửa",
+          "desc": "Tường lửa mọc thành vòng quanh người. Vùng −20%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "cooldown",
+          "glyph": "area",
           "keystone": true,
           "requires": [
             "more"
@@ -4417,9 +4477,13 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
+          "effects": {
+            "skill_area.fire_wall": {
+              "mul": -0.2
+            }
+          },
           "mods": {
-            "kill_cd": 0.3
+            "around_hero": true
           }
         }
       ]
@@ -4561,12 +4625,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Đà săn",
-          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
+          "name": "Siêu tân tinh",
+          "desc": "Quái chết trong hố đen nổ, 50% sát thương. Hồi chiêu +15%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "cooldown",
+          "glyph": "damage",
           "keystone": true,
           "requires": [
             "more"
@@ -4575,9 +4639,16 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
+          "effects": {
+            "skill_cd.black_hole": {
+              "mul": 0.15
+            }
+          },
           "mods": {
-            "kill_cd": 0.3
+            "death_burst": {
+              "mul": 0.5,
+              "size": 0.6
+            }
           }
         }
       ]
@@ -5169,12 +5240,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Đất cháy",
-          "desc": "Khi nổ để lại đất cháy 3 giây, sát thương +15%.",
+          "name": "Mìn dây",
+          "desc": "Quái chết vì mìn nổ thêm, 50% sát thương. Hồi chiêu +15%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "burn",
+          "glyph": "damage",
           "keystone": true,
           "requires": [
             "more"
@@ -5184,21 +5255,14 @@
             "ks_a"
           ],
           "effects": {
-            "skill_damage.land_mine": {
+            "skill_cd.land_mine": {
               "mul": 0.15
             }
           },
           "mods": {
-            "zone": {
-              "kind": "burn",
-              "sprite": "scorch",
-              "time": 3.0,
-              "radius_mul": 0.9,
-              "tick": 0.5,
-              "burn": {
-                "time": 1.0,
-                "dps_mul": 0.2
-              }
+            "death_burst": {
+              "mul": 0.5,
+              "size": 0.6
             }
           }
         }
@@ -5340,12 +5404,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Đà săn",
-          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
+          "name": "Giông",
+          "desc": "Sau 0,3 giây bắn thêm một loạt 50% sát thương. Hồi chiêu +20%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "cooldown",
+          "glyph": "count",
           "keystone": true,
           "requires": [
             "more"
@@ -5354,9 +5418,16 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
+          "effects": {
+            "skill_cd.thunder_arrow": {
+              "mul": 0.2
+            }
+          },
           "mods": {
-            "kill_cd": 0.3
+            "echo": {
+              "delay": 0.3,
+              "mul": 0.5
+            }
           }
         }
       ]
@@ -5497,12 +5568,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Vòng chấn",
+          "desc": "Vết nứt mọc thành vòng quanh người thay vì vào chỗ quái đông. Vùng −20%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "area",
           "keystone": true,
           "requires": [
             "more"
@@ -5511,9 +5582,13 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
+          "effects": {
+            "skill_area.earthquake": {
+              "mul": -0.2
+            }
+          },
           "mods": {
-            "leech": 0.1
+            "around_hero": true
           }
         }
       ]
@@ -5649,12 +5724,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Nhật thực",
+          "desc": "Sau 0,8 giây chiếu thêm một lần 60% sát thương. Hồi chiêu +30%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "shock",
+          "glyph": "count",
           "keystone": true,
           "requires": [
             "more"
@@ -5663,9 +5738,16 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
+          "effects": {
+            "skill_cd.solar_ray": {
+              "mul": 0.3
+            }
+          },
           "mods": {
-            "leech": 0.1
+            "echo": {
+              "delay": 0.8,
+              "mul": 0.6
+            }
           }
         }
       ]
@@ -5806,12 +5888,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Sấm truyền",
+          "desc": "Sau 0,4 giây búa thứ hai rơi, 70% sát thương. Hồi chiêu +20%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "count",
           "keystone": true,
           "requires": [
             "more"
@@ -5820,9 +5902,16 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
+          "effects": {
+            "skill_cd.god_hammer": {
+              "mul": 0.2
+            }
+          },
           "mods": {
-            "leech": 0.1
+            "echo": {
+              "delay": 0.4,
+              "mul": 0.7
+            }
           }
         }
       ]
@@ -5958,12 +6047,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Nảy đạn",
-          "desc": "Trúng quái thì nảy tiếp sang 2 quái gần đó.",
+          "name": "Kép hư",
+          "desc": "Sau 0,4 giây bắn thêm một cầu 60% sát thương. Sát thương −15%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "shock",
+          "glyph": "count",
           "keystone": true,
           "requires": [
             "more"
@@ -5972,9 +6061,16 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
+          "effects": {
+            "skill_damage.void_orb": {
+              "mul": -0.15
+            }
+          },
           "mods": {
-            "bounce": 2
+            "echo": {
+              "delay": 0.4,
+              "mul": 0.6
+            }
           }
         }
       ]
@@ -6116,12 +6212,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Đà săn",
-          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
+          "name": "Mắt bão tuyết",
+          "desc": "Bão tuyết rơi thành vòng quanh người. Vùng −20%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "cooldown",
+          "glyph": "area",
           "keystone": true,
           "requires": [
             "more"
@@ -6130,9 +6226,13 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
+          "effects": {
+            "skill_area.blizzard": {
+              "mul": -0.2
+            }
+          },
           "mods": {
-            "kill_cd": 0.3
+            "around_hero": true
           }
         }
       ]
@@ -6273,12 +6373,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Đà săn",
-          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
+          "name": "Siêu dẫn",
+          "desc": "Sét giết ngay quái thường dưới 12% máu. Sát thương −10%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "cooldown",
+          "glyph": "damage",
           "keystone": true,
           "requires": [
             "more"
@@ -6287,9 +6387,13 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
+          "effects": {
+            "skill_damage.storm": {
+              "mul": -0.1
+            }
+          },
           "mods": {
-            "kill_cd": 0.3
+            "execute": 0.12
           }
         }
       ]
@@ -6731,12 +6835,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Đà săn",
-          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
+          "name": "Bắn bọc",
+          "desc": "Mưa tên rơi thành vòng quanh người. Vùng −20%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "cooldown",
+          "glyph": "area",
           "keystone": true,
           "requires": [
             "more"
@@ -6745,9 +6849,13 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
+          "effects": {
+            "skill_area.arrow_rain": {
+              "mul": -0.2
+            }
+          },
           "mods": {
-            "kill_cd": 0.3
+            "around_hero": true
           }
         }
       ]
@@ -7046,12 +7154,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Đà săn",
-          "desc": "Mỗi quái chiêu này hạ: hồi chiêu của nó giảm 0,3 giây.",
+          "name": "Đàn ưng",
+          "desc": "Thêm 1 chim ưng. Sát thương mỗi chim −20%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "cooldown",
+          "glyph": "count",
           "keystone": true,
           "requires": [
             "more"
@@ -7060,10 +7168,15 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
-          "mods": {
-            "kill_cd": 0.3
-          }
+          "effects": {
+            "skill_count.hawk": {
+              "add": 1
+            },
+            "skill_damage.hawk": {
+              "mul": -0.2
+            }
+          },
+          "mods": {}
         }
       ]
     },
@@ -8101,12 +8214,12 @@
         },
         {
           "id": "ks_a",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Lốc hút",
+          "desc": "Mỗi vòng dao hút quái quanh người vào gần (40 px). Sát thương −15%.",
           "col": 0,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "area",
           "keystone": true,
           "requires": [
             "hex"
@@ -8115,9 +8228,16 @@
           "excludes": [
             "ks_b"
           ],
-          "effects": {},
+          "effects": {
+            "skill_damage.blade_ring": {
+              "mul": -0.15
+            }
+          },
           "mods": {
-            "leech": 0.1
+            "pull": {
+              "radius": 170.0,
+              "px": 40.0
+            }
           }
         },
         {
@@ -8284,12 +8404,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Bóng đôi",
+          "desc": "Sau 0,4 giây bóng đâm lại, 50% sát thương. Hồi chiêu +20%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "count",
           "keystone": true,
           "requires": [
             "more"
@@ -8298,9 +8418,16 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
+          "effects": {
+            "skill_cd.shadow_strike": {
+              "mul": 0.2
+            }
+          },
           "mods": {
-            "leech": 0.1
+            "echo": {
+              "delay": 0.4,
+              "mul": 0.5
+            }
           }
         }
       ]
@@ -8594,12 +8721,12 @@
         },
         {
           "id": "ks_b",
-          "name": "Hút máu",
-          "desc": "Hồi máu bằng 10% sát thương chiêu gây ra (tối đa 5% máu mỗi giây).",
+          "name": "Mây độc quanh",
+          "desc": "Độc vụ phủ thành vòng quanh người. Vùng −20%.",
           "col": 2,
           "row": 3,
           "max_rank": 1,
-          "glyph": "bleed",
+          "glyph": "area",
           "keystone": true,
           "requires": [
             "more"
@@ -8608,9 +8735,13 @@
           "excludes": [
             "ks_a"
           ],
-          "effects": {},
+          "effects": {
+            "skill_area.poison_cloud": {
+              "mul": -0.2
+            }
+          },
           "mods": {
-            "leech": 0.1
+            "around_hero": true
           }
         }
       ]

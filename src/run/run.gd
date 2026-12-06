@@ -220,6 +220,8 @@ var obstacles: Obstacles = null   # the stage's rocks / trees / poison pools (de
 var _obstacle_view := ObstacleView.new()   # rocks / trees drawing (obstacle_view.gd)
 var _sheet := RunSheet.new()   # character sheet / card preview data (run_sheet.gd)
 var _kill_drops := KillDrops.new()
+var keystones := KeystoneMods.new(self)   # echo / pull / execute / death burst / around hero / heal (plan E1)
+var _echo_mul := 1.0                      # damage share of the cast being echoed (1 = a real cast)
 var _level := LevelFlow.new()
 var region_ev := RegionEvents.new()   # the region's own event (region_events.gd)
 var _heal_fx: Array = []   # [{p, r, t}] Hồn Đầm heal rings being drawn
@@ -791,6 +793,7 @@ func _tick(dt: float) -> void:
 	_add_to(heal_by, "regen", hp - before)
 	_step_leech(dt)
 	_step_kill_cd()
+	keystones.step(dt)
 	_skills(dt)
 	if not _status_all.is_empty():
 		_status_all_t -= dt
@@ -1400,6 +1403,7 @@ func skill_pick_ids() -> Array[String]:
 
 func _cast(sid: String, ts: Dictionary, how: String) -> void:
 	_casts().cast(sid, ts, how)
+	keystones.on_cast(sid, ts, how)   # card-tree keystone mechanics (plan E1)
 
 
 var _casts_obj: RunCasts

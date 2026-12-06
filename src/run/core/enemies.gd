@@ -148,6 +148,8 @@ var total_kills := 0
 var damage_by := {}
 var hits_by := {}
 var kills_by := {}
+var kill_src: Array[String] = []   # the source of each kill since drain_kills (keystone death bursts)
+var execute_by := {}               # skill id -> hp share its hits execute below (card-tree keystone, plan E1)
 var kills_kind := {}   # monster id (no "@elite") -> kills this run: the Album unlocks a monster at its first kill
 
 var spawn_ring := Vector2(760, 860)
@@ -1547,7 +1549,8 @@ func _damage(i: int, amount: float, kb: Vector2, source := "") -> void:
 		knock[i] += kb
 	_split(i, hp_before)
 	_check_phase(i)
-	if execute_below > 0.0 and hp[i] > 0.0 and hp[i] < hp_cap[i] * execute_below and _hero_source(source) \
+	var exb := maxf(execute_below, float(execute_by.get(source, 0.0)))   # execute_by: a keystone's own (plan E1)
+	if exb > 0.0 and hp[i] > 0.0 and hp[i] < hp_cap[i] * exb and _hero_source(source) \
 			and k_elite[kind[i]] == 0 and k_boss[kind[i]] == 0:
 		damage_by[source] = float(damage_by.get(source, 0.0)) + hp[i]
 		hp[i] = 0.0
@@ -1565,6 +1568,7 @@ func _damage(i: int, amount: float, kb: Vector2, source := "") -> void:
 		_corrode_burst(i)
 		kill_boss.append(k_boss[kind[i]])
 		kill_pos.append(pos[i])
+		kill_src.append(source)
 		kill_elem.append(String(element_of.get(source, source)))   # a status kill (burn, poison…) keeps its own name
 		kill_xp.append(k_xp[kind[i]])
 		kill_gold.append(float(k_extra[kind[i]].get("gold_drop", 0)))
@@ -1829,6 +1833,7 @@ func drain_kills() -> void:
 	kill_gold.clear()
 	kill_chest.clear()
 	kill_pos.clear()
+	kill_src.clear()
 	kill_xp.clear()
 	kill_elite.clear()
 	kill_boss.clear()

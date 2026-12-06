@@ -31,6 +31,8 @@ func step() -> void:
 	var chest_chance := float(run.cfg.get("elite", {}).get("chest_chance", 1.0))
 	var heal_frac = run.heal_on_kill()   # Khát máu: elites and bosses feed the hero
 	for i in run.enemies.kill_pos.size():
+		if i < run.enemies.kill_src.size():
+			run.keystones.on_kill(run.enemies.kill_src[i], run.enemies.kill_pos[i])
 		run.kill_burst(run.enemies.kill_pos[i], run.enemies.kill_elem[i] if i < run.enemies.kill_elem.size() else "physical")
 		if run.drops_xp(run.enemies.kill_elite[i] == 1 or run.enemies.kill_boss[i] == 1):
 			run.pickups.drop(Pickups.GEM, run.enemies.kill_pos[i], run.enemies.kill_xp[i])

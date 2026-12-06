@@ -22,7 +22,8 @@ func cast(sid: String, ts: Dictionary, how: String) -> void:
 		run._casting_clone = false
 		run.player_pos = saved
 		return
-	var dmg = run.skill_damage(sid) * (float(run.cfg.get("clone", {}).get("damage_mul", 0.5)) if run._clone_pass else 1.0)
+	var dmg = run.skill_damage(sid) * (float(run.cfg.get("clone", {}).get("damage_mul", 0.5)) if run._clone_pass else 1.0) * run._echo_mul
+	var around: bool = bool(run.tree_mods(sid).get("around_hero", false))   # keystone: land on a ring round the hero
 	var sc = run._sprite_scale * run.skill_size(sid)
 	var sprite = run._skill_sprite(sid, ts)
 	var center = run.player_pos + run._hit_center
@@ -61,6 +62,9 @@ func cast(sid: String, ts: Dictionary, how: String) -> void:
 				if int(targets[k]) >= 0:
 					dir = (run.enemies.center_of(targets[k]) - center).normalized()
 					aim = run.enemies.center_of(targets[k])
+				if around:
+					aim = KeystoneMods.ring(center, n, float(ts.get("ring_r", 90.0)), run.clock * 1.7)[k]
+					dir = (aim - center).normalized()
 				if bool(ts.get("at_hero", false)):   # Chém quét / Trọng kiếm / Tiếng hét: the arc starts at the hero, turned to the monster
 					aim = center
 				var anim = String(ts.get("anim", "burst"))
@@ -188,6 +192,10 @@ func cast(sid: String, ts: Dictionary, how: String) -> void:
 				var far = pool_i.filter(func(i: int) -> bool: return run.enemies.pos[i].distance_to(center) >= min_r)
 				if not far.is_empty():
 					pool_i = far
+			if around:
+				for p_r: Vector2 in KeystoneMods.ring(center, run._skill_count(sid, ts), float(ts.get("ring_r", 90.0)), run.clock * 1.7):
+					run._add_fx(sprite, String(ts.get("anim", "burst")), sc, dmg, float(ts.get("duration", -1.0)), p_r, sid, kb)
+				pool_i.clear()
 			for k in run._skill_count(sid, ts):
 				if pool_i.is_empty():
 					break
@@ -200,7 +208,11 @@ func cast(sid: String, ts: Dictionary, how: String) -> void:
 				near.sort_custom(func(x: int, y: int) -> bool: return run.enemies.pos[x].distance_squared_to(center) < run.enemies.pos[y].distance_squared_to(center))
 				near.resize(60)
 			var pts: Array = near.map(func(i: int) -> Vector2: return run.enemies.pos[i])
-			for j: int in run.crowd_pick(pts, float(ts.get("crowd_radius", 60.0)), run._skill_count(sid, ts)):
+			var picked: Array = run.crowd_pick(pts, float(ts.get("crowd_radius", 60.0)), run._skill_count(sid, ts))
+			if around:
+				pts = KeystoneMods.ring(center, run._skill_count(sid, ts), float(ts.get("ring_r", 90.0)), run.clock * 1.7)
+				picked = range(pts.size())
+			for j: int in picked:
 				if ts.has("lob"):   # Bom nổ (user 2026-12-03): thrown in an arc, lands, the fuse flashes, then it blows
 					var lb: Dictionary = ts["lob"]
 					run._lobs.append({"from": center, "to": pts[j], "t": 0.0, "flight": float(lb.get("flight", 0.5)),

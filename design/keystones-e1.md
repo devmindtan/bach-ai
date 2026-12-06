@@ -1,4 +1,4 @@
-# Thẻ khoá riêng cho chiêu bậc cao (kế hoạch E1, 2026-12-06): CHỜ DUYỆT
+# Thẻ khoá riêng cho chiêu bậc cao (kế hoạch E1, 2026-12-06): người dùng duyệt "làm hết danh sách"
 
 ## Vấn đề
 56/56 cây thẻ cùng khung 8 nút; hai thẻ khoá cuối gần như luôn lấy từ 5 mẫu dùng chung:
@@ -50,3 +50,37 @@ Hút máu vẫn còn ở các chiêu Thường / Hiếm của Kiếm sĩ và Sá
 
 ## Làm thế nào
 Mỗi dòng một commit (mod mới + test + ảnh). Thứ tự: theo lớp, Kiếm sĩ → Pháp sư → Cung thủ → Sát thủ.
+
+## Đã làm (2026-12-06)
+
+Bảng đề xuất ở trên là bản nháp; khi làm, 25 thẻ dùng 6 cơ chế chung của `KeystoneMods` (`src/run/core/keystone_mods.gd`)
+— lặp đòn (echo), hút quái (pull), kết liễu (execute), nổ khi chết (death_burst), quanh người (around_hero), hồi máu
+(heal_cast) — mỗi thẻ có cái giá riêng. Bản đang chạy:
+
+| Chiêu | Thẻ khoá | Cơ chế | Mô tả trong game |
+|---|---|---|---|
+| whirlwind | Mắt bão | pull | Mỗi lần xoáy hút quái quanh người vào gần (40 px). Sát thương −20%. |
+| ground_slam | Dư chấn | echo | Sau 0,6 giây dậm thêm một lần 50% sát thương. Hồi chiêu +20%. |
+| holy_column | Thánh địa | heal_cast | Mỗi lần gọi cột hồi 3% máu tối đa. Bớt 1 cột. |
+| judgement | Tử hình | execute | Đòn trúng quái thường dưới 15% máu thì giết ngay. Sát thương −15%. |
+| earthquake | Vòng chấn | around_hero | Vết nứt mọc thành vòng quanh người thay vì vào chỗ quái đông. Vùng −20%. |
+| solar_ray | Nhật thực | echo | Sau 0,8 giây chiếu thêm một lần 60% sát thương. Hồi chiêu +30%. |
+| god_hammer | Sấm truyền | echo | Sau 0,4 giây búa thứ hai rơi, 70% sát thương. Hồi chiêu +20%. |
+| frost_nova | Vỡ băng | death_burst | Quái chết vì chiêu này nổ băng, 50% sát thương. Hồi chiêu +15%. |
+| thunder_javelin | Cột thu lôi | echo | Sau 0,5 giây phóng thêm một loạt giáo 60% sát thương. Hồi chiêu +20%. |
+| meteor | Sao chổi | death_burst | Quái chết vì thiên thạch nổ thêm, 50% sát thương. Hồi chiêu +15%. |
+| fire_wall | Vòng lửa | around_hero | Tường lửa mọc thành vòng quanh người. Vùng −20%. |
+| black_hole | Siêu tân tinh | death_burst | Quái chết trong hố đen nổ, 50% sát thương. Hồi chiêu +15%. |
+| void_orb | Kép hư | echo | Sau 0,4 giây bắn thêm một cầu 60% sát thương. Sát thương −15%. |
+| blizzard | Mắt bão tuyết | around_hero | Bão tuyết rơi thành vòng quanh người. Vùng −20%. |
+| storm | Siêu dẫn | execute | Sét giết ngay quái thường dưới 12% máu. Sát thương −10%. |
+| land_mine | Mìn dây | death_burst | Quái chết vì mìn nổ thêm, 50% sát thương. Hồi chiêu +15%. |
+| thunder_arrow | Giông | echo | Sau 0,3 giây bắn thêm một loạt 50% sát thương. Hồi chiêu +20%. |
+| arrow_rain | Bắn bọc | around_hero | Mưa tên rơi thành vòng quanh người. Vùng −20%. |
+| hawk | Đàn ưng | effects | Thêm 1 chim ưng. Sát thương mỗi chim −20%. |
+| flurry | Ảnh sát | echo | Sau 0,5 giây bóng của bạn chém lại, 60% sát thương. Hồi chiêu +20%. |
+| death_sigil | Lây ấn | death_burst | Quái chết vì ấn nổ, 50% sát thương lên quái quanh. Hồi chiêu +15%. |
+| shadow_crow | Quạ đêm | echo | Sau 0,6 giây quạ lao lại lần hai, 60% sát thương. Hồi chiêu +20%. |
+| blade_ring | Lốc hút | pull | Mỗi vòng dao hút quái quanh người vào gần (40 px). Sát thương −15%. |
+| shadow_strike | Bóng đôi | echo | Sau 0,4 giây bóng đâm lại, 50% sát thương. Hồi chiêu +20%. |
+| poison_cloud | Mây độc quanh | around_hero | Độc vụ phủ thành vòng quanh người. Vùng −20%. |
