@@ -2021,7 +2021,11 @@ func trigger_special(sp: Dictionary) -> void:
 			var ring_sheet: SpriteSheet = sheets.get(ring_sprite)
 			var spin := ring_sheet.duration("cast") if ring_sheet != null and ring_sheet.has_animation("cast") else 0.0
 			pulses.start(sp, reach, dmg, src, spin)
-			_ring_fx(reach, ring_sprite, "cast" if ring_sprite != "stomp-i" else "burst")
+			var ring := _ring_fx(reach, ring_sprite, "cast" if ring_sprite != "stomp-i" else "burst")
+			if sp.has("spin") and sp.has("spin_frames") and not ring.is_empty():   # the ring keeps spinning
+				var fps := spin / maxf(1.0, float(ring_sheet.animation("cast").get("frames", 1)))
+				ring["life"] = float(sp["spin"]) + spin - float(sp["spin_frames"][1]) * fps
+				ring["sustain"] = [float(sp["spin_frames"][0]) * fps, float(sp["spin_frames"][1]) * fps]
 			Sfx.play("quake")
 		"chain_shock":
 			for i in enemies.nearest_n(center, int(sp.get("count", 6))):
@@ -2088,15 +2092,15 @@ func trigger_special(sp: Dictionary) -> void:
 
 ## A ring burst drawn as big as the damage circle: the scale comes from the
 ## sprite's own hitbox radius, so what the player sees is what gets hit.
-func _ring_fx(reach: float, sprite := "stomp-i", anim := "burst") -> void:
+func _ring_fx(reach: float, sprite := "stomp-i", anim := "burst") -> Dictionary:
 	var sheet: SpriteSheet = sheets.get(sprite)
 	if sheet == null:
 		_warn_missing_fx(sprite, anim, false)
-		return
+		return {}
 	var hb := SpriteHitbox.of(sheet, anim, Vector2.ZERO, 1.0)
 	var r1 := hb.radius if hb != null and hb.radius > 0.0 else 25.0
 	r1 *= float(sheet.meta.get("px_scale", 1.0))   # _add_fx applies px_scale again
-	_add_fx(sprite, anim, reach / r1, 0.0)
+	return _add_fx(sprite, anim, reach / r1, 0.0)
 
 
 ## A legendary special's own one-shot visual, spawned at the hero (ward-* sprites).
@@ -3541,6 +3545,8 @@ func _draw_fx(under: bool) -> void:
 			continue
 		var looping: bool = fx["anim"] == "spin" or fx.has("shot")
 		var t := fmod(float(fx["t"]), sh.duration(fx["anim"])) if looping else float(fx["t"])
+		if fx.has("sustain"):   # Thánh kiếm: the spin frames loop until the ring fades
+			t = SpecialPulse.sustain_t(float(fx["t"]), float(fx["life"]), sh.duration(fx["anim"]), fx["sustain"][0], fx["sustain"][1])
 		sh.draw(self, fx["anim"], t, _fx_pos(fx), float(fx["scale"]), false, Color(1, 1, 1, _vfx_alpha))
 
 

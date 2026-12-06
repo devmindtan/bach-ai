@@ -247,8 +247,9 @@ func test_special_card_is_one_level_at_its_full_strength() -> void:
 	var r := _run()
 	r.levels["sp_aegis_blade"] = 1
 	var one: Dictionary = r.card_specials()[0]
-	_check(is_equal_approx(float(one["damage_mul"]), 3.0) and float(one["every"]) < 5.0,
-		"Thánh kiếm hits at 300%% every 4.56 s, got %s" % [one])
+	var total := float(one["damage_mul"]) * float(one.get("spin", 1.0)) / float(one.get("beat", 1.0))
+	_check(total >= 3.0 and float(one["every"]) < 5.0,   # 2026-12-06: 60% every 0.5 s over a 3 s spin
+		"Thánh kiếm deals >= 300%% per spin every 4.56 s, got %s" % [one])
 	_check(String(one["item"]) == "sp_aegis_blade", "the card is the damage source")
 	r.free()
 
