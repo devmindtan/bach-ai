@@ -1190,6 +1190,9 @@ func show_end(won: bool) -> void:
 		if bool(rr.get("endless", false)):   # Vô tận: how long and how many Vòng (design/endless.md)
 			var et := int(rr.get("endless_time", 0.0))
 			title = "Vô tận · %02d:%02d · Vòng %d" % [et / 60, et % 60, int(rr.get("endless_cycle", 1))]
+	if UiMode.mobile():   # phone: design-web mobile-runend direction 2 (user 2026-12-08)
+		RunEndMobile.show(self, won, title, rr)
+		return
 	# design-web run-end "Bản cũ sắp xếp lại" (user 2026-11-30: keep the panel, rework the layout): the title and a
 	# subtitle; on the left the run's numbers and what was earned as icon tiles; on the right the tabbed skill table
 	var root := _open(title)
@@ -1275,20 +1278,7 @@ func _end_side(won: bool, rr: Dictionary, total: float) -> VBoxContainer:
 	gap.custom_minimum_size = Vector2(0, 14)
 	v.add_child(gap)
 	v.add_child(_label("NHẬN ĐƯỢC", 15, BORDER))
-	var tiles := []
-	if not rr.is_empty():
-		if won:
-			tiles.append(["coin", "+%d" % (int(rr.get("stage_gold", 0)) + int(rr.get("collected", 0))), "Vàng"])
-			if String(rr.get("challenge", "")) != "":
-				tiles.append(["pill", "+%d" % int(rr.get("pills", 0)), "Tẩy Tủy Đan"])
-			else:
-				tiles.append(["gem", "+%d" % int(rr.get("gems", 0)), "Đá"])
-		else:
-			tiles.append(["coin", "+%d" % int(rr.get("collected", 0)), "Vàng giữ lại"])
-		if int(rr.get("essence", 0)) > 0:
-			tiles.append(["essence", "+%d" % int(rr["essence"]), "Tinh hoa"])
-		if int(rr.get("shards", 0)) > 0:
-			tiles.append(["shard", "+%d" % int(rr["shards"]), "Mảnh thẻ"])
+	var tiles := end_tiles(won, rr)
 	# user 2026-12-03 ("làm chỗ nhận được gọn lại"): the currencies on one row of small chips (icon + number, the
 	# name in the tooltip), the won gear as small chips two to a row below
 	var cur := HBoxContainer.new()
@@ -1313,6 +1303,25 @@ func _end_side(won: bool, rr: Dictionary, total: float) -> VBoxContainer:
 		Tip.attach(gt, String(d.get("name", id)), String(d.get("desc", "")))
 		grid.add_child(gt)
 	return v
+
+
+## What the run earned as [icon, "+n", name] (gold, gems or pills, essence, shards): the PC and phone end panels.
+func end_tiles(won: bool, rr: Dictionary) -> Array:
+	var tiles := []
+	if not rr.is_empty():
+		if won:
+			tiles.append(["coin", "+%d" % (int(rr.get("stage_gold", 0)) + int(rr.get("collected", 0))), "Vàng"])
+			if String(rr.get("challenge", "")) != "":
+				tiles.append(["pill", "+%d" % int(rr.get("pills", 0)), "Tẩy Tủy Đan"])
+			else:
+				tiles.append(["gem", "+%d" % int(rr.get("gems", 0)), "Đá"])
+		else:
+			tiles.append(["coin", "+%d" % int(rr.get("collected", 0)), "Vàng giữ lại"])
+		if int(rr.get("essence", 0)) > 0:
+			tiles.append(["essence", "+%d" % int(rr["essence"]), "Tinh hoa"])
+		if int(rr.get("shards", 0)) > 0:
+			tiles.append(["shard", "+%d" % int(rr["shards"]), "Mảnh thẻ"])
+	return tiles
 
 
 ## One "Nhận được" tile: icon, value, a small caption on the right, framed in [param edge].
@@ -1382,23 +1391,24 @@ func _end_tabs(report: Array) -> VBoxContainer:
 const CHART_COLS := [Color("f2c14e"), Color("6fb7e0"), Color("e0604a"), Color("8ae05a")]
 
 
-func _damage_chart(report: Array) -> Control:
+func _damage_chart(report: Array, big := false) -> Control:
+	var fs := 28 if big else 14   # phone: text >= 24 px (design-web mobile-runend)
 	var v := VBoxContainer.new()
 	var top: Array = report.slice(0, 4)
 	var legend := HBoxContainer.new()
 	legend.add_theme_constant_override("separation", 14)
 	v.add_child(legend)
 	for k in top.size():
-		legend.add_child(_label("■ " + String(top[k]["name"]), 14, CHART_COLS[k]))
+		legend.add_child(_label("■ " + String(top[k]["name"]), fs, CHART_COLS[k]))
 	var chart := Control.new()
-	chart.custom_minimum_size = Vector2(600, 240)
+	chart.custom_minimum_size = Vector2(840, 330) if big else Vector2(600, 240)
 	v.add_child(chart)
 	var tl: Array = run.dmg_timeline
 	chart.draw.connect(func() -> void:
-		var r := Rect2(Vector2(30, 6), chart.size - Vector2(36, 26))
+		var r := Rect2(Vector2(30, 6), chart.size - Vector2(36, 26 + (16 if big else 0)))
 		chart.draw_rect(r, Color(1, 1, 1, 0.05))
 		if tl.size() < 2 or top.is_empty():
-			chart.draw_string(ThemeDB.fallback_font, r.position + Vector2(10, 24), "Chưa đủ dữ liệu", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, MUTED)
+			chart.draw_string(ThemeDB.fallback_font, r.position + Vector2(10, 24), "Chưa đủ dữ liệu", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, MUTED)
 			return
 		var series := []
 		var peak := 1.0
@@ -1419,8 +1429,8 @@ func _damage_chart(report: Array) -> Control:
 				line.append(Vector2(r.position.x + r.size.x * j / float(n - 1), r.end.y - r.size.y * float(series[k][j]) / peak))
 			chart.draw_polyline(line, CHART_COLS[k], 2.0, true)
 		for m in range(0, int(float(tl[n - 1][0])) + 1, 60):   # a tick each minute
-			var x := r.position.x + r.size.x * (m / maxf(1.0, float(tl[n - 1][0])))
-			chart.draw_string(ThemeDB.fallback_font, Vector2(x - 6, r.end.y + 16), "%d:00" % (m / 60), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MUTED))
+			var x := minf(r.position.x + r.size.x * (m / maxf(1.0, float(tl[n - 1][0]))), r.end.x - (58.0 if big else 24.0))   # the last tick stays in the box
+			chart.draw_string(ThemeDB.fallback_font, Vector2(x - 6, r.end.y + (34 if big else 16)), "%d:00" % (m / 60), HORIZONTAL_ALIGNMENT_LEFT, -1, 24 if big else 12, MUTED))
 	return v
 
 

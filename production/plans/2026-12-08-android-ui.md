@@ -25,7 +25,7 @@ Lỗi (sửa ngay, không cần thiết kế):
 Thiếu thông tin so với PC (cần thiết kế trên web trước):
 | Màn | PC có, phone không |
 |---|---|
-| Thua / Thắng (06, 07) | bản PC thu nhỏ đặt giữa: chữ bảng sát thương ~10 px, không đọc được trên điện thoại; nửa dưới trống |
+| Thua / Thắng (06, 07) | bản PC thu nhỏ đặt giữa: chữ bảng sát thương ~10 px, không đọc được trên điện thoại; nửa dưới trống. **Đã làm:** hướng 2 của design-web mobile-runend (người dùng chọn 2026-12-08) |
 | Nhân vật trong trận (05c) | thẻ từng chiêu (sát thương, hồi chiêu, vùng, cấp ■■□), dòng "gốc + thẻ" của từng chỉ số |
 | Sảnh (01) | chiêu khởi đầu và mô tả ("Chém kiếm…"), "Xem đủ chỉ số" |
 | Chọn ải (01f) / Thử thách (01j) | chọn **bộ thẻ** mang vào trận, độ khó so với Ải 1 (máu/sát thương/mật độ quái), phần thưởng khi thắng; bảng **Chi tiết** (chỉ số từng quái, mốc thời gian, sự kiện) |
