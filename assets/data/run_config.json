@@ -342,7 +342,7 @@
         "name": "Thương nhân lang thang",
         "sprite": "event-cart",
         "color": "#ffd36b",
-        "call": "Một thương nhân lang thang ghé qua! Bấm E để xem hàng",
+        "call": "Một thương nhân lang thang ghé qua!",
         "tall": 84.0,
         "scale": 0.8,
         "wares": [

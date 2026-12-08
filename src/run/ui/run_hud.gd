@@ -282,8 +282,7 @@ func _draw_pointers() -> void:
 	var e = run.enemies
 	if e == null:
 		return
-	var sc := maxf(0.01, Prefs.current().current_scale())
-	var vp := get_viewport_rect().size / sc
+	var vp := hud_view(get_viewport_rect().size, Prefs.current().current_scale(), UiMode.hud_scale())
 	var area := Rect2(EDGE_MARGIN, TOP_BAND, vp.x - EDGE_MARGIN * 2.0, vp.y - TOP_BAND - BOTTOM_BAND)
 	var cam: Vector2 = run.camera_center()
 	var half := vp * 0.5
@@ -330,6 +329,12 @@ func _pointer(area: Rect2, d: Vector2, col: Color, size: float, dist: float, bos
 
 
 ## The boss's name and hp under the clock while one is alive.
+## The HUD's own view size: the viewport over the UI scale and the phone's [param hud] scale (the HUD node is drawn
+## [param hud] times bigger, so its layout rect is that much smaller).
+static func hud_view(viewport: Vector2, ui_scale: float, hud: float) -> Vector2:
+	return viewport / maxf(0.01, ui_scale) / maxf(0.01, hud)
+
+
 ## A wave call across the upper screen while run.wave_call_t runs (fades in the last 0.5 s).
 func _draw_wave_call(font: Font) -> void:
 	if run.wave_call_t <= 0.0 or run.wave_call == "":
@@ -337,7 +342,7 @@ func _draw_wave_call(font: Font) -> void:
 	var a := clampf(run.wave_call_t / 0.5, 0.0, 1.0)
 	var sz := 30
 	var w := font.get_string_size(run.wave_call, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
-	var vp := get_viewport_rect().size / maxf(0.01, Prefs.current().current_scale())
+	var vp := hud_view(get_viewport_rect().size, Prefs.current().current_scale(), UiMode.hud_scale())
 	var p := Vector2(vp.x * 0.5 - w * 0.5, 150.0)
 	draw_string_outline(font, p, run.wave_call, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 8, Color(0.08, 0.04, 0.04, a))
 	draw_string(font, p, run.wave_call, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color(1.0, 0.78, 0.35, a))
