@@ -16,3 +16,14 @@ func test_phone_parts_exist() -> void:
 	for f: String in ["_m_deck_row(iw)", "_m_stage_page(root)", "\"Độ khó\""]:
 		if not src.contains(f):
 			failures.append("phone stage page lacks %s" % f)
+
+
+## Phone trials list (design-web mobile-gaps trials): each strip names the rule and "Ải 8 · 3 phút · Tẩy Tủy Đan +2 / +1".
+func test_trial_meta_line() -> void:
+	var scr: GDScript = load("res://src/front/stage_select.gd")
+	var t: String = scr.trial_meta({"base": 8, "duration": 180}, 2, 1)
+	if t != "Ải 8 · 3 phút · Tẩy Tủy Đan +2 / +1":
+		failures.append("trial meta: %s" % t)
+	var src := FileAccess.get_file_as_string("res://src/front/stage_select.gd")
+	if not src.contains("trial_meta(c, int(_challenges.data"):
+		failures.append("phone trials list does not show the meta line")

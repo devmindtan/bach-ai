@@ -1177,7 +1177,7 @@ func _m_trials_left(root: Control, left_w: float) -> Button:
 			MobileKit.box(MobileKit.PANEL_IN, MobileKit.GOLD, 6), func() -> void:
 				_ch = id
 				_rebuild())
-		b.custom_minimum_size = Vector2(0, 112)
+		b.custom_minimum_size = Vector2(0, 160 if open else 112)
 		var h := HBoxContainer.new()
 		h.set_anchors_preset(Control.PRESET_FULL_RECT)
 		h.offset_left = 20
@@ -1193,13 +1193,34 @@ func _m_trials_left(root: Control, left_w: float) -> Button:
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_child(v)
-		v.add_child(MobileKit.label(String(c.get("name", id)), 34, MobileKit.GOLD if open else MobileKit.OFF))
-		var sub := ("Đã thắng %d lần" % wins) if wins > 0 else ("Chưa thắng" if open else "Mở khi vượt Ải %d" % int(c.get("unlock", 0)))
-		v.add_child(MobileKit.label(sub, 26, MobileKit.SOFT if open else MobileKit.OFF))
+		# the PC strip's rule and facts (design-web mobile-gaps trials): name + status, the rule, "Ải 8 · 3 phút · …"
+		var head := HBoxContainer.new()
+		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(head)
+		var nm := MobileKit.label(String(c.get("name", id)), 34, MobileKit.GOLD if open else MobileKit.OFF)
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(nm)
+		var rule := String(c.get("desc", ""))
+		if open:
+			var st := MobileKit.label(("Đã thắng %d lần" % wins) if wins > 0 else "Chưa thắng", 26, Color("8fd08a") if wins > 0 else MobileKit.SOFT)
+			st.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			head.add_child(st)
+		var line := MobileKit.label(rule if open else "Mở khi vượt Ải %d · %s" % [int(c.get("unlock", 0)), rule], 28 if open else 26, MobileKit.TEXT if open else MobileKit.OFF)
+		line.clip_text = true
+		line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		line.custom_minimum_size.x = 80
+		v.add_child(line)
+		if open:
+			v.add_child(MobileKit.label(trial_meta(c, int(_challenges.data.get("pills_first", 2)), int(_challenges.data.get("pills", 1))), 26, MobileKit.SOFT))
 		col.add_child(b)
 		if on:
 			chosen = b
 	return chosen
+
+
+## "Ải 8 · 3 phút · Tẩy Tủy Đan +2 / +1": a trial's base stage, length and pills (first win / again).
+static func trial_meta(c: Dictionary, pills_first: int, pills: int) -> String:
+	return "Ải %d · %d phút · Tẩy Tủy Đan +%d / +%d" % [int(c.get("base", 1)), int(c.get("duration", 300)) / 60, pills_first, pills]
 
 
 ## The phone detail panel on the right: heading, the mode chips, the mode's facts and "Vào trận".
