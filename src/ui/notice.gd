@@ -43,13 +43,15 @@ static func note(title: String, sub := "", icon: Texture2D = null, warn := false
 		_notes = HBoxContainer.new()
 		_notes.add_theme_constant_override("separation", 8)
 		_notes.resized.connect(func() -> void:
-			_notes.position = Vector2(roundf((1280 - _notes.size.x) * 0.5), NOTE_BOTTOM - _notes.size.y))
+			var vs: Vector2 = _notes.get_viewport_rect().size if UiMode.mobile() else Vector2(1280, 720)
+			_notes.position = Vector2(note_x(vs.x, _notes.size.x), vs.y - (720.0 - NOTE_BOTTOM) - _notes.size.y))
 		_notes.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		layer.add_child(_notes)
 	while _notes.get_child_count() >= NOTE_MAX:
 		var old := _notes.get_child(0)
 		_notes.remove_child(old)
 		old.queue_free()
+	var st := note_style(UiMode.mobile())
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Journal.PAPER
@@ -74,17 +76,17 @@ static func note(title: String, sub := "", icon: Texture2D = null, warn := false
 	if icon != null:
 		var ic := TextureRect.new()
 		ic.texture = tight(icon)
-		ic.custom_minimum_size = Vector2(24, 24)
+		ic.custom_minimum_size = Vector2(st["icon"], st["icon"])
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(ic)
-	var t := Journal.ink(title, 18)   # one line: title, then the detail in soft ink
+	var t := Journal.ink(title, int(st["title"]))   # one line: title, then the detail in soft ink
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(t)
 	if sub != "":
-		var s := Journal.ink(sub, 15, Journal.INK_SOFT)
+		var s := Journal.ink(sub, int(st["sub"]), Journal.INK_SOFT)
 		s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(s)
 	_notes.add_child(p)
@@ -93,6 +95,16 @@ static func note(title: String, sub := "", icon: Texture2D = null, warn := false
 	tw.tween_interval(NOTE_S)
 	tw.tween_property(p, "modulate:a", 0.0, 0.25)
 	tw.tween_callback(p.queue_free)
+
+
+## The note's ink and icon sizes: the PC's 18/15 px, the phone text sizes on a phone ([param mobile]).
+static func note_style(mobile: bool) -> Dictionary:
+	return {"title": 28, "sub": 24, "icon": 36} if mobile else {"title": 18, "sub": 15, "icon": 24}
+
+
+## The left edge that centres a note row [param w] wide on a screen [param vw] wide.
+static func note_x(vw: float, w: float) -> float:
+	return roundf((vw - w) * 0.5)
 
 
 ## [param icon] cut to its painted pixels: gear frames keep wide empty margins, so a 32 px box showed a small helmet.
