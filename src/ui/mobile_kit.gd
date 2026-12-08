@@ -168,6 +168,29 @@ static func back_arrow_points(size: Vector2) -> PackedVector2Array:
 	return PackedVector2Array([c + Vector2(-12, 0), c + Vector2(12, -14), c + Vector2(12, 14)])
 
 
+## A stepper chip's triangle in a chip of [param size]: [param dir] -1 points left, 1 right; 16x20, its box centred
+## (font glyphs ◂ ▸ differ in size and sit low in their cell).
+static func step_arrow_points(size: Vector2, dir: int) -> PackedVector2Array:
+	var c := (size / 2.0).round()
+	return PackedVector2Array([c + Vector2(8 * dir, 0), c + Vector2(-8 * dir, -10), c + Vector2(-8 * dir, 10)])
+
+
+## A chip with a drawn [param dir] arrow (-1 left, 1 right) instead of a glyph.
+static func arrow_chip(dir: int, cb: Callable, h := 72) -> Button:
+	var b := chip("", false, cb, h)
+	var a := Control.new()
+	a.set_anchors_preset(Control.PRESET_FULL_RECT)
+	a.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	a.draw.connect(func() -> void:
+		a.draw_colored_polygon(step_arrow_points(a.size, dir), GOLD if b.has_focus() or b.is_hovered() else TEXT))
+	b.focus_entered.connect(a.queue_redraw)
+	b.focus_exited.connect(a.queue_redraw)
+	b.mouse_entered.connect(a.queue_redraw)
+	b.mouse_exited.connect(a.queue_redraw)
+	b.add_child(a)
+	return b
+
+
 ## The bottom tab bar, [param tabs] = [icon, name, open, action]; it spans [param w] (the go button sits right of
 ## it). Returns the tab buttons.
 static func tab_bar(parent: Control, vp: Vector2, w: float, tabs: Array) -> Array[Button]:

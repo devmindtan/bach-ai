@@ -312,9 +312,9 @@ static func _mobile_row(col: VBoxContainer, o: Array) -> Button:
 	var step := func(d: int) -> void:
 		(o[2] as Callable).call(d)
 		refresh.call()
-	var down := MobileKit.chip("◂", false, func() -> void: step.call(-1), 80, 34)
+	var down := MobileKit.arrow_chip(-1, func() -> void: step.call(-1), 80)
 	down.custom_minimum_size.x = 80
-	var up := MobileKit.chip("▸", false, func() -> void: step.call(1), 80, 34)
+	var up := MobileKit.arrow_chip(1, func() -> void: step.call(1), 80)
 	up.custom_minimum_size.x = 80
 	for b: Button in [down, up]:
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
