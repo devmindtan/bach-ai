@@ -15,6 +15,7 @@ const M := 48.0          # side margin
 const TOP := 92.0        # strips start under the title
 const GAP := 20.0
 const RAIL_W := 260.0
+const SUB_H := 36.0      # a 28 px line under the title (odds / milestone note) pushes the strips down
 
 
 ## The stat line shown big: the first one that changes ([name, before, after]); the first line when none does.
@@ -52,16 +53,24 @@ static func show(p: Control, ids: Array[String], title: String) -> Control:
 	var t := _label(title.replace("Chọn một", "Chạm một dải để chọn"), 52, GOLD)
 	t.position = Vector2(M, 14)
 	root.add_child(t)
+	var top := TOP
+	if run.rarity != null:   # this level's card odds under the title, as on PC (design-web mobile-gaps levelup)
+		var odds := UiKit.rarity_odds_row(run.rarity.level_weights(run.level), 28, 24.0)
+		odds.alignment = BoxContainer.ALIGNMENT_BEGIN
+		odds.add_theme_constant_override("separation", 26)
+		odds.position = Vector2(M, 80)
+		root.add_child(odds)
+		top = TOP + SUB_H
 	var sw := vp.x - 2 * M - RAIL_W - GAP
-	var sh := (vp.y - TOP - 32.0 - GAP * 2) / 3.0
+	var sh := (vp.y - top - 32.0 - GAP * 2) / 3.0
 	var first: Button = null
 	for i in ids.size():
 		var b := _strip(p, run, i, ids[i], Vector2(sw, sh))
-		b.position = Vector2(M, TOP + i * (sh + GAP))
+		b.position = Vector2(M, top + i * (sh + GAP))
 		root.add_child(b)
 		if first == null:
 			first = b
-	_rail(p, run, root, Rect2(vp.x - M - RAIL_W, TOP, RAIL_W, vp.y - TOP - 32.0))
+	_rail(p, run, root, Rect2(vp.x - M - RAIL_W, top, RAIL_W, vp.y - top - 32.0))
 	if first != null:
 		first.call_deferred("grab_focus")   # keys still work; the focus frame is the strip's own gold rim
 	return root
@@ -404,21 +413,27 @@ static func _scroll(root: Control, r: Rect2) -> VBoxContainer:
 
 ## Skill pick / milestone pick on a phone: the same strips and rail as the level-up. Each item is
 ## {icon: Control, name, sub, line, key: [name, before, after] or [], pick: Callable}; more than three scroll.
-static func show_choices(p: Control, title: String, items: Array) -> Control:
+static func show_choices(p: Control, title: String, items: Array, note := "") -> Control:
 	var root := _frame(p, title)
+	var top := TOP
+	if note != "":   # e.g. milestones: "Chỉ có tác dụng trong trận này." under the title, as on PC
+		var nl := _label(note, 28, Color("ff9a6a"))
+		nl.position = Vector2(M, 80)
+		root.add_child(nl)
+		top = TOP + SUB_H
 	var vp: Vector2 = root.size
 	var sw := vp.x - 2 * M - RAIL_W - GAP
 	var rows := clampi(items.size(), 3, 4)   # milestones offer 4 (milestones.json offer_count): all on screen
 	var list: VBoxContainer
 	if items.size() > 4:
-		list = _scroll(root, Rect2(M, TOP, sw, vp.y - TOP - 32.0))
+		list = _scroll(root, Rect2(M, top, sw, vp.y - top - 32.0))
 	else:   # they fit: no scroll container
 		list = VBoxContainer.new()
-		list.position = Vector2(M, TOP)
-		list.size = Vector2(sw, vp.y - TOP - 32.0)
+		list.position = Vector2(M, top)
+		list.size = Vector2(sw, vp.y - top - 32.0)
 		root.add_child(list)
 	list.add_theme_constant_override("separation", int(GAP))
-	var sh := floorf((vp.y - TOP - 32.0 - GAP * (rows - 1)) / rows)
+	var sh := floorf((vp.y - top - 32.0 - GAP * (rows - 1)) / rows)
 	var bar := 20.0 if items.size() > 4 else 0.0
 	var first: Button = null
 	for it: Dictionary in items:
@@ -427,7 +442,7 @@ static func show_choices(p: Control, title: String, items: Array) -> Control:
 		if first == null:
 			first = b
 	var col := VBoxContainer.new()
-	col.position = Vector2(vp.x - M - RAIL_W, TOP)
+	col.position = Vector2(vp.x - M - RAIL_W, top)
 	col.size = Vector2(RAIL_W, 160)
 	col.add_theme_constant_override("separation", int(GAP))
 	root.add_child(col)

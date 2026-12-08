@@ -368,9 +368,9 @@ func show_milestone_pick(level: int, ids: Array[String]) -> void:
 			var info: Dictionary = run.milestones.info(ids[i], run.pool.get("upgrades", []))
 			var idx := i
 			items.append({"icon": _icon(String(info.get("icon", info.get("id", ""))), 104), "name": info.get("name", ""),
-				"sub": String(kinds.get(String(info.get("kind", "")), "")) + " · chỉ trong trận này", "line": String(info.get("desc", "")),
+				"sub": String(kinds.get(String(info.get("kind", "")), "")), "line": String(info.get("desc", "")),
 				"pick": func() -> void: run.choose(idx)})
-		LevelUpMobile.show_choices(self, "Mốc cấp %d! Chọn một phần thưởng" % level, items)
+		LevelUpMobile.show_choices(self, "Mốc cấp %d! Chọn một phần thưởng" % level, items, "Chỉ có tác dụng trong trận này.")
 		return
 	var root := _open("Mốc cấp %d! Chọn một phần thưởng" % level, false, true)   # dark like the level-up (user 2026-11-29)
 	_view_buttons(root)

@@ -201,7 +201,7 @@ static func node_icon(vector: String, pixel: String, px: float, folder := "tree"
 
 
 ## One row of card odds: each tier's gem and its share ([param weights] in tier order, they add to 100).
-static func rarity_odds_row(weights: Array, size := 14) -> HBoxContainer:
+static func rarity_odds_row(weights: Array, size := 14, gem := 16.0) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -209,7 +209,7 @@ static func rarity_odds_row(weights: Array, size := 14) -> HBoxContainer:
 	for t in RARITY_ORDER.size():
 		var cell := HBoxContainer.new()
 		cell.add_theme_constant_override("separation", 4)
-		cell.add_child(rarity_gem(RARITY_ORDER[t], 16.0))
+		cell.add_child(rarity_gem(RARITY_ORDER[t], gem))
 		var l := label("%s %s%%" % [RARITY_NAME[RARITY_ORDER[t]], _pct(float(weights[t]))], size, RARITY[RARITY_ORDER[t]])
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		cell.add_child(l)

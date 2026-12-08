@@ -44,3 +44,13 @@ func test_rail_has_character_button() -> void:
 		views.append(String(a[1]))
 	if not views.has("character") or not views.has("hidden"):
 		failures.append("level-up rail top actions %s lack Nhân vật / Ẩn bảng" % [views])
+
+
+## Android gaps (design-web mobile-gaps levelup / milestone): the phone shows the card odds and the milestone note.
+func test_phone_shows_odds_and_note() -> void:
+	var src := FileAccess.get_file_as_string("res://src/run/ui/level_up_mobile.gd")
+	if not src.contains("rarity_odds_row("):
+		failures.append("the phone level-up has no rarity odds line")
+	var panels := FileAccess.get_file_as_string("res://src/run/ui/run_panels.gd")
+	if not panels.contains('items, "Chỉ có tác dụng trong trận này.")'):
+		failures.append("the phone milestone pick has no 'only this run' note")
