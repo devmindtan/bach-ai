@@ -34,6 +34,10 @@ static func note(title: String, sub := "", icon: Texture2D = null, warn := false
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null:
 		return
+	if warn:   # a refusal sounds like the disabled-button thud it replaces on phones (ButtonFeel)
+		var audio := tree.root.get_node_or_null("Audio")
+		if audio != null:
+			audio.call("play_id", "ui_deny")
 	if _notes == null or not is_instance_valid(_notes):
 		var layer := CanvasLayer.new()
 		layer.layer = 95
