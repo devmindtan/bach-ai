@@ -533,7 +533,7 @@ func test_sky_arrow_draws_then_hits_the_whole_line_once() -> void:
 	var r := _run("archer", {"charged_shot": 1})
 	var e: Enemies = r.enemies
 	var hc: Vector2 = r.player_pos + r._hit_center   # the shot leaves from the hero's body
-	for p: Vector2 in [Vector2(80, 0), Vector2(420, 0), Vector2(200, 120)]:   # the last one off the line
+	for p: Vector2 in [Vector2(80, 0), Vector2(300, 0), Vector2(200, 120)]:   # the last one off the line
 		e.spawn("blob", Vector2.ZERO)
 		var i := e.count - 1
 		e.pos[i] = hc + p - (e.center_of(i) - e.pos[i])
