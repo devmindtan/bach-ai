@@ -298,6 +298,19 @@ func _build() -> void:
 	_menu.add_child(hint)
 
 
+const UNDERLINE := 4.0   # the focused word's ember underline (bottom border)
+
+
+## Height of a title menu word: the phone gives it a 96 px touch row; the PC one is its 30 px text (Godot: 50 px).
+static func item_height(phone: bool) -> float:
+	return 96.0 if phone else 50.0
+
+
+## Where the small second line ("Ải 3 · Kiếm sĩ") starts under a word: below the underline (user 2026-12-08).
+static func sub_line_y(phone: bool) -> float:
+	return item_height(phone) + UNDERLINE + 4.0
+
+
 ## A menu word (a flat text button: Godot sizes it from its text), muted; white with an ember underline when focused; a
 ## small second line under the main action.
 func _item(title: String, line: String, cb: Callable) -> Button:
@@ -307,12 +320,12 @@ func _item(title: String, line: String, cb: Callable) -> Button:
 	var phone := UiMode.mobile()
 	b.add_theme_font_size_override("font_size", 40 if phone else 30)
 	if phone:
-		b.custom_minimum_size = Vector2(0, 96)
+		b.custom_minimum_size = Vector2(0, item_height(true))
 	var plain := StyleBoxEmpty.new()
 	var on := StyleBoxFlat.new()
 	on.bg_color = Color(0, 0, 0, 0)
 	on.border_color = Color("ff7a3a")
-	on.border_width_bottom = 4
+	on.border_width_bottom = int(UNDERLINE)
 	for st in ["normal", "pressed", "disabled"]:
 		b.add_theme_stylebox_override(st, plain)
 	b.add_theme_stylebox_override("focus", on)
@@ -324,7 +337,7 @@ func _item(title: String, line: String, cb: Callable) -> Button:
 	b.mouse_entered.connect(func() -> void: b.grab_focus())
 	if line != "":
 		var l := UiKit.label(line, 26 if phone else 15, Color("e0b890"))
-		l.position = Vector2(2, 92 if phone else 50)
+		l.position = Vector2(2, sub_line_y(phone))
 		b.add_child(l)
 	return b
 

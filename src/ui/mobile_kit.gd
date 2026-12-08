@@ -150,15 +150,22 @@ static func top_bar(parent: Control, w: float, title: String, back: Callable, pu
 
 
 ## The ◂ back button of the top bar (96x80) at [param pos]; also on its own where a screen has no top bar (credits).
+## The arrow is a drawn triangle centred in the button: the ◂ font glyph sat off its cell (user 2026-12-08).
 static func back_button(parent: Control, pos: Vector2, back: Callable) -> Button:
 	var bb := button(Rect2(pos, Vector2(96, 80)), box(PANEL_IN), box(PANEL_IN, GOLD), back)
-	var arrow := label("◂", 56, GOLD)
+	var arrow := Control.new()
 	arrow.set_anchors_preset(Control.PRESET_FULL_RECT)
-	arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	arrow.draw.connect(func() -> void: arrow.draw_colored_polygon(back_arrow_points(arrow.size), GOLD))
 	bb.add_child(arrow)
 	parent.add_child(bb)
 	return bb
+
+
+## The back arrow's triangle in a button of [param size], pointing left, its box centred (28 px tall, 24 wide).
+static func back_arrow_points(size: Vector2) -> PackedVector2Array:
+	var c := (size / 2.0).round()
+	return PackedVector2Array([c + Vector2(-12, 0), c + Vector2(12, -14), c + Vector2(12, 14)])
 
 
 ## The bottom tab bar, [param tabs] = [icon, name, open, action]; it spans [param w] (the go button sits right of
