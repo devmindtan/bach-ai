@@ -1,5 +1,5 @@
 {
-  "_doc": "The game's current screens. res = window size for that screen (default 1280x720; small sizes check the game still lays out). `gamekit ui-shots bach-ai` captures each one into production/ui/<name>.png (overwriting) and the studio dashboard shows exactly this set. Re-run after any change the player can see, then commit production/ui. scene empty = main scene (the title screen); frames = 60 per second of game time (times --sim-steps).",
+  "_doc": "The game's current screens. res = window size for that screen (default 1280x720; small sizes check the game still lays out). `gamekit ui-shots bach-ai` captures each one into production/ui/<name>.png (overwriting) and the studio dashboard shows exactly this set. Re-run after any change the player can see, then commit production/ui. scene empty = main scene (the title screen); frames = 60 per second of game time (times --sim-steps). \"-phone\" entries (plan 2026-12-08-android-ui step 0): the same screen at 1560x720 with --mobile-ui, to compare PC and phone side by side.",
   "screens": [
     {
       "name": "00-title",
@@ -667,6 +667,747 @@
       "res": "1280x692",
       "args": [],
       "spec": "design/ux/skill-tree.md"
+    },
+    {
+      "name": "00-title-phone",
+      "spec": "design/ux/front-end.md",
+      "title": "Màn tiêu đề (có nhân vật: Tiếp tục) · phone",
+      "scene": "",
+      "frames": 40,
+      "args": [
+        "--force-slots",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "00a-title-new-phone",
+      "spec": "design/ux/front-end.md",
+      "title": "Màn tiêu đề lần đầu (Chơi) · phone",
+      "scene": "",
+      "frames": 40,
+      "args": [
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "00d-credits-phone",
+      "spec": "design/ux/front-end.md",
+      "title": "Ghi công (cuộn trước cổng) · phone",
+      "scene": "res://src/front/credits.tscn",
+      "frames": 90,
+      "args": [
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "00b-characters-phone",
+      "spec": "design/ux/front-end.md",
+      "title": "Chọn nhân vật · phone",
+      "scene": "res://src/front/characters.tscn",
+      "frames": 40,
+      "args": [
+        "--force-slots",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "00b2-characters-mage-phone",
+      "spec": "design/ux/front-end.md",
+      "title": "Chọn nhân vật: sổ pháp sư (nội tại dài nhất) · phone",
+      "scene": "res://src/front/characters.tscn",
+      "frames": 40,
+      "args": [
+        "--force-slots",
+        "--char-pick=1",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "00c-characters-new-phone",
+      "spec": "design/ux/front-end.md",
+      "title": "Chọn nhân vật: tạo mới (chọn class) · phone",
+      "scene": "res://src/front/characters.tscn",
+      "frames": 40,
+      "args": [
+        "--force-slots",
+        "--front-create",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01-lobby-phone",
+      "spec": "design/ux/front-end.md",
+      "title": "Sảnh chuẩn bị (kiếm sĩ) · phone",
+      "scene": "res://src/lobby/lobby.tscn",
+      "frames": 90,
+      "args": [
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01l-lobby-locked-phone",
+      "spec": "design/ux/front-end.md",
+      "title": "Sảnh của sổ mới: chương chưa mở mờ cả dòng (icon, chấm, số) · phone",
+      "scene": "res://src/lobby/lobby.tscn",
+      "frames": 90,
+      "args": [
+        "--preview-best=1",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01a-lobby-stats-phone",
+      "spec": "design/ux/front-end.md",
+      "title": "Sảnh: phụ lục chỉ số (C) · phone",
+      "scene": "res://src/lobby/lobby.tscn",
+      "frames": 90,
+      "args": [
+        "--lobby-stats",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01a2-lobby-ribbon-phone",
+      "spec": "design/ux/front-end.md",
+      "title": "Sảnh: dải đánh dấu đang chọn · phone",
+      "scene": "res://src/lobby/lobby.tscn",
+      "frames": 90,
+      "args": [
+        "--lobby-ribbon",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01c-lobby-mage-phone",
+      "spec": "design/ux/front-end.md",
+      "title": "Sảnh chuẩn bị (pháp sư) · phone",
+      "scene": "res://src/lobby/lobby.tscn",
+      "frames": 60,
+      "args": [
+        "--class=mage",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01b-lobby-settings-phone",
+      "spec": "design/ux/front-end.md",
+      "title": "Cài đặt (ở sảnh) · phone",
+      "scene": "res://src/lobby/lobby.tscn",
+      "frames": 30,
+      "args": [
+        "--lobby-settings",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01d-equipment-phone",
+      "spec": "design/ux/equipment.md",
+      "title": "Trang bị: búp bê giấy, túi đồ theo ô, so sánh với đồ đang mặc · phone",
+      "scene": "res://src/front/equipment.tscn",
+      "frames": 40,
+      "args": [
+        "--equip-slot=chest",
+        "--equip-view=dragon_chest",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01d2-equipment-legendary-phone",
+      "spec": "design/ux/equipment.md",
+      "title": "Trang bị huyền thoại, cột chi tiết dài nhất: dòng phụ + hiệu ứng đặc biệt + 5 dòng so sánh, nút Mặc vẫn ở đáy · phone",
+      "scene": "res://src/front/equipment.tscn",
+      "frames": 40,
+      "args": [
+        "--class=mage",
+        "--equip-slot=head",
+        "--equip-view=star_hat",
+        "--equip-plus=3",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01d3-equipment-enhance-phone",
+      "spec": "design/ux/equipment.md",
+      "title": "Trang bị: bảng Cường hoá (C) · phone",
+      "scene": "res://src/front/equipment.tscn",
+      "frames": 40,
+      "args": [
+        "--class=mage",
+        "--equip-slot=head",
+        "--equip-view=star_hat",
+        "--equip-plus=3",
+        "--equip-enhance",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01d4-equipment-assassin-phone",
+      "spec": "design/ux/equipment.md",
+      "title": "Trang bị Sát thủ: dao huyền thoại có dòng phụ Chí mạng · phone",
+      "scene": "res://src/front/equipment.tscn",
+      "frames": 30,
+      "args": [
+        "--class=assassin",
+        "--equip-slot=weapon",
+        "--equip-view=phantom_dagger",
+        "--equip-plus=10",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01j-trials-phone",
+      "spec": "design/ux/stage-select.md",
+      "title": "Chế độ Thử thách (luật riêng, thưởng Tẩy Tủy Đan) · phone",
+      "scene": "res://src/front/stage_select.tscn",
+      "frames": 30,
+      "args": [
+        "--trials",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01k-gacha-phone",
+      "spec": "design/ux/gacha.md",
+      "title": "Gacha (2 banner, tỉ lệ công khai, pity riêng, quay 10) · phone",
+      "scene": "res://src/front/gacha.tscn",
+      "frames": 30,
+      "args": [
+        "--gacha-demo",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01m-missions-phone",
+      "spec": "design/ux/missions.md",
+      "title": "Nhiệm vụ ngày (tiến độ, nhận đá, thưởng hoàn thành) · phone",
+      "scene": "res://src/front/missions.tscn",
+      "frames": 30,
+      "args": [
+        "--missions-demo",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01n-album-phone",
+      "spec": "design/ux/album.md",
+      "title": "Album: quái đã mở (loài, hệ yếu / kháng, chỉ số) · phone",
+      "scene": "res://src/front/album.tscn",
+      "frames": 30,
+      "args": [
+        "--album-sel=1",
+        "--album-all",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01n1-album-locked-phone",
+      "spec": "design/ux/album.md",
+      "title": "Album: quái chưa hạ (bóng đen, ?) · phone",
+      "scene": "res://src/front/album.tscn",
+      "frames": 30,
+      "args": [
+        "--album-sel=1",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01n2-album-skills-phone",
+      "spec": "design/ux/album.md",
+      "title": "Album: kỹ năng (hệ, hồi chiêu, mô tả) · phone",
+      "scene": "res://src/front/album.tscn",
+      "frames": 30,
+      "args": [
+        "--album-tab=2",
+        "--album-sel=1",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01n3-album-many-stamps-phone",
+      "spec": "design/ux/album.md",
+      "title": "Bách khoa: quái có 4 nhãn Yếu/Kháng (Ma Trơi) không làm tràn trang · phone",
+      "scene": "res://src/front/album.tscn",
+      "frames": 30,
+      "args": [
+        "--album-sel=5",
+        "--album-all",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01k2-gacha-history-phone",
+      "spec": "design/ux/gacha.md",
+      "title": "Gacha: tab Lịch sử (lượt quay của banner, mới nhất trước) · phone",
+      "scene": "res://src/front/gacha.tscn",
+      "frames": 30,
+      "args": [
+        "--gacha-demo",
+        "--gacha-tab=history",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01i2-deck-phone",
+      "spec": "design/ux/deck.md",
+      "title": "Bộ thẻ (bộ sưu tập, 3 bộ, 8 chiêu + 6 chỉ số) · phone",
+      "scene": "res://src/front/deck.tscn",
+      "frames": 30,
+      "args": [
+        "--deck-view=sharpen",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01i7-deck-named-phone",
+      "spec": "design/ux/deck.md",
+      "title": "Bộ thẻ có tên tự đặt dài (16 chữ) trên dải và ô Tên · phone",
+      "scene": "res://src/front/deck.tscn",
+      "frames": 30,
+      "args": [
+        "--deck-name=Săn trùm ải mười",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01i8-deck-long-text-phone",
+      "spec": "design/ux/deck.md",
+      "title": "Bộ thẻ: mô tả thẻ dài (Khiên chấn) không chạm nút Dùng bộ này · phone",
+      "scene": "res://src/front/deck.tscn",
+      "frames": 30,
+      "args": [
+        "--class=knight",
+        "--deck-view=shield_orbit",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01i9-deck-filter-phone",
+      "spec": "design/ux/deck.md",
+      "title": "Bộ thẻ lọc theo độ hiếm (phím F): chỉ thẻ Sử thi · phone",
+      "scene": "res://src/front/deck.tscn",
+      "frames": 30,
+      "args": [
+        "--deck-filter=epic",
+        "--deck-view=whirlwind",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01i3-card-tree-phone",
+      "spec": "design/ux/card-tree.md",
+      "title": "Cây thẻ Chém kiếm (nút có icon + ký hiệu, Mảnh thẻ) · phone",
+      "scene": "res://src/front/card_tree.tscn",
+      "frames": 30,
+      "args": [
+        "--card=blade_arc",
+        "--node-view=heavy",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01i4-card-tree-new-phone",
+      "spec": "design/ux/card-tree.md",
+      "title": "Cây thẻ của chiêu mới (Phán quyết): danh sách 12 thẻ cuộn được, tên nút dài · phone",
+      "scene": "res://src/front/card_tree.tscn",
+      "frames": 30,
+      "args": [
+        "--card=judgement",
+        "--node-view=ks_a",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01i6-card-tree-archer-phone",
+      "spec": "design/ux/card-tree.md",
+      "title": "Cây thẻ Cung thủ (15 thẻ cuộn, mô tả nút 2 dòng, Đặt lại thẻ dưới danh sách) · phone",
+      "scene": "res://src/front/card_tree.tscn",
+      "frames": 30,
+      "args": [
+        "--class=archer",
+        "--card=net_shot",
+        "--node-view=ks_a",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01i-skill-tree-phone",
+      "spec": "design/ux/skill-tree.md",
+      "title": "Cây kỹ năng (3 nhánh × 3 tầng, Tinh hoa, đặt lại bằng Tẩy Tủy Đan) · phone",
+      "scene": "res://src/front/skill_tree.tscn",
+      "frames": 30,
+      "args": [
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01f-stage-select-phone",
+      "spec": "design/ux/stage-select.md",
+      "title": "Chọn ải / chế độ (vùng × ải, chi tiết ải, Bắt đầu) · phone",
+      "scene": "res://src/front/stage_select.tscn",
+      "frames": 40,
+      "args": [
+        "--stage-pick=10",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01f3-stage-locked-phone",
+      "spec": "design/ux/stage-select.md",
+      "title": "Chọn ải: vùng 2, ải chưa mở có ổ khoá · phone",
+      "scene": "res://src/front/stage_select.tscn",
+      "frames": 40,
+      "args": [
+        "--stage-pick=11",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01f2-stage-detail-phone",
+      "spec": "design/ux/stage-detail.md",
+      "title": "Chi tiết ải (quái, mốc thời gian, phần thưởng) · phone",
+      "scene": "res://src/front/stage_select.tscn",
+      "frames": 40,
+      "args": [
+        "--stage-pick=30",
+        "--stage-detail",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "01g-loading-phone",
+      "spec": "design/ux/front-end.md",
+      "title": "Tải trận (nhẹ) · phone",
+      "scene": "res://src/front/loading.tscn",
+      "frames": 30,
+      "args": [
+        "--force-slots",
+        "--loading-hold",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "02-run-start-phone",
+      "title": "Vào ải (HUD, ô hồi chiêu) · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 240,
+      "args": [
+        "--demo",
+        "--seed=1",
+        "--sim-steps=2",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "03-run-crowd-phone",
+      "title": "Giữa trận (HUD, số sát thương, thanh máu quái) · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 600,
+      "args": [
+        "--demo",
+        "--seed=1",
+        "--sim-steps=4",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "03c-mage-run-phone",
+      "title": "Pháp sư giữa trận (đóng băng, cầu lửa, sét, thiên thạch) · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 1203,
+      "args": [
+        "--class=mage",
+        "--demo",
+        "--god",
+        "--seed=1",
+        "--sim-steps=6",
+        "--monster-hp=8",
+        "--skills=arcane_bolt:5,fireball:3,frost_nova:3,lightning:3,thunder_javelin:3,meteor:4",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "03b-buffs-phone",
+      "title": "Buff: huy hiệu dưới đất, vầng sáng quanh nhân vật, buff đang chạy trên HUD · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 150,
+      "args": [
+        "--demo",
+        "--seed=1",
+        "--sim-steps=2",
+        "--buff=haste_rune,power_orb,heal_bloom,magnetic_shield",
+        "--buff-ground=magnetic_shield,power_orb,haste_rune,heal_bloom",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "03d-boss-phone",
+      "title": "Ải 10: boss Vua Thạch Nhầy (thanh máu, vòng cảnh báo nhảy dậm) · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 1980,
+      "args": [
+        "--stage=10",
+        "--demo",
+        "--god",
+        "--seed=1",
+        "--sim-steps=10",
+        "--skills=blade_arc:3,whirlwind:2",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "04-level-up-phone",
+      "title": "Lên cấp (chọn 1 trong 3) · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 40,
+      "args": [
+        "--seed=1",
+        "--no-auto-pick",
+        "--level-now",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "04c-level-up-character-phone",
+      "title": "Lên cấp: Tab xem nhân vật · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 40,
+      "spec": "design/ux/level-up.md",
+      "args": [
+        "--seed=1",
+        "--no-auto-pick",
+        "--level-now",
+        "--level-view=character",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "04d-level-up-hidden-phone",
+      "title": "Lên cấp: H ẩn thẻ xem chiến trường · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 40,
+      "spec": "design/ux/level-up.md",
+      "args": [
+        "--seed=1",
+        "--no-auto-pick",
+        "--level-now",
+        "--level-view=hidden",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "04b-level-up-milestones-phone",
+      "title": "Lên cấp: mốc bậc mới và cấp tối đa · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 40,
+      "args": [
+        "--seed=1",
+        "--no-auto-pick",
+        "--level-now",
+        "--skills=earth_strike:1,haste:4",
+        "--offer=earth_strike,haste,back_slash",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "04e-level-up-long-phone",
+      "spec": "design/ux/level-up.md",
+      "title": "Lên cấp: thẻ có dòng mốc dài (Lưới cấp 4 → 5) và thẻ chỉ số · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 40,
+      "args": [
+        "--class=archer",
+        "--seed=1",
+        "--no-auto-pick",
+        "--level-now",
+        "--skills=net_shot:4",
+        "--offer=regen,net_shot,frost_arrow",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "05-pause-phone",
+      "title": "Tạm dừng (thẻ đã chọn, dạng lưới gọn) · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 300,
+      "args": [
+        "--demo",
+        "--seed=1",
+        "--sim-steps=4",
+        "--pause-at=12",
+        "--skills=blade_arc:5,back_slash:2,whirlwind:2,earth_strike:4,ground_slam:2,cleave_wave:3,holy_column:1,dash:2,toughness:1,sharpen:2,haste:5,reach:3,vitality:1,swift:2,magnet:1,regen:3",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "05c-character-phone",
+      "title": "Nhân vật (chỉ số, nguồn của từng chỉ số, số thật của từng chiêu) · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 120,
+      "args": [
+        "--demo",
+        "--seed=1",
+        "--sim-steps=2",
+        "--pause-at=3",
+        "--pause-view=character",
+        "--skills=blade_arc:3,back_slash:2,whirlwind:2,earth_strike:4,ground_slam:2,cleave_wave:3,holy_column:2,dash:2,sharpen:2,haste:4,reach:3,vitality:1,swift:2,magnet:1,regen:2,toughness:1",
+        "--buff=haste_rune,power_orb,heal_bloom,magnetic_shield",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "05b-settings-phone",
+      "title": "Cài đặt (trong trận) · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 300,
+      "args": [
+        "--demo",
+        "--seed=1",
+        "--sim-steps=4",
+        "--pause-at=12",
+        "--pause-view=settings",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "06-lose-phone",
+      "title": "Thua · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 2300,
+      "args": [
+        "--demo",
+        "--seed=1",
+        "--sim-steps=8",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "07-win-phone",
+      "title": "Vượt ải · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 2400,
+      "args": [
+        "--demo",
+        "--seed=1",
+        "--sim-steps=8",
+        "--god",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "07b-win-chart-phone",
+      "title": "Vượt ải: tab Theo thời gian (sát thương 4 chiêu mạnh nhất mỗi 10 giây) · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 2400,
+      "args": [
+        "--demo",
+        "--seed=1",
+        "--sim-steps=8",
+        "--god",
+        "--end-tab=time",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "08-milestone-phone",
+      "title": "Mốc cấp 7: chọn 1 trong 4 phần thưởng (chỉ trong trận) · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 40,
+      "args": [
+        "--class=mage",
+        "--seed=1",
+        "--milestone=7",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "09-stage-20-phone",
+      "title": "Ải 20: nền Rừng Âm U · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 60,
+      "args": [
+        "--stage=20",
+        "--demo",
+        "--seed=1",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "10-ask-reset-phone",
+      "spec": "design/ux/front-end.md",
+      "title": "Hỏi trước khi tẩy tuỷ · phone",
+      "scene": "res://src/front/skill_tree.tscn",
+      "frames": 40,
+      "args": [
+        "--ask-reset",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "10b-notes-phone",
+      "spec": "design/ux/front-end.md",
+      "title": "Thông báo góc (mặc đồ, thiếu vàng) · phone",
+      "scene": "res://src/front/equipment.tscn",
+      "frames": 40,
+      "args": [
+        "--note-shot",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
     }
   ]
 }
