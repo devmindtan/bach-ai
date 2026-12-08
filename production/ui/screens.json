@@ -1395,6 +1395,58 @@
         "--mobile-ui"
       ],
       "res": "1560x720"
+    },
+    {
+      "name": "11-shop",
+      "title": "Cửa hàng giữa trận (xe hàng)",
+      "scene": "res://src/run/run.tscn",
+      "frames": 200,
+      "args": [
+        "--demo",
+        "--seed=1",
+        "--map-event=cart@1",
+        "--shop-open"
+      ]
+    },
+    {
+      "name": "11b-altar",
+      "title": "Tế đàn giữa trận",
+      "scene": "res://src/run/run.tscn",
+      "frames": 200,
+      "args": [
+        "--demo",
+        "--seed=1",
+        "--map-event=altar@1",
+        "--shop-open"
+      ]
+    },
+    {
+      "name": "11-shop-phone",
+      "title": "Cửa hàng giữa trận (xe hàng) · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 200,
+      "args": [
+        "--demo",
+        "--seed=1",
+        "--map-event=cart@1",
+        "--shop-open",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
+      "name": "11b-altar-phone",
+      "title": "Tế đàn giữa trận · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 200,
+      "args": [
+        "--demo",
+        "--seed=1",
+        "--map-event=altar@1",
+        "--shop-open",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
     }
   ]
 }
