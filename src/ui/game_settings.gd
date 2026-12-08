@@ -120,6 +120,24 @@ var menu_off := 0.0   # the current menu_offset (backgrounds draw from -menu_off
 var _centred_scene: Node = null
 
 
+## The Android back gesture as one Esc press and release: the screens' "back" (ui_cancel) and the run's pause, like
+## Esc on PC (Godot quit on back by default, audit 2026-12-08; quit_on_go_back is off in project.godot).
+static func back_events() -> Array:
+	var down := InputEventKey.new()
+	down.keycode = KEY_ESCAPE
+	down.physical_keycode = KEY_ESCAPE
+	down.pressed = true
+	var up := down.duplicate() as InputEventKey
+	up.pressed = false
+	return [down, up]
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		for e: InputEvent in back_events():
+			Input.parse_input_event(e)
+
+
 func _center_menus(cur: Node) -> void:
 	if not UiMode.mobile():
 		return

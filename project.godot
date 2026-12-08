@@ -13,6 +13,7 @@ boot_splash/use_filter=false
 config/version="0.7.2"
 run/main_scene="res://src/front/title.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+config/quit_on_go_back=false
 
 [autoload]
 
