@@ -115,10 +115,12 @@ static func show_shop(p: Control, e: Dictionary) -> Control:
 		var price := int(w.get("cost_gold", 0))
 		var tag := "Đã mua" if sold else ("Miễn phí" if price == 0 else "%d vàng" % price)
 		var b := _plain(Rect2(Vector2(cw - 28 - 200, (ch - 88) / 2.0), Vector2(200, 88)), tag, func() -> void:
+			if not ok:   # a touch on a dimmed ware says why instead of doing nothing
+				Notice.note("Đã mua" if sold else "Thiếu vàng", "" if sold else "Cần %d vàng" % price)
+				return
 			me.apply(w)
 			w["sold"] = true
 			show_shop(p, e), 32)
-		b.disabled = not ok
 		pan.add_child(b)
 		pan.mouse_filter = Control.MOUSE_FILTER_PASS
 		if first == null and ok:

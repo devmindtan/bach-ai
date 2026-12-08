@@ -13,7 +13,6 @@ const ALLOWED := {
 	"equipment.gd:enh": "the label reads the maxed enhance",
 	"missions.gd:go": "the panel reads \"Đang chờ nhận: 0\"",
 	"stage_select.gd:go": "the heading reads \"Chưa mở\"",
-	"event_mobile.gd:b": "the ware's price is red, the purse is shown",
 	"event_mobile.gd:take": "the hp cost is shown against the hp",
 	"level_up_mobile.gd:b": "the rail button reads its charges (x0)",
 }
