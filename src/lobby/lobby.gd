@@ -659,13 +659,13 @@ func _build_mobile(layer: CanvasLayer) -> void:
 	var rows := VBoxContainer.new()
 	rows.position = Vector2(28, 20)
 	rows.size = Vector2(col_w - 56, 0)
-	rows.add_theme_constant_override("separation", 6)
+	rows.add_theme_constant_override("separation", 0)   # 0 (was 6): room for Xem đủ chỉ số under the rows
 	stats.add_child(rows)
 	var st := _stat_table(slot_now)
 	for key: String in ["max_hp", "damage", "armor", "move_speed", "crit_chance", "cooldown"]:
 		var r: Dictionary = st[key]
 		var row := HBoxContainer.new()
-		row.custom_minimum_size = Vector2(0, 56)
+		row.custom_minimum_size = Vector2(0, 52)
 		row.add_theme_constant_override("separation", 16)
 		row.add_child(MobileKit.icon(String(r["icon"]), 40))
 		var k := MobileKit.label(String(r["short"]), 32)
@@ -680,18 +680,51 @@ func _build_mobile(layer: CanvasLayer) -> void:
 		rule.color = MobileKit.CHIP_RIM
 		rule.custom_minimum_size = Vector2(0, 2)
 		rows.add_child(rule)
-	# passive
+	var full := MobileKit.action("Xem đủ chỉ số ▸", func() -> void: _m_full_stats(root, st), 56, 28)   # PC's C / link
+	full.position = Vector2(28, body_h - 20 - 56)
+	full.size = Vector2(col_w - 56, 56)
+	stats.add_child(full)
+	# passive, then the starting skill under it (design-web mobile-gaps lobby)
 	var pv: Dictionary = _class.get("passive", {})
-	var pas := MobileKit.panel(menu, Rect2(vp.x - m - 368, top, 368, body_h - 180))
-	var pt := MobileKit.label(String(pv.get("name", "")), 36, MobileKit.ORANGE)
+	var pas_h := 206.0
+	var pas := MobileKit.panel(menu, Rect2(vp.x - m - 368, top, 368, pas_h))
+	var pname := String(pv.get("name", ""))
+	var pt := MobileKit.label(pname, 36 if pname.length() <= 14 else 28, MobileKit.ORANGE)   # "Cộng hưởng nguyên tố" ran out
 	pt.position = Vector2(24, 18)
 	pas.add_child(pt)
 	var pd := MobileKit.label(String(pv.get("desc", "")), 28)
 	pd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pd.position = Vector2(24, 62)
-	pd.size = Vector2(368 - 48, body_h - 180 - 80)
+	pd.size = Vector2(368 - 48, pas_h - 80)
 	pd.clip_text = true
+	pd.max_lines_visible = 3   # a long passive (mage) ends in "…"; Xem đủ chỉ số has it whole
+	pd.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	pas.add_child(pd)
+	var sk := start_skill(_class)
+	if not sk.is_empty():
+		var sy := top + pas_h + 12.0
+		var sp := MobileKit.panel(menu, Rect2(vp.x - m - 368, sy, 368, vp.y - 20 - 140 - 10 - sy))
+		var sh := HBoxContainer.new()
+		sh.position = Vector2(24, 14)
+		sh.size = Vector2(368 - 48, 44)
+		sh.add_theme_constant_override("separation", 10)
+		sp.add_child(sh)
+		sh.add_child(MobileKit.icon(String(sk.get("icon", sk.get("id", ""))), 40))
+		var sn := MobileKit.label(String(sk.get("name", "")), 32, MobileKit.ORANGE)
+		sn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		sh.add_child(sn)
+		var tag := MobileKit.label("khởi đầu", 24, MobileKit.SOFT)
+		tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		sh.add_child(tag)
+		var sd := MobileKit.label(LevelUpMobile.first_sentence(String(sk.get("desc", ""))), 26)
+		sd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sd.position = Vector2(24, 62)
+		sd.size = Vector2(368 - 48, sp.size.y - 72)
+		sd.clip_text = true
+		sd.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		sd.max_lines_visible = 3
+		sp.add_child(sd)
 	# tabs + go
 	var go_w := 340.0
 	var tabs: Array = []
@@ -704,6 +737,78 @@ func _build_mobile(layer: CanvasLayer) -> void:
 	buttons.append(go)
 	if OS.get_cmdline_user_args().has("--lobby-settings"):
 		_show_settings.call_deferred(root, menu)
+	if OS.get_cmdline_user_args().has("--lobby-stats"):   # shots: the phone's full stats page
+		_m_full_stats.call_deferred(root, st)
 
 
 var _mobile_pic: Control
+
+
+## The class's first starting skill as its upgrade entry ({} when it has none): the lobby shows it under the passive.
+static func start_skill(cls: Dictionary) -> Dictionary:
+	var pool := GameData.load_json(DATA + String(cls.get("upgrades", "")))
+	for sid: String in cls.get("start_skills", {}):
+		for u: Dictionary in pool.get("upgrades", []):
+			if String(u.get("id", "")) == sid:
+				return u
+	return {}
+
+
+## The phone's "Xem đủ chỉ số": every stat in two columns, a small "gốc · đồ · cây" line under each (PC appendix).
+func _m_full_stats(root: Control, st: Dictionary) -> void:
+	var vp := get_viewport_rect().size
+	var under: Array = root.get_children()   # the lobby hides while the page is up (ui_audit: covered labels)
+	for c: Node in under:
+		c.visible = false
+	var page := ColorRect.new()
+	page.color = MobileKit.BG
+	page.size = vp
+	page.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(page)
+	MobileKit.top_bar(page, vp.x, "Chỉ số đầy đủ", func() -> void:
+		for c: Node in under:
+			c.visible = true
+		page.queue_free(), [], Callable())
+	var m := MobileKit.MARGIN
+	var top := MobileKit.TOP_H + 24.0
+	var cw := (vp.x - 2 * m - 24) / 2.0
+	var keys: Array = []
+	for r: Array in STAT_ROWS:
+		keys.append(String(r[0]))
+	var per := ceili(keys.size() / 2.0)
+	for c in 2:
+		var pan := MobileKit.panel(page, Rect2(m + c * (cw + 24), top, cw, vp.y - top - 24))
+		var v := VBoxContainer.new()
+		v.position = Vector2(24, 12)
+		v.size = Vector2(cw - 48, 0)
+		v.add_theme_constant_override("separation", 0)
+		pan.add_child(v)
+		for key: String in keys.slice(c * per, (c + 1) * per):
+			var r: Dictionary = st[key]
+			var h := HBoxContainer.new()
+			h.custom_minimum_size.y = 44
+			h.add_theme_constant_override("separation", 12)
+			h.add_child(MobileKit.icon(String(r["icon"]), 34))
+			var n := MobileKit.label(String(r["name"]), 30)
+			n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			h.add_child(n)
+			var t := MobileKit.label(String(r["total"]), 30, MobileKit.GOLD)
+			t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			h.add_child(t)
+			v.add_child(h)
+			var src := MobileKit.label("gốc %s · đồ %s · cây %s" % [r["base"], r["gear"], r["tree"]], 24, MobileKit.SOFT)
+			src.custom_minimum_size.y = 32
+			v.add_child(src)
+			var rule := ColorRect.new()
+			rule.color = MobileKit.CHIP_RIM
+			rule.custom_minimum_size = Vector2(0, 2)
+			v.add_child(rule)
+		if c == 1:   # the passive in full under the short column (the lobby's panel trims it to three lines)
+			var pv: Dictionary = _class.get("passive", {})
+			if not pv.is_empty():
+				var gap := Control.new()
+				gap.custom_minimum_size.y = 10
+				v.add_child(gap)
+				v.add_child(MobileKit.label(String(pv.get("name", "")), 30, MobileKit.ORANGE))
+				v.add_child(MobileKit.para(String(pv.get("desc", "")), cw - 48, 26))
