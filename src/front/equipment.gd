@@ -76,6 +76,8 @@ func _ready() -> void:
 			_drag_shot = a.get_slice("=", 1)
 		elif a == "--equip-enhance":   # shots: the Cường hoá sheet open
 			_toggle_enhance.call_deferred()
+		elif a == "--equip-stats":   # shots: the phone left panel on Chỉ số
+			_m_tab = "stats"
 		elif a.begins_with("--equip-plus="):   # shots: Cường hoá level of the viewed item
 			_equip_plus = int(a.get_slice("=", 1))
 	if _equip_plus >= 0 and _view != "":
@@ -952,6 +954,11 @@ static func slot_hint_icon(defs: Dictionary, cls: String, slot: String) -> Strin
 	return ""
 
 
+const TAB_Y := 72.0   # the phone left panel's Đồ mặc / Chỉ số chips take the top
+const UP_PHONE := Color("7ae07a")
+var _m_tab := "gear"   # phone left panel: "gear" (the slots round the hero) or "stats"
+
+
 func _build_mobile(root: Control) -> void:
 	var vp := get_viewport_rect().size
 	var m := MobileKit.MARGIN
@@ -966,45 +973,71 @@ func _build_mobile(root: Control) -> void:
 	var mw := vp.x - 2 * m - lw - rw - 2 * gap
 	# the hero and its slots
 	var left := MobileKit.panel(root, Rect2(m, top, lw, h))
-	var slots := Profile.slots_for(_cls)
 	var worn := _prof.equipped(_cls)
 	var cs := 96.0
-	var per := ceili(slots.size() / 2.0)
-	var step := minf(cs + 40.0, (h - 32.0) / float(per))
-	for k in slots.size():
-		var slot := String(slots[k])
-		var item := String(worn.get(slot, ""))
-		var rim: Color = UiKit.RARITY.get(String(_prof.defs.get(item, {}).get("rarity", "")), MobileKit.CHIP_RIM)
-		var c := MobileKit.cell(String(_prof.defs.get(item, {}).get("icon", item)) if item != "" else "", cs, rim, func() -> void:
-			_sel = slot
-			_filter = slot
-			_view = _default_view()
-			_rebuild(), slot == _sel)
-		if item == "":   # empty: a faint icon of what goes here, not a bare box
-			var hint := UiKit.icon(slot_hint_icon(_prof.defs, _cls, slot), cs * 0.75)
-			hint.position = (Vector2(cs, cs) - hint.custom_minimum_size) * 0.5
-			hint.size = hint.custom_minimum_size
-			hint.modulate = Color(1, 1, 1, 0.22)
-			hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			c.add_child(hint)
-		var col := k / per
-		c.position = Vector2(20 + col * (lw - 40 - cs), 20 + (k % per) * step)
-		c.size = Vector2(cs, cs)
-		left.add_child(c)
-		var nl := MobileKit.label(String(SLOT_NAME.get(slot, slot)), 26, MobileKit.GOLD if slot == _sel else MobileKit.SOFT)
-		nl.position = c.position + Vector2(0, cs)
-		nl.size = Vector2(cs, 32)
-		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		left.add_child(nl)
-	var pic := Control.new()
-	pic.position = Vector2(20 + cs, 0)
-	pic.size = Vector2(lw - 40 - 2 * cs, h)
-	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pic.draw.connect(func() -> void:
-		if _hero != null:
-			_hero.draw(pic, "idle", _t, Vector2(pic.size.x * 0.5, pic.size.y * 0.86), FrontArt.scale_of(_hero, 6.0)))   # as big as the 168 px between the slots allows, low in the free lower half (plan 2026-12-05 A8)
-	left.add_child(pic)
-	_m_pic = pic
+	# Đồ mặc | Chỉ số (design-web mobile-gaps equip): the second shows the hero's totals with what is worn
+	var tabs := HBoxContainer.new()
+	tabs.position = Vector2(20, 20)
+	tabs.size = Vector2(lw - 40, 60)
+	tabs.add_theme_constant_override("separation", 8)
+	left.add_child(tabs)
+	for t: Array in [["gear", "Đồ mặc"], ["stats", "Chỉ số"]]:
+		var tb := MobileKit.chip(String(t[1]), _m_tab == t[0], func() -> void:
+			_m_tab = String(t[0])
+			_rebuild(), 60, 28)
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tabs.add_child(tb)
+	_m_pic = null
+	if _m_tab == "stats":
+		var rows := VBoxContainer.new()
+		rows.position = Vector2(20, TAB_Y + 20)
+		rows.size = Vector2(lw - 40, 0)
+		rows.add_theme_constant_override("separation", 4)
+		left.add_child(rows)
+		var base: Dictionary = _class.get("stats", {})
+		var st := _stats_with(worn)
+		for sd in STATS:
+			var val := float(st.get(sd[0], 0.0))
+			var boosted := not is_equal_approx(val, float(base.get(sd[0], val)))
+			rows.add_child(MobileKit.row(String(STAT_ICON[sd[0]]), String(sd[1]), _fmt(sd[2], val), UP_PHONE if boosted else MobileKit.GOLD, 28))
+	else:
+		var slots := Profile.slots_for(_cls)
+		var per := ceili(slots.size() / 2.0)
+		var step := minf(cs + 40.0, (h - 32.0 - TAB_Y) / float(per))
+		for k in slots.size():
+			var slot := String(slots[k])
+			var item := String(worn.get(slot, ""))
+			var rim: Color = UiKit.RARITY.get(String(_prof.defs.get(item, {}).get("rarity", "")), MobileKit.CHIP_RIM)
+			var c := MobileKit.cell(String(_prof.defs.get(item, {}).get("icon", item)) if item != "" else "", cs, rim, func() -> void:
+				_sel = slot
+				_filter = slot
+				_view = _default_view()
+				_rebuild(), slot == _sel)
+			if item == "":   # empty: a faint icon of what goes here, not a bare box
+				var hint := UiKit.icon(slot_hint_icon(_prof.defs, _cls, slot), cs * 0.75)
+				hint.position = (Vector2(cs, cs) - hint.custom_minimum_size) * 0.5
+				hint.size = hint.custom_minimum_size
+				hint.modulate = Color(1, 1, 1, 0.22)
+				hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				c.add_child(hint)
+			var col := k / per
+			c.position = Vector2(20 + col * (lw - 40 - cs), 20 + TAB_Y + (k % per) * step)
+			c.size = Vector2(cs, cs)
+			left.add_child(c)
+			var nl := MobileKit.label(String(SLOT_NAME.get(slot, slot)), 26, MobileKit.GOLD if slot == _sel else MobileKit.SOFT)
+			nl.position = c.position + Vector2(0, cs)
+			nl.size = Vector2(cs, 32)
+			nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			left.add_child(nl)
+		var pic := Control.new()
+		pic.position = Vector2(20 + cs, TAB_Y)
+		pic.size = Vector2(lw - 40 - 2 * cs, h - TAB_Y)
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pic.draw.connect(func() -> void:
+			if _hero != null:
+				_hero.draw(pic, "idle", _t, Vector2(pic.size.x * 0.5, pic.size.y * 0.86), FrontArt.scale_of(_hero, 6.0)))   # as big as the 168 px between the slots allows, low in the free lower half (plan 2026-12-05 A8)
+		left.add_child(pic)
+		_m_pic = pic
 	# the bag of the chosen slot
 	var mid := MobileKit.panel(root, Rect2(m + lw + gap, top, mw, h))
 	var ids := _bag_ids()

@@ -871,6 +871,20 @@
       "res": "1560x720"
     },
     {
+      "name": "01d5-equipment-stats-phone",
+      "spec": "design/ux/equipment.md",
+      "title": "Trang bị · tab Chỉ số · phone",
+      "scene": "res://src/front/equipment.tscn",
+      "frames": 40,
+      "args": [
+        "--equip-slot=chest",
+        "--equip-view=dragon_chest",
+        "--mobile-ui",
+        "--equip-stats"
+      ],
+      "res": "1560x720"
+    },
+    {
       "name": "01j-trials-phone",
       "spec": "design/ux/stage-select.md",
       "title": "Chế độ Thử thách (luật riêng, thưởng Tẩy Tủy Đan) · phone",
