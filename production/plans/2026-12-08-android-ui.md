@@ -66,3 +66,5 @@ Bước 0 → Kết thúc trận → Tạm dừng / Nhân vật → HUD → Cử
 - Dải lên cấp dài cắt mất "…" (`level_up_sub_clip_test`); dải xem chiến trường nút nhỏ (`peek_phone_test`).
 - Danh sách thử thách thiếu luật (`stage_mobile_test`).
 - Ảnh chụp phone của tiêu đề / credits / màn tải không dời vào giữa như máy thật (đã sửa `_center_menus`).
+- Nút bị tắt không nói lý do: tab sảnh khóa, chế độ khóa, Quay đồ thiếu đá, Cây kỹ năng, Cây thẻ → nhận chạm và báo lý do; chặn bằng `phone_dead_button_test`.
+- Nút Quay lại của Android thoát hẳn game (mặc định Godot) → giống Esc; ở màn tiêu đề phone thì thoát; trang phủ thì đóng trang (`android_back_test`, `overlay_back_test`).
