@@ -433,11 +433,11 @@ func _build_mobile(root: Control) -> void:
 	var rs := MobileKit.action("Tẩy tuỷ · 1 Tẩy Tủy Đan + %d vàng" % int(cost["gold"]), _reset, 72, 28)
 	rs.position = Vector2(24, h - 24 - 112 - 12 - 72)
 	rs.size = Vector2(rw - 48, 72)
-	rs.disabled = _tree.why_not_reset(_slot) != ""
+	if _tree.why_not_reset(_slot) != "":   # faded, but a touch says why (_reset's note; it was dead, audit 2026-12-08)
+		rs.modulate = Color(1, 1, 1, 0.5)
 	right.add_child(rs)
 	var why := _tree.why_not(_slot, _view) if r < mx else "Đã tối đa."
 	var buy := MobileKit.go_button(right, Rect2(24, h - 24 - 112, rw - 48, 112),
 		"Đã tối đa" if r >= mx else ("Học ▸ %d Tinh hoa" % price), _learn, 40)
-	buy.disabled = why != ""
-	if buy.disabled:
+	if why != "":   # faded, but a touch says why (_learn's note "Chưa học được")
 		buy.modulate = Color(1, 1, 1, 0.5)
