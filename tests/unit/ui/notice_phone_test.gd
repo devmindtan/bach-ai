@@ -17,3 +17,12 @@ func test_phone_note_sizes() -> void:
 func test_note_centres_on_given_width() -> void:
 	if Notice.note_x(1560.0, 400.0) != 580.0:
 		failures.append("note x on a 1560 phone: %s, want 580" % Notice.note_x(1560.0, 400.0))
+
+
+func test_phone_notes_sit_above_the_tab_bar() -> void:
+	if Notice.note_bottom(720.0, true, MobileKit.TAB_H) > 720.0 - MobileKit.TAB_H:
+		failures.append("phone note bottom %s covers the tab bar" % Notice.note_bottom(720.0, true, MobileKit.TAB_H))
+	if Notice.note_bottom(720.0, true) != Notice.NOTE_BOTTOM:
+		failures.append("phone notes without a bar moved off the bottom")
+	if Notice.note_bottom(720.0, false, MobileKit.TAB_H) != Notice.NOTE_BOTTOM:
+		failures.append("PC note bottom moved")

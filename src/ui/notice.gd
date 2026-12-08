@@ -30,7 +30,7 @@ static func _host(tree: SceneTree) -> Node:
 
 
 ## A done action on the bottom row ([param warn]: a refusal, red edge).
-static func note(title: String, sub := "", icon: Texture2D = null, warn := false) -> void:
+static func note(title: String, sub := "", icon: Texture2D = null, warn := false, above := 0.0) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null:
 		return
@@ -44,9 +44,12 @@ static func note(title: String, sub := "", icon: Texture2D = null, warn := false
 		_notes.add_theme_constant_override("separation", 8)
 		_notes.resized.connect(func() -> void:
 			var vs: Vector2 = _notes.get_viewport_rect().size if UiMode.mobile() else Vector2(1280, 720)
-			_notes.position = Vector2(note_x(vs.x, _notes.size.x), vs.y - (720.0 - NOTE_BOTTOM) - _notes.size.y))
+			_notes.position = Vector2(note_x(vs.x, _notes.size.x), note_bottom(vs.y, UiMode.mobile(), float(_notes.get_meta("above", 0.0))) - _notes.size.y))
 		_notes.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		layer.add_child(_notes)
+	_notes.set_meta("above", above)   # a phone screen with a bottom tab bar lifts the notes over it
+	if _notes.is_inside_tree():
+		_notes.resized.emit()
 	while _notes.get_child_count() >= NOTE_MAX:
 		var old := _notes.get_child(0)
 		_notes.remove_child(old)
@@ -100,6 +103,12 @@ static func note(title: String, sub := "", icon: Texture2D = null, warn := false
 ## The note's ink and icon sizes: the PC's 18/15 px, the phone text sizes on a phone ([param mobile]).
 static func note_style(mobile: bool) -> Dictionary:
 	return {"title": 28, "sub": 24, "icon": 36} if mobile else {"title": 18, "sub": 15, "icon": 24}
+
+
+## The notes' bottom edge on a screen [param vh] tall, [param above] px over the bottom bar a phone screen has (the
+## lobby's tab bar: a note hid the tab names, audit 2026-12-08); else just above the bottom (NOTE_BOTTOM on 720).
+static func note_bottom(vh: float, mobile: bool, above := 0.0) -> float:
+	return vh - (720.0 - NOTE_BOTTOM) - (above if mobile else 0.0)
 
 
 ## The left edge that centres a note row [param w] wide on a screen [param vw] wide.

@@ -729,7 +729,11 @@ func _build_mobile(layer: CanvasLayer) -> void:
 	var go_w := 340.0
 	var tabs: Array = []
 	for ch: Array in _chapters():
-		tabs.append([ch[0], String(ch[1]).replace("Cây kỹ năng", "Kỹ năng"), _open(String(ch[4])), ch[5]])
+		var feature := String(ch[4])
+		var name := String(ch[1]).replace("Cây kỹ năng", "Kỹ năng")
+		# a locked tab says when it opens (the PC's "Mở khi qua ải N."; a touch did nothing, audit 2026-12-08)
+		tabs.append([ch[0], name, _open(feature), ch[5],
+			func() -> void: Notice.note(name, _lock_text(feature), null, true, MobileKit.TAB_H)])
 	var buttons := MobileKit.tab_bar(menu, vp, vp.x - m - go_w - 28, tabs)
 	var go := MobileKit.go_button(menu, Rect2(vp.x - m - go_w, vp.y - 20 - 140, go_w, 140), "Lên đường ▸",
 		func() -> void: get_tree().change_scene_to_file(STAGE_SCENE))
@@ -737,6 +741,11 @@ func _build_mobile(layer: CanvasLayer) -> void:
 	buttons.append(go)
 	if OS.get_cmdline_user_args().has("--lobby-settings"):
 		_show_settings.call_deferred(root, menu)
+	if OS.get_cmdline_user_args().has("--lobby-locked-tap"):   # shots: a touch on the first locked tab
+		for t: Array in tabs:
+			if not bool(t[2]):
+				(t[4] as Callable).call_deferred()
+				break
 	if OS.get_cmdline_user_args().has("--lobby-stats"):   # shots: the phone's full stats page
 		_m_full_stats.call_deferred(root, st)
 

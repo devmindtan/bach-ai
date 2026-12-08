@@ -212,7 +212,7 @@ static func tab_bar(parent: Control, vp: Vector2, w: float, tabs: Array) -> Arra
 		var t: Array = tabs[k]
 		var open := bool(t[2])
 		var b := button(Rect2(MARGIN + k * tw, vp.y - TAB_H + 4, tw, TAB_H - 4), StyleBoxEmpty.new(), on,
-			t[3] if open else func() -> void: pass)
+			t[3] if open else (t[4] if t.size() > 4 else func() -> void: pass))   # locked: [4] says why
 		var col := VBoxContainer.new()
 		col.set_anchors_preset(Control.PRESET_FULL_RECT)
 		col.alignment = BoxContainer.ALIGNMENT_CENTER
