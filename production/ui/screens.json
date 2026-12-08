@@ -1084,6 +1084,19 @@
       "res": "1560x720"
     },
     {
+      "name": "01f2-stage-detail-phone",
+      "spec": "design/ux/stage-detail.md",
+      "title": "Chi tiết ải (quái, mốc thời gian, phần thưởng) · phone",
+      "scene": "res://src/front/stage_select.tscn",
+      "frames": 40,
+      "args": [
+        "--stage-pick=30",
+        "--stage-detail",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
       "name": "01f3-stage-locked-phone",
       "spec": "design/ux/stage-select.md",
       "title": "Chọn ải: vùng 2, ải chưa mở có ổ khoá · phone",

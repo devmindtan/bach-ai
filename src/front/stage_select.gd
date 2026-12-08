@@ -1223,12 +1223,22 @@ func _m_detail(root: Control, det_w: float, unlocked: int, chosen: Button) -> vo
 		var cd := _challenges.get_def(_ch)
 		title = String(cd.get("name", _ch))
 		status = "Dựa trên Ải %d" % int(cd.get("base", 1))
-	h2.add_child(MobileKit.label(title, 52, MobileKit.GOLD))
-	var stl := MobileKit.label(status, 28, MobileKit.ORANGE)
+	h2.size = Vector2(iw, 64)
+	h2.add_theme_constant_override("separation", 12)
+	h2.add_child(MobileKit.label(title, 44 if _mode == "campaign" else 48, MobileKit.GOLD))   # the game font is wider than the web's
+	var stl := MobileKit.label(status, 26, MobileKit.ORANGE)
 	stl.size_flags_vertical = Control.SIZE_SHRINK_END
 	h2.add_child(stl)
+	if _mode == "campaign":   # the phone's Chi tiết page (design-web mobile-gaps detail; the PC sheet is D)
+		var sp := Control.new()
+		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h2.add_child(sp)
+		var more := MobileKit.action("Chi tiết", func() -> void: _m_stage_page(root), 56, 26)
+		more.custom_minimum_size.x = 128
+		more.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h2.add_child(more)
 	var col2 := VBoxContainer.new()
-	col2.position = Vector2(28, 92)
+	col2.position = Vector2(28, 88)
 	col2.size = Vector2(iw, 0)
 	col2.add_theme_constant_override("separation", 6)
 	det.add_child(col2)
@@ -1244,10 +1254,10 @@ func _m_detail(root: Control, det_w: float, unlocked: int, chosen: Button) -> vo
 			if ok:
 				_mode = String(md[0])
 				_rebuild())
-		b.custom_minimum_size = Vector2(0, 72)
+		b.custom_minimum_size = Vector2(0, 60)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.text = String(md[1])
-		b.add_theme_font_size_override("font_size", 30)
+		b.add_theme_font_size_override("font_size", 28)
 		var fc := MobileKit.NODE if on else (MobileKit.TEXT if ok else MobileKit.OFF)   # locked modes grey (2026-12-05)
 		for c in ["font_color", "font_disabled_color"]:
 			b.add_theme_color_override(c, fc)
@@ -1263,12 +1273,14 @@ func _m_detail(root: Control, det_w: float, unlocked: int, chosen: Button) -> vo
 	var rows: Array = []
 	var go_cb := _start
 	var locked := _n > unlocked
+	var time_s := -1
 	if _mode == "campaign":
 		var dur := int(st.get("duration", 300))
 		var rw_first := _stages.rewards(_n, true)
 		var rw_again := _stages.rewards(_n, false)
-		rows = [["Thời gian", "%02d:%02d" % [dur / 60, dur % 60]], ["Vàng khi thắng", str(int(rw_first["gold"]))],
-			["Đá", str(int(rw_first["gems"] if first else rw_again["gems"]))]]
+		time_s = dur
+		rows = [["Thắng nhận", _m_icons([["coin", str(int(rw_first["gold"]))], ["gem", str(int(rw_first["gems"] if first else rw_again["gems"]))]])],
+			["Độ khó", "máu x%s · đòn x%s · quái x%s" % [_dec(_stages.hp_mul(_n)), _dec(_stages.damage_mul(_n)), _dec(_stages.rate_mul(_n))]]]
 	elif _mode == "endless":
 		var eb := _endless.base_stage(_slot.best, _stages)
 		st = _stages.load_stage(eb)
@@ -1286,9 +1298,10 @@ func _m_detail(root: Control, det_w: float, unlocked: int, chosen: Button) -> vo
 		var cb := int(cd.get("base", 1))
 		var cdur := int(st.get("duration", 180))
 		var fw := int(_slot.challenge_wins.get(_ch, 0)) == 0
-		rows = [["Thời gian", "%02d:%02d" % [cdur / 60, cdur % 60]],
-			["Máu quái", "x%.2f" % (_stages.hp_mul(cb) * float(st.get("hp_mul", 1.0)))],
-			["Tẩy Tủy Đan", "+%d" % (int(_challenges.data.get("pills_first", 2)) if fw else int(_challenges.data.get("pills", 1)))]]
+		time_s = cdur
+		rows = [["Độ khó", "máu x%s · đòn x%s" % [_dec(_stages.hp_mul(cb) * float(st.get("hp_mul", 1.0))), _dec(_stages.damage_mul(cb))]],
+			["Thắng nhận", _m_icons([["pill", str(int(_challenges.data.get("pills_first", 2)) if fw else int(_challenges.data.get("pills", 1)))],
+				["coin", str(int(_stages.rewards(cb, false)["gold"]))]])]]
 		locked = not _challenges.is_open(_slot, _ch)
 		if locked:
 			h2.get_child(1).text = "Mở khi vượt Ải %d" % int(cd.get("unlock", 0))
@@ -1297,28 +1310,214 @@ func _m_detail(root: Control, det_w: float, unlocked: int, chosen: Button) -> vo
 			Prefs.current().endless_target = false
 			Sfx.play("ui_start")
 			get_tree().change_scene_to_file(RUN_SCENE)
-	for id: String in stage_monsters(st, _monsters).slice(0, 6):
+	var mons := stage_monsters(st, _monsters)
+	for id: String in mons.slice(0, 4 if time_s >= 0 else 6):
 		var bx := _monster_box(id, true)
-		bx.custom_minimum_size = Vector2(72, 72)
+		bx.custom_minimum_size = Vector2(64, 64)
 		foes.add_child(bx)
+	if time_s >= 0:   # the time beside the monsters (web), not a row of its own
+		var sp2 := Control.new()
+		sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		foes.add_child(sp2)
+		var ck := MobileKit.icon("clock", 32)
+		foes.add_child(ck)
+		var tl := MobileKit.label("%02d:%02d" % [time_s / 60, time_s % 60], 32, MobileKit.GOLD)
+		tl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		foes.add_child(tl)
 	for row in rows:
 		var rr := HBoxContainer.new()
-		rr.custom_minimum_size = Vector2(0, 40)
-		var k := MobileKit.label(String(row[0]), 30)
+		rr.custom_minimum_size = Vector2(0, 46)
+		var k := MobileKit.label(String(row[0]), 26, MobileKit.SOFT)
 		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		rr.add_child(k)
-		rr.add_child(MobileKit.label(String(row[1]), 30, MobileKit.GOLD))
+		if row[1] is Control:
+			rr.add_child(row[1])
+		else:
+			var vl := MobileKit.label(String(row[1]), 24 if String(row[0]) == "Độ khó" else 30, MobileKit.GOLD)   # one line in 520 px
+			vl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			rr.add_child(vl)
 		col2.add_child(rr)
 		var rule := ColorRect.new()
 		rule.color = MobileKit.CHIP_RIM
 		rule.custom_minimum_size = Vector2(0, 2)
 		col2.add_child(rule)
-	var go := MobileKit.go_button(det, Rect2(24, det.size.y - 24 - 112, det_w - 48, 112), "Vào trận ▸", go_cb, 52)
+	if _mode != "endless" and not locked:
+		col2.add_child(_m_deck_row(iw))
+	var go := MobileKit.go_button(det, Rect2(24, det.size.y - 24 - 104, det_w - 48, 104), "Vào trận ▸", go_cb, 52)
 	go.disabled = locked
 	if not go.disabled:
 		go.call_deferred("grab_focus")
 	elif chosen != null:
 		chosen.call_deferred("grab_focus")
+	if _mode == "campaign" and OS.get_cmdline_user_args().has("--stage-detail"):   # shots: the phone Chi tiết page
+		_m_stage_page.call_deferred(root)
+
+
+## "2,67": a multiplier with two decimals and a Vietnamese comma (the PC page writes them the same way).
+static func _dec(v: float) -> String:
+	return ("%.2f" % v).replace(".", ",")
+
+
+## Icon + number pairs in a row, e.g. the win rewards: [[icon, text], ...].
+func _m_icons(pairs: Array) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	for pr: Array in pairs:
+		h.add_child(MobileKit.icon(String(pr[0]), 32))
+		var l := MobileKit.label(String(pr[1]), 30, MobileKit.GOLD)
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		l.custom_minimum_size.x = l.get_minimum_size().x + 14
+		h.add_child(l)
+	return h
+
+
+## The deck the run takes on a phone: ‹ name › and the deck's first skill icons, "+n" for the rest (PC: ◂ Bộ ▸ (Tab)).
+func _m_deck_row(w: float) -> Control:
+	var info := deck_info()
+	var h := HBoxContainer.new()
+	h.custom_minimum_size = Vector2(w, 68)
+	h.add_theme_constant_override("separation", 8)
+	if info.is_empty():
+		return h
+	for k in [-1, 1]:
+		var b := MobileKit.action("", func() -> void: _cycle_deck(k), 60, 40)
+		b.custom_minimum_size.x = 60
+		var arr := Control.new()   # a drawn triangle: a glyph arrow sits off its cell (LESSONS 2026-12-08)
+		arr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		arr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var flip: bool = int(k) > 0
+		arr.draw.connect(func() -> void:
+			var pts := MobileKit.back_arrow_points(arr.size * 0.6)
+			var off := arr.size * 0.2
+			var out := PackedVector2Array()
+			for q in pts:
+				var x := (arr.size.x * 0.6 - q.x) if flip else q.x
+				out.append(Vector2(x, q.y) + off)
+			arr.draw_colored_polygon(out, MobileKit.GOLD))
+		b.add_child(arr)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(b)
+		if k < 0:
+			var nm := MobileKit.label(String(info["name"]), 30, MobileKit.GOLD)
+			nm.custom_minimum_size.x = 96
+			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			h.add_child(nm)
+	var ids: Array = info["skills"]
+	var room := int((w - 2 * 60 - 96 - 4 * 8 - 50) / 44.0)
+	for id: String in ids.slice(0, room):
+		var t := TextureRect.new()
+		t.texture = UiIcons.texture(id)
+		t.custom_minimum_size = Vector2(36, 36)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(t)
+	if ids.size() > room:
+		var more := MobileKit.label("+%d" % (ids.size() - room), 28, MobileKit.SOFT)
+		more.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(more)
+	return h
+
+
+## The phone's Chi tiết page (design-web mobile-gaps detail): the stage's monsters with scaled hp / damage on the
+## left, its time marks and the events that can happen on the right; the back arrow closes it.
+func _m_stage_page(root: Control) -> void:
+	var vp := get_viewport_rect().size
+	var under: Array = root.get_children()
+	for c: Node in under:
+		c.visible = false
+	var page := ColorRect.new()
+	page.color = MobileKit.BG
+	page.size = vp
+	page.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(page)
+	var title := "Chi tiết · %sẢi %d" % ["Trùm · " if _stages.is_boss(_n) else "", _n]
+	MobileKit.top_bar(page, vp.x, title, func() -> void:
+		for c: Node in under:
+			c.visible = true
+		page.queue_free(), [], Callable())
+	var m := MobileKit.MARGIN
+	var top := MobileKit.TOP_H + 28.0
+	var lw := 700.0
+	var st := _stages.load_stage(_n)
+	var left := MobileKit.panel(page, Rect2(m, top, lw, vp.y - top - 36))
+	var lv := VBoxContainer.new()
+	lv.position = Vector2(28, 18)
+	lv.size = Vector2(lw - 56, 0)
+	lv.add_theme_constant_override("separation", 10)
+	left.add_child(lv)
+	lv.add_child(MobileKit.label("Quái trong vùng · %s" % String(_stages.region(_n).get("name", "")), 34, MobileKit.GOLD))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	lv.add_child(grid)
+	for mo: Dictionary in detail_monsters(st, _monsters, _stages.hp_mul(_n), _stages.damage_mul(_n)).slice(0, 8):
+		var red: bool = mo["boss"] or mo["elite"]
+		var c := Panel.new()
+		c.custom_minimum_size = Vector2((lw - 56 - 10) / 2.0, 76)
+		c.add_theme_stylebox_override("panel", MobileKit.box(MobileKit.NODE, Color("c8361e") if mo["boss"] else MobileKit.CHIP_RIM, 3))
+		var pic := _monster_box(String(mo["id"]), true)
+		pic.position = Vector2(10, 8)
+		pic.size = Vector2(60, 60)
+		pic.custom_minimum_size = Vector2(60, 60)
+		c.add_child(pic)
+		var nm := MobileKit.label(String(mo["name"]), 28, Color("ff8a8a") if red else MobileKit.TEXT)
+		nm.position = Vector2(80, 4)
+		nm.size = Vector2(c.custom_minimum_size.x - 90, 34)
+		nm.clip_text = true
+		nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		c.add_child(nm)
+		var sl := MobileKit.label("♥%d · ⚔%d" % [roundi(mo["hp"]), roundi(mo["damage"])], 26, MobileKit.SOFT)
+		sl.position = Vector2(80, 38)
+		c.add_child(sl)
+		grid.add_child(c)
+	var ev_cfg: Dictionary = _run_cfg.get("events", {})
+	var evs := detail_events(_stages.region(_n).get("events", []), _n, int(ev_cfg.get("min_stage", 0)), ev_cfg)
+	if not evs.is_empty():
+		lv.add_child(MobileKit.para("Sự kiện có thể gặp: " + ", ".join(evs), lw - 56, 26, Color("8ab8ff")))
+	var rx := m + lw + 24
+	var right := MobileKit.panel(page, Rect2(rx, top, vp.x - m - rx, vp.y - top - 36))
+	right.add_child(MobileKit.label("Diễn biến", 34, MobileKit.GOLD))
+	right.get_child(right.get_child_count() - 1).position = Vector2(28, 18)
+	var list := MobileKit.scroll_list(right, Rect2(28, 66, right.size.x - 42, right.size.y - 84), 0)
+	for mk: Array in detail_timeline(st, _monsters):
+		var t := int(mk[0])
+		var txt := String(mk[1]).replace("BOSS: ", "Trùm: ")
+		var red := txt.begins_with("Trùm") or txt.contains("tinh anh")
+		var row := HBoxContainer.new()
+		row.custom_minimum_size.y = 50
+		row.add_theme_constant_override("separation", 18)
+		row.add_child(MobileKit.label("%02d:%02d" % [t / 60, t % 60], 28, MobileKit.SOFT))
+		row.add_child(MobileKit.label(txt, 28, Color("ff8a8a") if red else MobileKit.TEXT))
+		list.add_child(row)
+
+
+## Every deck of the slot exists (missing ones start as the default) and the active one as {name, skills: [id]};
+## {} without a slot. Shared by the PC deck switch and the phone deck row.
+func deck_info() -> Dictionary:
+	if _slot == null:
+		return {}
+	var cls0: Dictionary = GameData.load_json("res://assets/data/classes.json").get(_slot.cls, {})
+	var ups: Array = GameData.load_json("res://assets/data/" + String(cls0.get("upgrades", ""))).get("upgrades", [])
+	var dcfg: Dictionary = CardTree.load_default().data.get("deck", {})
+	while _slot.decks.size() < int(dcfg.get("slots", 3)):
+		_slot.decks.append({"name": "Bộ %d" % (_slot.decks.size() + 1),
+			"cards": Deck.default_cards(ups, (cls0.get("start_skills", {}) as Dictionary).keys(), dcfg)})
+	_slot.deck_active = clampi(_slot.deck_active, 0, _slot.decks.size() - 1)
+	var d: Dictionary = _slot.decks[_slot.deck_active]
+	var nm := String(d.get("name", "")).strip_edges()
+	var skills := {}
+	for u: Dictionary in ups:
+		if String(u.get("kind", "")) == "skill":
+			skills[String(u["id"])] = true
+	var ids: Array = []
+	for id: Variant in d.get("cards", []):
+		if skills.has(String(id)):
+			ids.append(String(id))
+	return {"name": nm if nm != "" else "Bộ %d" % (_slot.deck_active + 1), "skills": ids}
 
 
 ## The shared settings page over the phone screen; closing it rebuilds the page.
