@@ -13,3 +13,6 @@ nav_title.svg      "House"          by Delapouite  https://game-icons.net/1x1/de
 nav_tree.svg       "Tree growth"    by Delapouite  https://game-icons.net/1x1/delapouite/tree-growth.html
 nav_equipment.svg  "Breastplate"    by Lorc        https://game-icons.net/1x1/lorc/breastplate.html
 nav_stages.svg     "Flying flag"    by Lorc        https://game-icons.net/1x1/lorc/flying-flag.html
+
+Not from game-icons.net:
+nav_lock.svg       padlock, drawn for Bách Ải (commit 2b39e25c, 2026-11-26) from circles and rectangles; own work, same licence as the game

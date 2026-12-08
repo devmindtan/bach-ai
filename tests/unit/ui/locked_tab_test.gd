@@ -19,5 +19,5 @@ func test_locked_tab_runs_its_why() -> void:
 
 func test_lobby_passes_the_lock_text() -> void:
 	var src := FileAccess.get_file_as_string("res://src/lobby/lobby.gd")
-	if not src.contains("_lock_text(feature), null, true, MobileKit.TAB_H)"):
+	if not src.contains("_lock_text(feature), UiIcons.texture(\"nav_lock\"), true, MobileKit.TAB_H)"):
 		failures.append("lobby phone tabs do not show why a tab is locked")

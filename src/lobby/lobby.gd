@@ -733,7 +733,7 @@ func _build_mobile(layer: CanvasLayer) -> void:
 		var name := String(ch[1]).replace("Cây kỹ năng", "Kỹ năng")
 		# a locked tab says when it opens (the PC's "Mở khi qua ải N."; a touch did nothing, audit 2026-12-08)
 		tabs.append([ch[0], name, _open(feature), ch[5],
-			func() -> void: Notice.note(name, _lock_text(feature), null, true, MobileKit.TAB_H)])
+			func() -> void: Notice.note(name, _lock_text(feature), UiIcons.texture("nav_lock"), true, MobileKit.TAB_H)])
 	var buttons := MobileKit.tab_bar(menu, vp, vp.x - m - go_w - 28, tabs)
 	var go := MobileKit.go_button(menu, Rect2(vp.x - m - go_w, vp.y - 20 - 140, go_w, 140), "Lên đường ▸",
 		func() -> void: get_tree().change_scene_to_file(STAGE_SCENE))
