@@ -34,3 +34,17 @@ chuyển màn V5, icon game V1/V2, ảnh cửa hàng V9 (tuỳ chọn).
 | U4 | Credits / màn tải trên phone: cỡ chữ đọc được | ảnh ×2 |
 
 ## Nhật ký
+- S1: lời từ chối trên phone mất tiếng "ui_deny" khi nút hết bị tắt → `Notice.note(warn)` phát ui_deny (0b… `notice_deny_sound_test`).
+- S1: mua hàng bằng vàng ở xe hàng phát tiếng "chest" → "buy" (`event_buy_sound_test`).
+- Người dùng chen: Lôi tiễn bậc II–V chỉ khác hào quang → vẽ lại từng bậc (tia sét trời, nhánh, vòng điện, mây giông), giữ vùng trúng.
+  70 sprite chiêu khác cũng có bậc II–V do `tierkit2` "mặc áo": chờ người dùng chọn có làm lại không.
+- Người dùng chen: dashboard báo giao diện cũ hơn code → chụp lại cả bộ `gamekit ui-shots`.
+
+## R. Repo / tool / skill mã nguồn mở (người dùng 2026-12-08)
+Tra 2026-12-08; theo AGENTS.md mỗi tool phải chạy thử nhỏ rồi mới kết luận. Trạng thái: chưa thử = chỉ mới đọc.
+| Tool | Dùng vào đâu | Trạng thái |
+|---|---|---|
+| gdtoolkit (`gdlint`, `gdformat --check`) | đã có `gdlint` trong `tools/free-tools`; `gdformat --check` chưa dùng | thử ở Q1 |
+| GDgdtoolkit (addon editor, Godot 4.7+) | chạy gdlint/gdformat trong editor | chưa thử; ít giá trị khi agent chạy CLI |
+| Horde (forum Godot: mảng phẳng + lưới đếm + MultiMesh) | quái đông: game đã dùng mảng phẳng (`Enemies`); MultiMesh chỉ đáng thử nếu P1 cho thấy vẽ quái là điểm nóng | chờ P1 |
+| htdt/godogen, jame581/godotprompter, wshobson/agents (godot-gdscript-patterns) | skill Claude cho Godot | chưa thử; godogen sinh cả project từ mô tả → trái quy tắc "không dùng công cụ sinh project bằng AI" |
