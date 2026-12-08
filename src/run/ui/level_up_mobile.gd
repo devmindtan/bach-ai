@@ -375,6 +375,11 @@ static func show_character(p: Control) -> Control:
 			h.add_child(n)
 			h.add_child(_label(run._fmt_stat(key, float(bd[key]["final"])), 32, GAIN if not bd[key]["parts"].is_empty() else TEXT))
 			left.add_child(h)
+			var src := _label(stat_parts_line(run, key, bd[key]), 24, MUTED)   # the PC's "gốc · card · gear" chips
+			src.custom_minimum_size = Vector2(480, 0)
+			src.clip_text = true
+			src.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			left.add_child(src)
 	var x := M + 520 + 32
 	var w := vp.x - x - M
 	var right := _scroll(root, Rect2(x, TOP, w, vp.y - TOP - 32.0))
@@ -390,11 +395,90 @@ static func show_character(p: Control) -> Control:
 		for id: String in run.buffs.active:
 			var d: Dictionary = run.buff_def(id)
 			right.add_child(_label("%s · còn %d s" % [d.get("name", id), ceili(run.buffs.time_left(id))], 30, TEXT))
+	var skills: Array = run.skill_info()
+	if not skills.is_empty():   # the PC's skill rows: real numbers and level pips
+		right.add_child(_label("Chiêu thức", 36, GOLD))
+		for si: Dictionary in skills:
+			right.add_child(_skill_strip(run, si, w - 30))
 	var owned: Array = run.owned_upgrades()
 	right.add_child(_label("Thẻ đã chọn (%d)" % owned.size(), 36, GOLD))
 	for o: Dictionary in owned:
 		right.add_child(_owned_strip(run, o, w - 30))
 	return root
+
+
+## "gốc 20 · +30% · +35%": the base and each card / gear / buff share of one stat (PC chips, as text).
+static func stat_parts_line(run: Node, key: String, b: Dictionary) -> String:
+	var bits := ["gốc %s" % run._fmt_stat(key, float(b["base"]))]
+	for part: Dictionary in b["parts"]:
+		bits.append(("%+d%%" % roundi(float(part["mul"]) * 100.0)) if part.has("mul") else run.signed(float(part["add"])))
+	if b.get("capped", false):
+		bits.append("tối đa")
+	return " · ".join(bits)
+
+
+## "58 · 0,41 s · vùng x1,30 · x6 lần": one skill's real numbers (PC skill row, number chips).
+static func skill_numbers(si: Dictionary) -> String:
+	var t := "%d · %s s · vùng x%s" % [roundi(float(si["damage"])), ("%.2f" % float(si["cooldown"])).replace(".", ","), ("%.2f" % float(si["size"])).replace(".", ",")]
+	if int(si.get("count", 1)) > 1:
+		t += " · x%d lần" % int(si["count"])
+	return t
+
+
+## One skill of the character page: icon, name, level pips, the numbers line and the total change per stat.
+static func _skill_strip(run: Node, si: Dictionary, w: float) -> Control:
+	var s := Panel.new()
+	s.custom_minimum_size = Vector2(w, 136)
+	s.add_theme_stylebox_override("panel", _style(Color("231a29"), RIM))
+	s.mouse_filter = Control.MOUSE_FILTER_PASS
+	var icon := TextureRect.new()
+	icon.texture = run.icon_texture(String(si["id"]))
+	icon.position = Vector2(20, 28)
+	icon.size = Vector2(80, 80)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.add_child(icon)
+	var head := HBoxContainer.new()   # name then pips: laid out by the box (a label has no size before the tree)
+	head.position = Vector2(120, 4)
+	head.add_theme_constant_override("separation", 18)
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.add_child(head)
+	head.add_child(_label(String(si["name"]), 34, TEXT))
+	var lv := int(si["level"])
+	var mx := int(si["max"])
+	var pips := Control.new()
+	pips.custom_minimum_size = Vector2(26 * mx, 20)
+	pips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pips.draw.connect(func() -> void:
+		for i in mx:
+			var r := Rect2(i * 26, 0, 20, 20)
+			pips.draw_rect(r, GOLD if i < lv else Color("3a2636"))
+			pips.draw_rect(r, Color("5a3e30"), false, 2.0))
+	head.add_child(pips)
+	var num := _label(skill_numbers(si), 28, GOLD)
+	num.position = Vector2(120, 48)
+	s.add_child(num)
+	var tot := {}
+	for p: Dictionary in si.get("sources", []):
+		var wh := String(p["what"])
+		if wh in ["Sát thương", "Hồi chiêu", "Vùng"]:
+			tot[wh] = float(tot.get(wh, 0.0)) + float(p.get("pct", 0.0))
+	if tot.has("Hồi chiêu") and float(si.get("base_cooldown", 0.0)) > 0.0:   # the real change, after the cap
+		tot["Hồi chiêu"] = (float(si["cooldown"]) / float(si["base_cooldown"]) - 1.0) * 100.0
+	var mods := []
+	for wh in ["Sát thương", "Hồi chiêu", "Vùng"]:
+		if tot.has(wh):
+			mods.append("%s %+d%%" % [wh, roundi(float(tot[wh]))])
+	var m := _label(" · ".join(mods) if not mods.is_empty() else "Chưa có thẻ cộng thêm", 24, MUTED)
+	m.position = Vector2(120, 90)
+	m.size = Vector2(w - 140, 34)
+	m.clip_text = true
+	m.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	s.add_child(m)
+	return s
 
 
 ## A vertical scroll list at [param r] inside [param root]; returns the column to fill.
