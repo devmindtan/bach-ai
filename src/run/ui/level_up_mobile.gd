@@ -335,37 +335,59 @@ static func show_pause(p: Control) -> Control:
 	return root
 
 
-## One card taken: icon, name, "Chiêu · Cấp 2/5" and its first sentence; the band is gold for skills, blue for stats.
+## The grey line under a taken card's name: "Chiêu · Cấp 5/5 · 57 · 0,54 s · vùng x1,30" (the numbers only for a
+## skill, [param si] from run.skill_info()), or "Chỉ số · Cấp 2".
+static func owned_sub(o: Dictionary, si: Dictionary) -> String:
+	var mx := int(o["max"])
+	var t := ("Chiêu" if o["skill"] else "Chỉ số") + " · " + (("Cấp %d/%d" % [o["level"], mx]) if mx <= 20 else ("Cấp %d" % o["level"]))
+	if o["skill"] and si.has("damage"):
+		t += " · " + skill_numbers(si)
+	return t
+
+
+## One card taken: icon, name, owned_sub and the whole first sentence, wrapped (not cut at "…"); the left band is
+## gold for skills, blue for stats; the row grows with its text.
 static func _owned_strip(run: Node, o: Dictionary, w: float) -> Control:
-	var s := Panel.new()
+	var st := _style(Color("231a29"), RIM)
+	st.content_margin_left = 32
+	st.content_margin_right = 20
+	st.content_margin_top = 10
+	st.content_margin_bottom = 12
+	var s := PanelContainer.new()
 	s.custom_minimum_size = Vector2(w, 112)
-	s.add_theme_stylebox_override("panel", _style(Color("231a29"), RIM))
+	s.add_theme_stylebox_override("panel", st)
 	s.mouse_filter = Control.MOUSE_FILTER_PASS
-	var band := ColorRect.new()
-	band.color = GOLD if o["skill"] else TIER["rare"]
-	band.size = Vector2(12, 112)
-	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	s.add_child(band)
+	var band: Color = GOLD if o["skill"] else TIER["rare"]
+	s.draw.connect(func() -> void: s.draw_rect(Rect2(0, 0, 12, s.size.y), band))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.add_child(row)
 	var icon := TextureRect.new()
 	icon.texture = run.icon_texture(String(o["id"]))
-	icon.position = Vector2(32, 16)
-	icon.size = Vector2(80, 80)
+	icon.custom_minimum_size = Vector2(80, 80)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	s.add_child(icon)
-	var mx := int(o["max"])
-	var lv := ("Cấp %d/%d" % [o["level"], mx]) if mx <= 20 else ("Cấp %d" % o["level"])
-	var n := _label(String(o["name"]), 40, TEXT)
-	n.position = Vector2(132, 8)
-	s.add_child(n)
-	var sub := _label(("Chiêu" if o["skill"] else "Chỉ số") + " · " + lv + " · " + first_sentence(String(o["desc"])), 28, MUTED)
-	sub.position = Vector2(132, 60)
-	sub.size = Vector2(w - 132 - 20, 40)
-	sub.clip_text = true
-	sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	s.add_child(sub)
+	row.add_child(icon)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 2)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(col)
+	var si := {}
+	if o["skill"]:
+		for x: Dictionary in run.skill_info():
+			if String(x.get("id", "")) == String(o["id"]):
+				si = x
+	col.add_child(_label(String(o["name"]), 40, TEXT))
+	col.add_child(_label(owned_sub(o, si), 28, GOLD if not si.is_empty() else MUTED))
+	var d := _label(first_sentence(String(o["desc"])), 28, MUTED)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.custom_minimum_size.x = w - 32 - 20 - 80 - 20
+	col.add_child(d)
 	return s
 
 
