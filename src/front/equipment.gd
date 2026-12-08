@@ -475,6 +475,12 @@ func _bag_cell(id: String) -> Button:
 	return b
 
 
+## The box the phone bag cell's "+n" is right/bottom-aligned in: inside the rim (6 px) plus ui_audit's 2 px text margin,
+## so a label measured before it joins the tree (another font) cannot run onto the rim.
+static func phone_plus_rect(cs: float) -> Rect2:
+	return Rect2(Vector2(10, 10), Vector2(cs - 24, cs - 18))
+
+
 ## "+n" for an enhanced item, "" otherwise (the bag cell's corner mark).
 func plus_text(id: String) -> String:
 	var n := _prof.plus_of(id)
@@ -1029,7 +1035,11 @@ func _build_mobile(root: Control) -> void:
 		var plus := plus_text(id)
 		if plus != "":
 			var pl := MobileKit.label(plus, 26, MobileKit.GOLD)
-			pl.position = Vector2(cs - 46, cs - 34)
+			var pr := phone_plus_rect(cs)
+			pl.position = pr.position
+			pl.size = pr.size
+			pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			pl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 			c.add_child(pl)
 		grid.add_child(c)
 	if ids.is_empty():
