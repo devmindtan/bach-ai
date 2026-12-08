@@ -177,7 +177,13 @@ func apply(o: Dictionary) -> void:
 		run.gold += int(o["gold"])
 	if o.has("chest"):
 		run._drop_chest(run.player_pos + Vector2(28, 0))
-	Sfx.play("chest")
+	Sfx.play(deal_sound(o))
+
+
+## The sound of a deal: paid in gold it is a purchase like every shop in the game ("buy"); a gift or an altar
+## deal opens like a chest (sound audit 2026-12-08).
+static func deal_sound(o: Dictionary) -> String:
+	return "buy" if int(o.get("cost_gold", 0)) > 0 else "chest"
 
 
 var _prompts: Array = []   # boxes queued by draw() for draw_prompts()
