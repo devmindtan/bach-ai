@@ -121,12 +121,21 @@ var _centred_scene: Node = null
 
 
 func _center_menus(cur: Node) -> void:
-	if cur == null or not UiMode.mobile():
+	if not UiMode.mobile():
+		return
+	var vp := get_viewport()
+	if cur == null:   # a shot: the screen sits in the capture's SubViewport (phone shots now match the device)
+		for n in get_tree().root.get_children():
+			if n is SubViewport and n.get_child_count() > 0:
+				vp = n
+				cur = n.get_child(0)
+				break
+	if cur == null:
 		return
 	# the run and the phone screens (full_width(): lobby, stage select, 2026-12-05) fill the width themselves
 	var full: bool = cur.scene_file_path == "res://src/run/run.tscn" or (cur.has_method("full_width") and cur.call("full_width"))
-	var off := menu_offset(get_viewport().get_visible_rect().size.x, full, true)
-	get_viewport().canvas_transform = Transform2D(0.0, Vector2(off, 0.0))
+	var off := menu_offset(vp.get_visible_rect().size.x, full, true)
+	vp.canvas_transform = Transform2D(0.0, Vector2(off, 0.0))
 	if off != menu_off or cur != _centred_scene:   # backgrounds were drawn for the old offset
 		_centred_scene = cur
 		menu_off = off
