@@ -134,7 +134,7 @@ static func _strip(p: Control, run: Node, i: int, id: String, size: Vector2) -> 
 		sub.add_child(_label(("Chiêu" if u.get("kind") == "skill" else "Chỉ số") + " · " + String(UiKit.RARITY_NAME.get(tier, "")), 30, tc))
 		sub.add_child(_label(" · " + ("Mới" if lv == 0 else "Cấp %d → %d" % [lv, lv + 1]), 30, TEXT))
 		if String(pv["milestone"]) != "":
-			sub.add_child(_label(" · ★ " + short_milestone(String(pv["milestone"])), 30, GOLD))
+			sub.add_child(shrink_label(" · ★ " + short_milestone(String(pv["milestone"])), 30, GOLD))
 		mid.add_child(sub)
 	var line := _label(first_sentence(String(u.get("desc", ""))), 30, MUTED)
 	line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -479,6 +479,17 @@ static func _skill_strip(run: Node, si: Dictionary, w: float) -> Control:
 	m.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	s.add_child(m)
 	return s
+
+
+## A label that may shrink to a few letters and ends in "…": the last part of a strip's sub-line, so a long
+## milestone cannot widen the middle column past its clipping holder (04e-level-up-long-phone, 2026-12-08).
+static func shrink_label(text: String, size: int, col: Color) -> Label:
+	var l := _label(text, size, col)
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.custom_minimum_size.x = 40
+	return l
 
 
 ## A vertical scroll list at [param r] inside [param root]; returns the column to fill.
