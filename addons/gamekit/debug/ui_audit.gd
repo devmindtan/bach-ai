@@ -139,7 +139,8 @@ static func _ink(c: Control, t: String) -> Rect2:
 	if c is Label:
 		var l := c as Label
 		var w := r.size.x if l.autowrap_mode != TextServer.AUTOWRAP_OFF else -1.0
-		s = font.get_multiline_string_size(t, l.horizontal_alignment, w, sz, -1, TextServer.BREAK_MANDATORY | (TextServer.BREAK_WORD_BOUND if w > 0 else 0))
+		var lines := l.max_lines_visible if l.max_lines_visible >= 0 else -1   # a label capped at n lines draws only n
+		s = font.get_multiline_string_size(t, l.horizontal_alignment, w, sz, lines, TextServer.BREAK_MANDATORY | (TextServer.BREAK_WORD_BOUND if w > 0 else 0))
 		var x := 0.0
 		match l.horizontal_alignment:
 			HORIZONTAL_ALIGNMENT_CENTER: x = (r.size.x - s.x) * 0.5
