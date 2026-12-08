@@ -35,3 +35,12 @@ func test_every_run_panel_has_its_phone_route() -> void:
 	for call in ["LevelUpMobile.show_pause(", "LevelUpMobile.show_character(", "LevelUpMobile.show_choices(self, \"%s:", "LevelUpMobile.show_choices(self, \"Mốc"]:
 		if not src.contains(call):
 			failures.append("run_panels has no phone route: " + call)
+
+
+## Android step 0 (E3): the phone level-up rail had Ẩn bảng but no Nhân vật (PC: "Nhân vật (Tab)").
+func test_rail_has_character_button() -> void:
+	var views: Array = []
+	for a: Array in LevelUpMobile.TOP_ACTIONS:
+		views.append(String(a[1]))
+	if not views.has("character") or not views.has("hidden"):
+		failures.append("level-up rail top actions %s lack Nhân vật / Ẩn bảng" % [views])

@@ -161,15 +161,26 @@ static func _strip(p: Control, run: Node, i: int, id: String, size: Vector2) -> 
 	return b
 
 
+## The small buttons on top of a level-up rail: [name, level view]. Both the choice and the milestone rails show them
+## (Android step 0, E3: the choice rail had no Nhân vật).
+const TOP_ACTIONS := [["Ẩn bảng", "hidden"], ["Nhân vật", "character"]]
+
+
+static func _top_actions(run: Node, col: Control) -> void:
+	for a: Array in TOP_ACTIONS:
+		var view := String(a[1])
+		var b := _button(String(a[0]), "", func() -> void: run.toggle_level_view(view), Color("5a3e30"))
+		b.custom_minimum_size.y = 72
+		col.add_child(b)
+
+
 static func _rail(p: Control, run: Node, root: Control, r: Rect2) -> void:
 	var col := VBoxContainer.new()
 	col.position = r.position
 	col.size = r.size
 	col.add_theme_constant_override("separation", int(GAP))
 	root.add_child(col)
-	var hide := _button("Ẩn bảng", "", func() -> void: run.toggle_level_view("hidden"), Color("5a3e30"))
-	hide.custom_minimum_size.y = 72
-	col.add_child(hide)
+	_top_actions(run, col)
 	var gold := int(run.cfg.get("level_actions", {}).get("skip_gold", 0))
 	for a: Array in [["Đổi", "x%d" % run.rerolls, run.rerolls, func() -> void: run.reroll()],
 			[("Chọn dải để loại" if p.banish_mode else "Loại"), "x%d" % run.banishes, run.banishes, func() -> void: p.toggle_banish()],
@@ -421,12 +432,7 @@ static func show_choices(p: Control, title: String, items: Array) -> Control:
 	col.add_theme_constant_override("separation", int(GAP))
 	root.add_child(col)
 	var run: Node = p.run
-	var hide := _button("Ẩn bảng", "", func() -> void: run.toggle_level_view("hidden"), Color("5a3e30"))
-	hide.custom_minimum_size.y = 72
-	col.add_child(hide)
-	var ch := _button("Nhân vật", "", func() -> void: run.toggle_level_view("character"), Color("5a3e30"))
-	ch.custom_minimum_size.y = 72
-	col.add_child(ch)
+	_top_actions(run, col)
 	if first != null:
 		first.call_deferred("grab_focus")
 	return root

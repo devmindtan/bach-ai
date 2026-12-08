@@ -20,7 +20,7 @@ Quy trình mỗi màn: thiết kế trên `design-web/games/bach-ai/` (khung 156
 Lỗi (sửa ngay, không cần thiết kế):
 - **E1** `01d2/01d3/01d4-equipment-*-phone`: số cường hoá "+3", "+10" tràn khỏi viền ô đồ (ui-shots báo). **Đã sửa** `32ee5377`.
 - **E2** `01f2-stage-detail-phone`: bảng "Chi tiết" là trang giấy của bản PC đè lên màn phone (khác phong cách, che mất cột phải). **Đã sửa:** phone không mở trang giấy PC nữa, bỏ ảnh `01f2-stage-detail-phone`; bảng Chi tiết kiểu phone vào bảng thiếu thông tin dưới đây.
-- **E3** `04-level-up-phone`: thiếu nút **Nhân vật** (PC có "Nhân vật (Tab)"; bảng mốc cấp bản phone có).
+- **E3** `04-level-up-phone`: thiếu nút **Nhân vật** (PC có "Nhân vật (Tab)"; bảng mốc cấp bản phone có). **Đã sửa.**
 
 Thiếu thông tin so với PC (cần thiết kế trên web trước):
 | Màn | PC có, phone không |
