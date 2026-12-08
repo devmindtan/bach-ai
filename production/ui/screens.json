@@ -997,6 +997,19 @@
       "res": "1560x720"
     },
     {
+      "name": "01i5-deck-odds-phone",
+      "spec": "design/ux/deck.md",
+      "title": "Bộ thẻ · tỉ lệ thẻ · phone",
+      "scene": "res://src/front/deck.tscn",
+      "frames": 30,
+      "args": [
+        "--deck-view=sharpen",
+        "--mobile-ui",
+        "--deck-odds"
+      ],
+      "res": "1560x720"
+    },
+    {
       "name": "01i7-deck-named-phone",
       "spec": "design/ux/deck.md",
       "title": "Bộ thẻ có tên tự đặt dài (16 chữ) trên dải và ô Tên · phone",

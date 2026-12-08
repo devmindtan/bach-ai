@@ -47,7 +47,7 @@ func _ready() -> void:
 	if _view == "":
 		_view = String(_start[0]) if not _start.is_empty() else ""
 	_build()
-	if "--deck-odds" in OS.get_cmdline_user_args():   # shots: the card odds table open
+	if "--deck-odds" in OS.get_cmdline_user_args() and not UiMode.mobile():   # shots: the card odds table open
 		_show_odds.call_deferred()
 
 
@@ -661,11 +661,23 @@ func _build_mobile(root: Control) -> void:
 	_name_edit.focus_exited.connect(_keep_name)
 	right.add_child(_name_edit)
 	var body := MobileKit.scroll_list(right, Rect2(24, 96, rw - 48, rh - 96 - 24 - 104 - 12 - 72 - 12), 6)
+	# the viewed card and the points first, in view without scrolling (design-web mobile-gaps deck); the slots below
+	var u := _card(_view)
+	if not u.is_empty():
+		body.add_child(MobileKit.label(String(u.get("name", _view)), 32, MobileKit.ORANGE))
+		body.add_child(MobileKit.para(String(u.get("desc", "")), rw - 80, 26))
+		if _why != "":
+			body.add_child(MobileKit.para(_why, rw - 80, 26, Color("ff7a6a")))
+			_why = ""
+	var used := Deck.points(_cards(), _ups, _cfg)
+	var budget := int(_cfg.get("budget", 0))
+	body.add_child(MobileKit.row("", "Điểm hiếm", "%d/%d" % [used, budget], MobileKit.GOLD if used <= budget else Color("ff7a6a"), 28))
+	body.add_child(points_bar(used, budget, rw - 80))   # the PC's red points bar
 	for kind in ["skill", "stat"]:
 		var ids := []
-		for u: Dictionary in _ups:
-			var id := String(u["id"])
-			if String(u.get("kind", "")) == kind and (_cards().has(id) or _start.has(id)) and not ids.has(id):
+		for uu: Dictionary in _ups:
+			var id := String(uu["id"])
+			if String(uu.get("kind", "")) == kind and (_cards().has(id) or _start.has(id)) and not ids.has(id):
 				ids.append(id)
 		var n := int(_cfg.get("skills" if kind == "skill" else "stats", 8 if kind == "skill" else 6))
 		body.add_child(MobileKit.label("%s %d/%d" % ["Chiêu" if kind == "skill" else "Chỉ số", ids.size(), n], 28, MobileKit.SOFT))
@@ -683,16 +695,6 @@ func _build_mobile(root: Control) -> void:
 				ic.size = Vector2(40, 40)
 				cell.add_child(ic)
 			row.add_child(cell)
-	var used := Deck.points(_cards(), _ups, _cfg)
-	var budget := int(_cfg.get("budget", 0))
-	body.add_child(MobileKit.row("", "Điểm hiếm", "%d/%d" % [used, budget], MobileKit.GOLD if used <= budget else Color("ff7a6a"), 28))
-	var u := _card(_view)
-	if not u.is_empty():
-		body.add_child(MobileKit.label(String(u.get("name", _view)), 32, MobileKit.ORANGE))
-		body.add_child(MobileKit.para(String(u.get("desc", "")), rw - 80, 26))
-		if _why != "":
-			body.add_child(MobileKit.para(_why, rw - 80, 26, Color("ff7a6a")))
-			_why = ""
 	var acts := HBoxContainer.new()
 	acts.position = Vector2(24, rh - 24 - 104 - 12 - 72)
 	acts.size = Vector2(rw - 48, 72)
@@ -700,11 +702,71 @@ func _build_mobile(root: Control) -> void:
 	right.add_child(acts)
 	var card := _view
 	for a in [["Cây thẻ", func() -> void: _open_tree(card), not _trees.tree(card).is_empty()],
-			["Mặc định", _default_deck, true], ["Chép bộ", _copy_deck, true]]:
-		var b := MobileKit.action(String(a[0]), a[1], 72, 28)
+			["Mặc định", _default_deck, true], ["Chép bộ", _copy_deck, true], ["Tỉ lệ", func() -> void: _m_odds(root), true]]:
+		var b := MobileKit.action(String(a[0]), a[1], 72, 24)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.disabled = not bool(a[2])
 		acts.add_child(b)
 	MobileKit.go_button(right, Rect2(24, rh - 24 - 104, rw - 48, 104), "Dùng bộ này ▸", func() -> void:
 		_save()
 		get_tree().change_scene_to_file(LOBBY_SCENE), 44)
+	if "--deck-odds" in OS.get_cmdline_user_args():   # shots: the phone odds page
+		_m_odds.call_deferred(root)
+
+
+## The points bar under "Điểm hiếm": gold fill for [param used] of [param budget], red once over.
+static func points_bar(used: int, budget: int, w: float) -> Control:
+	var bar := Control.new()
+	bar.custom_minimum_size = Vector2(w, 14)
+	var f := clampf(float(used) / maxf(1.0, float(budget)), 0.0, 1.0)
+	bar.draw.connect(func() -> void:
+		bar.draw_rect(Rect2(0, 0, w, 14), Color(0, 0, 0, 0.45))
+		bar.draw_rect(Rect2(0, 0, roundf(w * f), 14), MobileKit.GOLD if used <= budget else Color("ff7a6a"))
+		bar.draw_rect(Rect2(0, 0, w, 14), MobileKit.GOLD.darkened(0.4), false, 2.0))
+	return bar
+
+
+## Phone: the card odds by run level as a full page (the PC's loose odds sheet).
+func _m_odds(root: Control) -> void:
+	var vp := get_viewport_rect().size
+	var under: Array = root.get_children()
+	for c: Node in under:
+		c.visible = false
+	var page := ColorRect.new()
+	page.color = MobileKit.BG
+	page.size = vp
+	page.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(page)
+	MobileKit.top_bar(page, vp.x, "Tỉ lệ thẻ khi lên cấp", func() -> void:
+		for c: Node in under:
+			c.visible = true
+		page.queue_free(), [], Callable())
+	var m := MobileKit.MARGIN
+	var top := MobileKit.TOP_H + 24.0
+	var pan := MobileKit.panel(page, Rect2(m, top, vp.x - 2 * m, vp.y - top - 24))
+	var v := VBoxContainer.new()
+	v.position = Vector2(32, 20)
+	v.add_theme_constant_override("separation", 14)
+	pan.add_child(v)
+	v.add_child(MobileKit.para("Cấp trong trận càng cao càng dễ ra thẻ hiếm trở lên. Rương báu và rương vàng có tỉ lệ riêng.", vp.x - 2 * m - 64, 24, MobileKit.SOFT))
+	var rr := CardRarity.load_default()
+	var g := GridContainer.new()
+	g.columns = 1 + UiKit.RARITY_ORDER.size()
+	g.add_theme_constant_override("h_separation", 56)
+	g.add_theme_constant_override("v_separation", 4)
+	g.add_child(MobileKit.label("Cấp", 28, MobileKit.SOFT))
+	for t: String in UiKit.RARITY_ORDER:
+		var hd := HBoxContainer.new()
+		hd.add_theme_constant_override("separation", 8)
+		hd.add_child(UiKit.rarity_gem(t, 24.0))
+		hd.add_child(MobileKit.label(String(UiKit.RARITY_NAME[t]), 28, UiKit.RARITY[t]))
+		g.add_child(hd)
+	for lv: int in [1, 5, 10, 15, 20, 25, 30]:
+		g.add_child(MobileKit.label(str(lv), 28, MobileKit.TEXT))
+		var w := rr.level_weights(lv)
+		for t in UiKit.RARITY_ORDER.size():
+			var c := MobileKit.label("%s%%" % UiKit._pct(float(w[t])), 28, UiKit.RARITY[UiKit.RARITY_ORDER[t]])
+			c.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			g.add_child(c)
+	v.add_child(g)
+	v.add_child(MobileKit.para("Thẻ chỉ số không giới hạn cấp: hết thẻ chiêu để nâng thì vẫn luôn có thẻ chỉ số.", vp.x - 2 * m - 64, 24))
