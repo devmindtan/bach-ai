@@ -54,10 +54,29 @@ func step(dt: float) -> void:
 		var near := (e["pos"] as Vector2).distance_to(run.player_pos + run._hit_center) <= float(cfg.get("radius", 46.0))
 		# a tap of E by an event opens its panel and the run pauses (user 2026-11-30: "khi mở bảng tương tác phải
 		# dừng trận đấu lại"): the trader's shop, or the altar's offer to take or leave
-		if near and hold_key and not _held and not bool(e["used"]):
+		# a phone has no E: walking onto the event opens it, once until the hero leaves (audit 2026-12-08)
+		if not bool(e["used"]) and should_open(near, hold_key and not _held, bool(e.get("armed", true)), UiMode.mobile()):
+			e["armed"] = false
 			run.open_event(e)
+		elif not near:
+			e["armed"] = true
 		i += 1
 	_held = hold_key
+
+
+## Whether an event opens now: on a [param mobile] phone when the hero is [param near] and it is [param armed] (the
+## hero left it since it last opened); elsewhere on a fresh press of E ([param key_edge]) by it.
+static func should_open(near: bool, key_edge: bool, armed: bool, mobile: bool) -> bool:
+	if not near:
+		return false
+	return armed if mobile else key_edge
+
+
+## The last line over an event: how to open it on this device.
+static func prompt(mobile: bool, shop: bool) -> String:
+	if mobile:
+		return "Đi vào để xem hàng" if shop else "Đi vào để xem"
+	return "Bấm E để xem hàng" if shop else "Bấm E để xem"
 
 
 func is_shop(e: Dictionary) -> bool:
@@ -179,9 +198,9 @@ func draw() -> void:
 		var o: Dictionary = e["offer"]
 		var lines := [String(kd.get("name", "")), String(o.get("text", ""))]
 		var ok := can_take(o)
-		lines.append("Bấm E để xem" if ok else "Không đủ vàng (%d / %d)" % [int(run.gold), int(o.get("cost_gold", 0))])
+		lines.append(prompt(UiMode.mobile(), false) if ok else "Không đủ vàng (%d / %d)" % [int(run.gold), int(o.get("cost_gold", 0))])
 		if is_shop(e):
-			lines = [String(kd.get("name", "")), "%d món hàng · bạn có %d vàng" % [(e["wares"] as Array).size(), int(run.gold)], "Bấm E để xem hàng"]
+			lines = [String(kd.get("name", "")), "%d món hàng · bạn có %d vàng" % [(e["wares"] as Array).size(), int(run.gold)], prompt(UiMode.mobile(), true)]
 			ok = true
 		var w := 0.0
 		for k in lines.size():
