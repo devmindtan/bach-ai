@@ -15,6 +15,7 @@ var active: Array = []        # [{kind, pos, offer, life, hold, used}]
 var _next := -1.0
 var _rng := RandomNumberGenerator.new()
 var _held := false   # E was down last step (a tap opens the shop once)
+var touch: Variant = null   # phone opening (walk onto it); null: UiMode.mobile(); tests set true / false
 var _forced := {}   # shots: --map-event=altar@5[:offer_id] puts that event by the hero at 5 s
 
 
@@ -55,7 +56,7 @@ func step(dt: float) -> void:
 		# a tap of E by an event opens its panel and the run pauses (user 2026-11-30: "khi mở bảng tương tác phải
 		# dừng trận đấu lại"): the trader's shop, or the altar's offer to take or leave
 		# a phone has no E: walking onto the event opens it, once until the hero leaves (audit 2026-12-08)
-		if not bool(e["used"]) and should_open(near, hold_key and not _held, bool(e.get("armed", true)), UiMode.mobile()):
+		if not bool(e["used"]) and should_open(near, hold_key and not _held, bool(e.get("armed", true)), UiMode.mobile() if touch == null else bool(touch)):
 			e["armed"] = false
 			run.open_event(e)
 		elif not near:
