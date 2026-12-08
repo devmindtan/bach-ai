@@ -21,3 +21,12 @@ func test_prompts_are_drawn_after_the_hero() -> void:
 	var box := src.find("map_events.draw_prompts()")
 	if box < 0 or box < hero:
 		failures.append("map_events.draw_prompts() is not called after the hero is drawn")
+
+
+func test_no_prompt_behind_an_open_panel() -> void:
+	# ui-shots 11-shop / 11b-altar: the slip showed faintly behind the open shop and altar panels
+	var scr: GDScript = load("res://src/run/world/map_events.gd")
+	if scr.shows_prompts(false):
+		failures.append("the prompt box is drawn while a panel is open (run not playing)")
+	if not scr.shows_prompts(true):
+		failures.append("the prompt box is not drawn while playing")

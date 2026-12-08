@@ -210,6 +210,9 @@ func draw() -> void:
 
 ## The prompt boxes queued by [method draw], drawn after the hero so it never covers them.
 func draw_prompts() -> void:
+	if not shows_prompts(run.state == run.State.PLAYING):
+		_prompts.clear()
+		return
 	var font := ThemeDB.fallback_font
 	for q: Dictionary in _prompts:
 		var lines: Array = q["lines"]
@@ -224,6 +227,11 @@ func draw_prompts() -> void:
 			var col := Color(q["head"]) if k == 0 else (Color("f2ecd8") if k == 1 else (Color("b9b2a0") if q["ok"] else Color("ff7a6a")))
 			run.draw_string(font, box.position + Vector2(pad, 26 + k * 21), lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 17 if k == 0 else 15, col)
 	_prompts.clear()
+
+
+## Whether the slips show: not behind an open shop, altar, level-up or pause panel.
+static func shows_prompts(playing: bool) -> bool:
+	return playing
 
 
 ## The prompt box of an object whose feet are at [param feet]: centred under them, clear of the centre-top wave
