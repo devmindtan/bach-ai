@@ -45,7 +45,7 @@ func _fit() -> void:
 	position = Vector2.ZERO
 	size = get_viewport_rect().size / k
 	if _gear != null:
-		_gear.position = Vector2(size.x - 52, 20)
+		_gear.position = Vector2(gear_x(size.x), 20)
 
 
 ## The settings button (gear) at the right end of the HUD row: opens the pause menu.
@@ -130,17 +130,30 @@ func _draw() -> void:
 	var pairs := [["skull", str(run.enemies.total_kills)], ["coin", str(run.gold)]]
 	if run.pickups != null and run.pickups.essence > 0:
 		pairs.append(["essence", str(run.pickups.essence)])
-	var x := w - 52 - 12
+	var x := pairs_right(w)
 	for k in range(pairs.size() - 1, -1, -1):
 		var n := String(pairs[k][1])
 		x -= font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 		_ol(font, Vector2(x, _mid_baseline(font, 36, 22)), n, 22)
 		x -= 24
 		UiIcons.draw(self, String(pairs[k][0]), Vector2(x + 8, 36), 2.0)
-		x -= 14
+		x -= PAIR_GAP + 8.0
 	_draw_skill_bar(font)
 	_draw_pointers()
 	_draw_boss_bar(font)
+
+
+const PAIR_GAP := 6.0     # a number to the next icon on its left; the gear keeps it too (user 2026-12-08)
+
+
+## Left edge of the settings gear (32 px) in a HUD [param w] wide.
+static func gear_x(w: float) -> float:
+	return w - 52.0
+
+
+## Right edge of the last number of the kills / gold row: one pair step before the gear.
+static func pairs_right(w: float) -> float:
+	return gear_x(w) - PAIR_GAP
 
 
 const BADGE_C := Vector2(46, 46)
