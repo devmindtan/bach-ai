@@ -358,7 +358,16 @@ func _show_settings() -> void:
 		_menu.visible = true))
 
 
+## Whether back (Esc / the Android gesture) quits: on a phone's title menu only, the root screen (it has no "Thoát";
+## back no longer quits by itself, audit 2026-12-08).
+static func back_quits(menu_visible: bool, mobile: bool) -> bool:
+	return menu_visible and mobile
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and back_quits(_menu.visible, UiMode.mobile()):
+		get_tree().quit()
+		return
 	if event.is_action_pressed("ui_cancel") and not _menu.visible:
 		for c in _layer.get_child(0).get_children():
 			if c is CenterContainer:
