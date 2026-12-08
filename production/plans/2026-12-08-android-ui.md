@@ -42,7 +42,7 @@ Giống PC, ổn: tiêu đề, cuốn sổ, quay đồ, nhiệm vụ, bách khoa
 | Kết thúc trận (thắng / thua) | thẻ số liệu, tab, biểu đồ sát thương, bảng sát thương | **Đã làm:** `RunEndMobile` |
 | Cửa hàng giữa trận (`show_shop`) | danh sách hàng | **Đã làm:** `EventMobile.show_shop` |
 | Bàn thờ (`show_altar`) | lựa chọn hiến tế | **Đã làm:** `EventMobile.show_altar` |
-| Xem nhanh (`show_peek`) | bảng xem lén | dùng bản PC phóng to |
+| Xem nhanh (`show_peek`) | bảng xem lén | **Đã làm:** `LevelUpMobile.show_peek` (nút 72 px) |
 | Tạm dừng / Nhân vật | ô chiêu có thông tin, buff, mốc, chỉ số | dải rút gọn: cần so lại xem mất thông tin nào |
 
 ## Bước 2: HUD trong trận
@@ -56,3 +56,13 @@ Màn gần như chưa có bố cục phone: credits, loading.
 
 ## Thứ tự đề xuất
 Bước 0 → Kết thúc trận → Tạm dừng / Nhân vật → HUD → Cửa hàng / Bàn thờ → các màn ngoài trận.
+
+## Soát phone 2026-12-08 (chiều, tự soát)
+Đi từ hành động người chơi và soi ảnh phone ×2; mỗi lỗi có test fail trước:
+- Không mở được xe hàng / tế đàn trên phone (chỉ có phím E) → đi vào sự kiện là mở (`map_event_touch_test`).
+- Chữ hướng dẫn phím trên phone: mẹo màn tải, câu báo thương nhân, thẻ Lướt (`loading_tips_test`, `phone_desc_test`).
+- Câu báo giữa màn và mũi tên mép tính sai khung HUD phone (`hud_view_test`).
+- Mũi tên ◂ ▸ của Cài đặt lệch / khác cỡ (`stepper_arrow_test`); thông báo đáy nhỏ, lệch tâm (`notice_phone_test`).
+- Dải lên cấp dài cắt mất "…" (`level_up_sub_clip_test`); dải xem chiến trường nút nhỏ (`peek_phone_test`).
+- Danh sách thử thách thiếu luật (`stage_mobile_test`).
+- Ảnh chụp phone của tiêu đề / credits / màn tải không dời vào giữa như máy thật (đã sửa `_center_menus`).
