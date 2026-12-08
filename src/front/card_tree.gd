@@ -214,6 +214,8 @@ func _learn() -> void:
 		_save()
 		Notice.note("Đã nâng thẻ", "Còn %d Mảnh thẻ" % _slot.shards, UiIcons.texture("nav_deck"))
 		_rebuild()
+	elif _trees.why_not(_slot, _card, _view) != "":   # a phone's faded "Nâng" still takes the touch: say why
+		Notice.note("Chưa nâng được", _trees.why_not(_slot, _card, _view), UiIcons.texture("nav_deck"), true)
 
 
 ## A card row on the left page: its icon and name; the open card is ink. Focus / a click opens its tree.
@@ -440,6 +442,5 @@ func _build_mobile(root: Control) -> void:
 	right.add_child(rs)
 	var why := _trees.why_not(_slot, _card, _view)
 	var up := MobileKit.go_button(right, Rect2(24, h - 24 - 104, rw - 48, 104), "Nâng ▸", _learn, 44)
-	up.disabled = why != ""
-	if up.disabled:
+	if why != "":   # faded, but a touch says why (_learn's note; it was dead, audit 2026-12-08)
 		up.modulate = Color(1, 1, 1, 0.5)
