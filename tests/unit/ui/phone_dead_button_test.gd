@@ -34,3 +34,10 @@ func test_phone_code_has_no_unexplained_disabled_button() -> void:
 				var key := "%s:%s" % [f, m.get_string(1)]
 				if not ALLOWED.has(key):
 					failures.append("%s disables a phone button with no word why (see this test's header)" % key)
+
+
+func test_shop_refusal_is_a_warning_note() -> void:
+	# 11c-shop-short-phone: "Thiếu vàng" showed with the green done edge; a refusal has the red edge (warn)
+	var src := FileAccess.get_file_as_string("res://src/run/ui/event_mobile.gd")
+	if not src.contains("\"Cần %d vàng\" % price, null, true)"):
+		failures.append("the shop's \"Thiếu vàng\" note is not a warning (red edge)")

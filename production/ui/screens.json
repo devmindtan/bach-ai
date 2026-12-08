@@ -1475,6 +1475,21 @@
       "res": "1560x720"
     },
     {
+      "name": "11c-shop-short-phone",
+      "title": "Cửa hàng giữa trận · chạm món thiếu vàng · phone",
+      "scene": "res://src/run/run.tscn",
+      "frames": 80,
+      "args": [
+        "--demo",
+        "--seed=1",
+        "--map-event=cart@1",
+        "--shop-open",
+        "--shop-short-tap",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
       "name": "11b-altar-phone",
       "title": "Tế đàn giữa trận · phone",
       "scene": "res://src/run/run.tscn",

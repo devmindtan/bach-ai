@@ -89,6 +89,7 @@ static func show_shop(p: Control, e: Dictionary) -> Control:
 	var cw := (vp.x - 2 * M - 20) / 2.0
 	var ch := 180.0
 	var first: Button = null
+	var tapped := false
 	for i in wares.size():
 		var w: Dictionary = wares[i]
 		var pos := Vector2(M + (i % 2) * (cw + 20), 136 + (i / 2) * (ch + 20))
@@ -116,7 +117,7 @@ static func show_shop(p: Control, e: Dictionary) -> Control:
 		var tag := "Đã mua" if sold else ("Miễn phí" if price == 0 else "%d vàng" % price)
 		var b := _plain(Rect2(Vector2(cw - 28 - 200, (ch - 88) / 2.0), Vector2(200, 88)), tag, func() -> void:
 			if not ok:   # a touch on a dimmed ware says why instead of doing nothing
-				Notice.note("Đã mua" if sold else "Thiếu vàng", "" if sold else "Cần %d vàng" % price)
+				Notice.note("Đã mua" if sold else "Thiếu vàng", "" if sold else "Cần %d vàng" % price, null, true)
 				return
 			me.apply(w)
 			w["sold"] = true
@@ -125,6 +126,9 @@ static func show_shop(p: Control, e: Dictionary) -> Control:
 		pan.mouse_filter = Control.MOUSE_FILTER_PASS
 		if first == null and ok:
 			first = b
+		if not ok and not tapped and "--shop-short-tap" in OS.get_cmdline_user_args():   # shots: a touch on a ware too dear
+			tapped = true
+			b.pressed.emit.call_deferred()
 	var leave := _plain(Rect2(Vector2(vp.x - M - 420, vp.y - 24 - 104), Vector2(420, 104)), "Rời đi", func() -> void: run.resume())
 	root.add_child(leave)
 	(first if first != null else leave).call_deferred("grab_focus")
