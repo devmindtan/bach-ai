@@ -1218,6 +1218,11 @@ func _m_trials_left(root: Control, left_w: float) -> Button:
 	return chosen
 
 
+## "Mở khi vượt Ải 12": why a mode is locked (the stage that opens it).
+static func mode_lock_text(stage: int) -> String:
+	return "Mở khi vượt Ải %d" % stage
+
+
 ## "Ải 8 · 3 phút · Tẩy Tủy Đan +2 / +1": a trial's base stage, length and pills (first win / again).
 static func trial_meta(c: Dictionary, pills_first: int, pills: int) -> String:
 	return "Ải %d · %d phút · Tẩy Tủy Đan +%d / +%d" % [int(c.get("base", 1)), int(c.get("duration", 300)) / 60, pills_first, pills]
@@ -1267,6 +1272,7 @@ func _m_detail(root: Control, det_w: float, unlocked: int, chosen: Button) -> vo
 	modes.add_theme_constant_override("separation", 8)
 	col2.add_child(modes)
 	var opens := {"campaign": true, "endless": _endless.is_open(_slot), "trials": _challenges.mode_open(_slot)}
+	var needs := {"campaign": 0, "endless": _endless.unlock(), "trials": _challenges.mode_unlock()}
 	for md in [["campaign", "Thường"], ["endless", "Vô tận"], ["trials", "Thử thách"]]:
 		var on: bool = _mode == md[0]
 		var ok := bool(opens[md[0]])
@@ -1274,7 +1280,9 @@ func _m_detail(root: Control, det_w: float, unlocked: int, chosen: Button) -> vo
 		var b := MobileKit.button(Rect2(), sb, MobileKit.box(MobileKit.PANEL_IN, MobileKit.GOLD, 3), func() -> void:
 			if ok:
 				_mode = String(md[0])
-				_rebuild())
+				_rebuild()
+			else:   # locked: say when it opens (it was a dead chip, audit 2026-12-08)
+				Notice.note(String(md[1]), mode_lock_text(int(needs[md[0]])), null, true))
 		b.custom_minimum_size = Vector2(0, 60)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.text = String(md[1])
@@ -1284,8 +1292,6 @@ func _m_detail(root: Control, det_w: float, unlocked: int, chosen: Button) -> vo
 			b.add_theme_color_override(c, fc)
 		for c in ["font_hover_color", "font_focus_color", "font_pressed_color"]:
 			b.add_theme_color_override(c, fc if on else MobileKit.GOLD)
-		if not ok:
-			b.disabled = true
 		modes.add_child(b)
 	var foes := HBoxContainer.new()
 	foes.add_theme_constant_override("separation", 8)

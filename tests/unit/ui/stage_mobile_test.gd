@@ -27,3 +27,14 @@ func test_trial_meta_line() -> void:
 	var src := FileAccess.get_file_as_string("res://src/front/stage_select.gd")
 	if not src.contains("trial_meta(c, int(_challenges.data"):
 		failures.append("phone trials list does not show the meta line")
+
+
+## Phone audit 2026-12-08: a locked mode chip (Vô tận / Thử thách) was disabled with no word why; touching it now
+## says "Mở khi vượt Ải N" like the PC.
+func test_locked_mode_says_why() -> void:
+	var scr: GDScript = load("res://src/front/stage_select.gd")
+	if scr.mode_lock_text(12) != "Mở khi vượt Ải 12":
+		failures.append("mode lock text: %s" % scr.mode_lock_text(12))
+	var src := FileAccess.get_file_as_string("res://src/front/stage_select.gd")
+	if not src.contains("Notice.note(String(md[1]), mode_lock_text("):
+		failures.append("a locked phone mode chip gives no feedback")
