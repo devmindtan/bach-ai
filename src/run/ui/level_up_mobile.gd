@@ -175,6 +175,44 @@ static func _strip(p: Control, run: Node, i: int, id: String, size: Vector2) -> 
 const TOP_ACTIONS := [["Ẩn bảng", "hidden"], ["Nhân vật", "character"]]
 
 
+const PEEK_ACTIONS := [["Hiện thẻ", "hidden"], ["Nhân vật", "character"]]
+const PEEK_H := 72.0
+
+
+## The level-up hidden to look at the field, on a phone: no dim; a short note and "Hiện thẻ" / "Nhân vật" as rail
+## buttons where "Ẩn bảng" / "Nhân vật" sit on the level-up (the PC strip's 18 px links were too small to touch).
+static func show_peek(p: Control) -> Control:
+	p.hide_all()
+	p._palette(true)
+	var run: Node = p.run
+	var k := UiMode.panel_scale()
+	var vp: Vector2 = p.get_viewport_rect().size
+	var root := Control.new()
+	root.scale = Vector2.ONE / k
+	root.size = vp
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(root)
+	p._box = root
+	var col := VBoxContainer.new()
+	col.position = Vector2(vp.x - M - RAIL_W, TOP + SUB_H)
+	col.size = Vector2(RAIL_W, PEEK_H * 2 + GAP)
+	col.add_theme_constant_override("separation", int(GAP))
+	root.add_child(col)
+	for a: Array in PEEK_ACTIONS:
+		var view := String(a[1])
+		var b := _button(String(a[0]), "", func() -> void: run.toggle_level_view(view), GOLD if view == "hidden" else Color("5a3e30"))
+		b.custom_minimum_size.y = PEEK_H
+		col.add_child(b)
+	var note := _label("Đang xem chiến trường", 24, TEXT)
+	note.add_theme_color_override("font_outline_color", Color(0.06, 0.03, 0.06))
+	note.add_theme_constant_override("outline_size", 8)
+	note.position = Vector2(vp.x - M - RAIL_W, TOP + SUB_H + PEEK_H * 2 + GAP * 2)
+	note.size = Vector2(RAIL_W, 40)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	root.add_child(note)
+	return root
+
+
 static func _top_actions(run: Node, col: Control) -> void:
 	for a: Array in TOP_ACTIONS:
 		var view := String(a[1])

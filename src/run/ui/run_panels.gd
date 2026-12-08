@@ -96,6 +96,9 @@ func _view_buttons(root: VBoxContainer) -> void:
 
 
 func show_peek() -> void:
+	if UiMode.mobile():   # touch-size buttons where Ẩn bảng was (phone audit 2026-12-08)
+		LevelUpMobile.show_peek(self)
+		return
 	hide_all()
 	_palette(true)
 	var strip := PanelContainer.new()
