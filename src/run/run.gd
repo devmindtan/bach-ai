@@ -3074,6 +3074,7 @@ func _draw() -> void:
 	if Prefs.current().number_mode != Prefs.NUMBERS_OFF:
 		_draw_damage_numbers(view)
 	_draw_affix_tags()
+	map_events.draw_prompts()   # over the hero (phone audit 2026-12-08)
 	if show_hitboxes:
 		_draw_hitboxes(view)
 	_draw_arena_mask(view)   # after the world, before the hero's bar: nothing shows past the edge (roadmap C)

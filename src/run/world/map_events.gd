@@ -180,9 +180,11 @@ func apply(o: Dictionary) -> void:
 	Sfx.play("chest")
 
 
-## The events on the field: the sprite ("spent" once used), and by the hero the offer slip and the hold bar.
+var _prompts: Array = []   # boxes queued by draw() for draw_prompts()
+
+
+## The events on the field: the sprite ("spent" once used); the offer slip by the hero is queued for draw_prompts().
 func draw() -> void:
-	var font := ThemeDB.fallback_font
 	for e: Dictionary in active:
 		var kd: Dictionary = cfg.get("kinds", {}).get(String(e["kind"]), {})
 		var sh: SpriteSheet = run.sheets.get(String(kd.get("sprite", "")))
@@ -203,17 +205,31 @@ func draw() -> void:
 		if is_shop(e):
 			lines = [String(kd.get("name", "")), "%d món hàng · bạn có %d vàng" % [(e["wares"] as Array).size(), int(run.gold)], prompt(UiMode.mobile(), true)]
 			ok = true
+		_prompts.append({"p": p, "lines": lines, "ok": ok, "color": kd.get("color", "#c9a65a"), "head": kd.get("color", "#ffd36b")})
+
+
+## The prompt boxes queued by [method draw], drawn after the hero so it never covers them.
+func draw_prompts() -> void:
+	var font := ThemeDB.fallback_font
+	for q: Dictionary in _prompts:
+		var lines: Array = q["lines"]
 		var w := 0.0
 		for k in lines.size():
 			w = maxf(w, font.get_string_size(lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 15 if k > 0 else 17).x)
 		var pad := 14.0
-		var bh := 22.0 + 3 * 21.0 + 6.0   # above the object, centred: at its side it hid the trader
-		var box := Rect2((p + Vector2(-(w + pad * 2.0) * 0.5, -float(kd.get("tall", 120.0)) - bh)).round(), Vector2(w + pad * 2.0, bh))
+		var box := prompt_rect(q["p"], Vector2(w + pad * 2.0, 22.0 + 3 * 21.0 + 6.0))
 		run.draw_rect(box, Color(0.13, 0.11, 0.18, 0.94))
-		run.draw_rect(box, Color(kd.get("color", "#c9a65a")), false, 2.0)
+		run.draw_rect(box, Color(q["color"]), false, 2.0)
 		for k in lines.size():
-			var col := Color(kd.get("color", "#ffd36b")) if k == 0 else (Color("f2ecd8") if k == 1 else (Color("b9b2a0") if ok else Color("ff7a6a")))
+			var col := Color(q["head"]) if k == 0 else (Color("f2ecd8") if k == 1 else (Color("b9b2a0") if q["ok"] else Color("ff7a6a")))
 			run.draw_string(font, box.position + Vector2(pad, 26 + k * 21), lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 17 if k == 0 else 15, col)
+	_prompts.clear()
+
+
+## The prompt box of an object whose feet are at [param feet]: centred under them, clear of the centre-top wave
+## call and of the trader beside the cart (phone audit 2026-12-08; at its side it hid the trader).
+static func prompt_rect(feet: Vector2, size: Vector2) -> Rect2:
+	return Rect2((feet + Vector2(-size.x * 0.5, 18.0)).round(), size)
 
 
 ## Where the events are (for the HUD's edge arrows).
