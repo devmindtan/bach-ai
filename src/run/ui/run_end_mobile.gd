@@ -232,7 +232,7 @@ static func _skill_row(run: Node, r: Dictionary, top: float, first: bool) -> But
 		bar.draw_rect(Rect2(Vector2.ZERO, bar.size), MobileKit.NODE)
 		bar.draw_rect(Rect2(Vector2.ZERO, Vector2(bar.size.x * frac, bar.size.y)), MobileKit.GOLD if first else MobileKit.RIM))
 	h.add_child(bar)
-	var more := MobileKit.label("Trúng %d · Hạ %d · %.1f DPS" % [int(r["hits"]), int(r["kills"]), float(r["dps"])], 26, MobileKit.SOFT)
+	var more := MobileKit.label(UiKit.dec("Trúng %d · Hạ %d · %.1f DPS", [int(r["hits"]), int(r["kills"]), float(r["dps"])]), 26, MobileKit.SOFT)
 	more.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	more.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	more.clip_text = true

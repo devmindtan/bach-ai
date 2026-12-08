@@ -363,7 +363,7 @@
       "id": "regen",
       "kind": "stat",
       "name": "Hồi phục",
-      "desc": "Hồi 0.5 máu mỗi giây.",
+      "desc": "Hồi 0,5 máu mỗi giây.",
       "max_level": 0,
       "weight": 2,
       "effects": {

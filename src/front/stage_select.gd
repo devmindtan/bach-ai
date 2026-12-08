@@ -555,7 +555,7 @@ func _detail(panel: PanelContainer, unlocked: int) -> void:
 	v.add_child(diff)
 	for row in [["Máu quái", _stages.hp_mul(_n)], ["Sát thương quái", _stages.damage_mul(_n)], ["Mật độ quái", _stages.rate_mul(_n)]]:
 		diff.add_child(UiKit.label(row[0], 15, UiKit.TEXT))
-		var val := UiKit.label("x%.2f" % float(row[1]), 15, UiKit.TEXT)
+		var val := UiKit.label(UiKit.dec("x%.2f", float(row[1])), 15, UiKit.TEXT)
 		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		diff.add_child(val)
@@ -850,7 +850,7 @@ func _challenge_detail(panel: PanelContainer) -> void:
 	v.add_child(diff)
 	for row in [["Máu quái", _stages.hp_mul(base) * float(st.get("hp_mul", 1.0))], ["Sát thương quái", _stages.damage_mul(base)]]:
 		diff.add_child(UiKit.label(row[0], 15, UiKit.TEXT))
-		var val := UiKit.label("x%.2f" % float(row[1]), 15, UiKit.TEXT)
+		var val := UiKit.label(UiKit.dec("x%.2f", float(row[1])), 15, UiKit.TEXT)
 		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		diff.add_child(val)

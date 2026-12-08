@@ -800,7 +800,7 @@ func _show_owned_info(info: RichTextLabel, o: Dictionary) -> void:
 	if o["skill"]:
 		for si: Dictionary in run.skill_info():
 			if si["id"] == o["id"]:
-				body = "Sát thương %d · Hồi chiêu %.2f s · Vùng x%.2f" % [roundi(si["damage"]), si["cooldown"], si["size"]]
+				body = UiKit.dec("Sát thương %d · Hồi chiêu %.2f s · Vùng x%.2f", [roundi(si["damage"]), si["cooldown"], si["size"]])
 	else:
 		body = run.card_effect_text(o["id"])
 	info.text = "[b][color=#%s]%s[/color][/b]  [color=#%s]%s[/color]\n[color=#%s]%s[/color]" % [
@@ -1072,8 +1072,8 @@ func _skill_row(si: Dictionary) -> PanelContainer:
 	var nums := HBoxContainer.new()
 	nums.add_theme_constant_override("separation", 20)
 	nums.add_child(_chip(["sword"], "%d" % roundi(si["damage"]), "Sát thương (gốc %d)" % roundi(si["base_damage"]), TEXT, 16))
-	nums.add_child(_chip(["haste"], "%.2f s" % si["cooldown"], "Hồi chiêu (gốc %.2f s)" % si["base_cooldown"], TEXT, 16))
-	nums.add_child(_chip(["reach"], "x%.2f" % si["size"], "Vùng", TEXT, 16))
+	nums.add_child(_chip(["haste"], UiKit.dec("%.2f s", si["cooldown"]), UiKit.dec("Hồi chiêu (gốc %.2f s)", si["base_cooldown"]), TEXT, 16))
+	nums.add_child(_chip(["reach"], UiKit.dec("x%.2f", si["size"]), "Vùng", TEXT, 16))
 	if int(si.get("count", 1)) > 1:
 		nums.add_child(_chip([], "x%d" % int(si["count"]), "Số lượng mỗi lần ra chiêu.\n" + String(si.get("count_parts", "")), MILESTONE, 16, "lần"))
 	v.add_child(nums)
@@ -1107,7 +1107,7 @@ func _skill_row(si: Dictionary) -> PanelContainer:
 		st_row.add_theme_constant_override("h_separation", 12)
 		for e: Dictionary in si["statuses"]:
 			var sd: Dictionary = run.status_defs.get(String(e.get("status", "")), {})
-			var secs := ("%.1f s" % float(e["time"])) if e.has("time") else ""
+			var secs := UiKit.dec("%.1f s", float(e["time"])) if e.has("time") else ""
 			st_row.add_child(_chip([String(e.get("status", ""))], "%s %s" % [sd.get("name", e.get("status", "")), secs], String(sd.get("desc", "")), Color("ffb08a") if _dark else Color("a04a1a"), 13))
 		v.add_child(st_row)
 	return card
@@ -1581,7 +1581,7 @@ func _damage_table(report: Array) -> GridContainer:
 		dl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		dmg.add_child(dl)
 		g.add_child(dmg)
-		for v in ["%d%%" % roundi(float(r["share"]) * 100.0), str(r["hits"]), str(r["kills"]), "%.1f" % float(r["dps"])]:
+		for v in ["%d%%" % roundi(float(r["share"]) * 100.0), str(r["hits"]), str(r["kills"]), UiKit.dec("%.1f", float(r["dps"]))]:
 			var l := _label(v, 15, TEXT)
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1592,7 +1592,7 @@ func _damage_table(report: Array) -> GridContainer:
 
 ## 1234 -> "1234", 12345 -> "12.3k".
 static func _big(v: float) -> String:
-	return str(roundi(v)) if v < 10000.0 else "%.1fk" % (v / 1000.0)
+	return str(roundi(v)) if v < 10000.0 else UiKit.dec("%.1fk", v / 1000.0)
 
 
 func _icon_value(icon: String, value: String) -> HBoxContainer:

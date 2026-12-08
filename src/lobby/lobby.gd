@@ -367,9 +367,9 @@ func _fmt(key: String, v: float) -> String:
 		"cooldown":
 			return "%+d%%" % roundi((v - 1.0) * 100.0) if not is_equal_approx(v, 1.0) else "0%"
 		"area", "magnet":
-			return "x%.2f" % v
+			return UiKit.dec("x%.2f", v)
 		"regen":
-			return ("%.1f" % v).trim_suffix(".0") + "/giây"
+			return UiKit.dec("%.1f", v).trim_suffix(",0") + "/giây"
 		"amount":
 			return "+%d" % roundi(v)
 		"armor":
@@ -382,7 +382,7 @@ func _fmt(key: String, v: float) -> String:
 func _fmt_part(key: String, am: Array) -> String:
 	var bits := PackedStringArray()
 	if not is_zero_approx(float(am[0])):
-		bits.append(("%+d%%" % roundi(float(am[0]) * 100.0)) if key in ["crit_chance", "crit_mul"] else ("%+.1f" % float(am[0])).trim_suffix(".0"))
+		bits.append(("%+d%%" % roundi(float(am[0]) * 100.0)) if key in ["crit_chance", "crit_mul"] else UiKit.dec("%+.1f", float(am[0])).trim_suffix(",0"))
 	if not is_zero_approx(float(am[1])):
 		bits.append("%+d%%" % roundi(float(am[1]) * 100.0))
 	return " ".join(bits) if not bits.is_empty() else "—"

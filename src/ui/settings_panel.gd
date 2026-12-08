@@ -30,7 +30,7 @@ static func build(on_back: Callable) -> VBoxContainer:
 	_row(col, "Tỉ lệ hiển thị", func() -> String:
 			var s: String = SCALE_NAMES[Prefs.current().scale]
 			var k := Prefs.current().current_scale()
-			var shown := ("%d" % roundi(k)) if is_equal_approx(k, roundf(k)) else ("%.2f" % k)
+			var shown := ("%d" % roundi(k)) if is_equal_approx(k, roundf(k)) else UiKit.dec("%.2f", k)
 			return s + (" (x%s)" % shown if Prefs.current().scale == 0 else ""),
 		func() -> void: Prefs.current().set_value("scale", (Prefs.current().scale + 1) % SCALE_NAMES.size()))
 	_row(col, "Số sát thương", func() -> String: return String(Prefs.NUMBER_MODES[Prefs.current().number_mode]),
@@ -212,7 +212,7 @@ static func _options() -> Array:
 		["Tỉ lệ hiển thị", func() -> String:
 			var s: String = SCALE_NAMES[p.scale]
 			var k := p.current_scale()
-			var shown := ("%d" % roundi(k)) if is_equal_approx(k, roundf(k)) else ("%.2f" % k)
+			var shown := ("%d" % roundi(k)) if is_equal_approx(k, roundf(k)) else UiKit.dec("%.2f", k)
 			return s + (" (x%s)" % shown if p.scale == 0 else ""),
 			func(d: int) -> void: p.set_value("scale", posmod(p.scale + d, SCALE_NAMES.size()))],
 		# Notice.ask "Không hỏi lại" ticks: Luôn = every confirm shows; Bỏ qua N = N kinds skipped, change it to ask again

@@ -118,6 +118,6 @@ func test_assassin_stat_cards_read_as_percents() -> void:
 	r.levels = {"throw_knife": 1, "execute": 3, "combo": 2, "shadow_clone": 1}
 	r._recompute_stats()
 	_check(r.card_effect_text("execute").contains("+9%"), "Kết liễu 3: +9%%, got %s" % r.card_effect_text("execute"))
-	_check(r.card_effect_text("combo").contains("+1.6%"), "Liên hoàn 2: +1.6%%, got %s" % r.card_effect_text("combo"))
-	_check(r.card_effect_text("shadow_clone").contains("+0.8 s"), "Phân thân 1: +0.8 s, got %s" % r.card_effect_text("shadow_clone"))
+	_check(r.card_effect_text("combo").contains("+1,6%"), "Liên hoàn 2: +1,6%%, got %s" % r.card_effect_text("combo"))
+	_check(r.card_effect_text("shadow_clone").contains("+0,8 s"), "Phân thân 1: +0,8 s, got %s" % r.card_effect_text("shadow_clone"))
 	r.free()

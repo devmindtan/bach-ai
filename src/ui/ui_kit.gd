@@ -217,6 +217,12 @@ static func rarity_odds_row(weights: Array, size := 14, gem := 16.0) -> HBoxCont
 	return h
 
 
+## [param fmt] % [param args] with the decimal point shown as a comma (Vietnamese; user 2026-12-08).
+## Only for strings whose literal text has no dot of its own.
+static func dec(fmt: String, args: Variant) -> String:
+	return (fmt % args).replace(".", ",")
+
+
 static func _pct(v: float) -> String:
 	var r := snappedf(v, 0.1)   # one decimal at most; whole numbers without ",0"
 	return str(roundi(r)) if absf(r - roundf(r)) < 0.05 else ("%.1f" % r).replace(".", ",")

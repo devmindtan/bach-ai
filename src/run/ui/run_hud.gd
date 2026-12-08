@@ -461,7 +461,7 @@ func _draw_skill_bar(font: Font) -> void:
 		elif k > 0.0:
 			draw_colored_polygon(cooldown_sweep(r.get_center(), r.size.x * 0.5 - 2.0, k), Color(0, 0, 0, 0.45))
 			if total >= 1.5:
-				var t := ("%.1f" % left) if left < 10.0 else str(ceili(left))
+				var t := UiKit.dec("%.1f", left) if left < 10.0 else str(ceili(left))
 				var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 				var tp := Vector2(roundf(r.end.x - 3 - tw), _mid_baseline(font, r.end.y - 9, 13))
 				draw_string_outline(font, tp, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, SHADOW)

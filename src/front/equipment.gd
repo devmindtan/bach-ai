@@ -19,8 +19,8 @@ const RIGHT_PAGE := Rect2(660, 74, 470, 572)
 ## Stats compared and shown: [key, name, format, lower is better]
 const STATS := [["max_hp", "Máu tối đa", "%d", false], ["damage", "Sát thương", "%d", false],
 	["armor", "Giáp", "%d", false], ["move_speed", "Tốc độ chạy", "%d", false],
-	["cooldown", "Hồi chiêu", "x%.2f", true], ["area", "Vùng đánh", "x%.2f", false],
-	["regen", "Hồi máu", "%.1f/giây", false], ["magnet", "Tầm hút", "x%.2f", false]]
+	["cooldown", "Hồi chiêu", "x%.2f", true], ["area", "Vùng đánh", "x%.2f", false],   # UiKit.dec( in _fmt
+	["regen", "Hồi máu", "%.1f/giây", false], ["magnet", "Tầm hút", "x%.2f", false]]   # shown through UiKit.dec( in _fmt
 ## each stat's icon (the lobby's STAT_ROWS icons; web screen-equipment-journal ?view=full, approved 2026-11-28)
 const STAT_ICON := {"max_hp": "heart", "damage": "sword", "armor": "shield", "move_speed": "boot", "cooldown": "haste",
 	"area": "reach", "regen": "regen", "magnet": "magnet"}
@@ -911,7 +911,7 @@ func _enhance() -> void:
 
 
 func _fmt(f: String, x: float) -> String:
-	return f % roundi(x) if f == "%d" else f % x
+	return f % roundi(x) if f == "%d" else UiKit.dec(f, x)
 
 
 ## Stats of the class with [param worn] ({slot: item id}) on.

@@ -2514,10 +2514,9 @@ const STAT_LABEL := {"max_hp": "Máu tối đa", "damage": "Sát thương", "coo
 	"combo_per": "Liên hoàn (mỗi tầng)", "clone_time": "Phân thân"}
 
 
-## "+20", "-0.5", "+1.5": a signed amount without a trailing ".0".
+## "+20", "-0,5", "+1,5": a signed amount without a trailing ",0".
 static func signed(v: float) -> String:
-	var t := ("%+.1f" % v)
-	return t.trim_suffix(".0")
+	return UiKit.dec("%+.1f", v).trim_suffix(",0")
 
 
 ## Share of a hit that gets through [param armor] (design/armor.md, after Brotato): 1 / (1 + armor / k),
@@ -2564,15 +2563,15 @@ static func _fmt_stat(key: String, v: float) -> String:
 			var pct := roundi((maxf(v, _cd_floor) - 1.0) * 100.0)
 			return ("0%" if pct == 0 else "%+d%%" % pct) + (" (tối đa)" if capped or (_cd_floor > 0.0 and is_equal_approx(v, _cd_floor)) else "")
 		"area", "magnet":
-			return "x%.2f" % v
+			return UiKit.dec("x%.2f", v)
 		"regen":
-			return "%.1f/s" % v
+			return UiKit.dec("%.1f/s", v)
 		"crit_chance", "crit_mul", "execute_below":
 			return "%d%%" % roundi(v * 100.0)
 		"combo_per":
-			return "+%.1f%% chí mạng" % (v * 100.0)
+			return UiKit.dec("+%.1f%% chí mạng", v * 100.0)
 		"clone_time":
-			return "%.1f s" % v
+			return UiKit.dec("%.1f s", v)
 		_:
 			return str(roundi(v))
 

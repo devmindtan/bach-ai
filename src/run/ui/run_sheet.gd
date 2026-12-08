@@ -30,9 +30,9 @@ func card_effect_text(id: String) -> String:
 			continue
 		var amount: String = ("%+d%%" % roundi(float(e["mul"]) * lv * 100.0)) if e.has("mul") else run.signed(float(e["add"]) * lv)
 		if e.has("add") and key in ["crit_chance", "crit_mul", "execute_below", "combo_per"]:   # shares read as percents
-			amount = "%+.1f%%" % (float(e["add"]) * lv * 100.0) if key == "combo_per" else "%+d%%" % roundi(float(e["add"]) * lv * 100.0)
+			amount = UiKit.dec("%+.1f%%", float(e["add"]) * lv * 100.0) if key == "combo_per" else "%+d%%" % roundi(float(e["add"]) * lv * 100.0)
 		elif e.has("add") and key == "clone_time":
-			amount = "+%.1f s" % (float(e["add"]) * lv)
+			amount = UiKit.dec("+%.1f s", float(e["add"]) * lv)
 		if key.begins_with("skill_damage.") or key.begins_with("skill_area."):
 			parts.append("%s %s" % ["Sát thương" if key.begins_with("skill_damage.") else "Vùng", amount])
 			continue
@@ -95,10 +95,10 @@ func upgrade_preview(id: String) -> Dictionary:
 		var sp: Dictionary = skills[id]
 		lines.append(["Sát thương", "—" if lv == 0 else str(roundi(run.skill_damage(id, run.stats))), str(roundi(run.skill_damage(id, after)))])
 		if lv == 0 or not is_equal_approx(run.skill_size(id, run.stats), run.skill_size(id, after)):
-			lines.append(["Cỡ", "—" if lv == 0 else "x%.2f" % run.skill_size(id, run.stats), "x%.2f" % run.skill_size(id, after)])
+			lines.append(["Cỡ", "—" if lv == 0 else UiKit.dec("x%.2f", run.skill_size(id, run.stats)), UiKit.dec("x%.2f", run.skill_size(id, after))])
 		if sp.has("cooldown"):
-			var cd_now = "—" if lv == 0 else "%.1fs" % run.skill_cooldown(id, run.stats)
-			lines.append(["Hồi chiêu", cd_now, "%.1fs" % run.skill_cooldown(id, after)])
+			var cd_now = "—" if lv == 0 else UiKit.dec("%.1fs", run.skill_cooldown(id, run.stats))
+			lines.append(["Hồi chiêu", cd_now, UiKit.dec("%.1fs", run.skill_cooldown(id, after))])
 		# more casts at this level (count grows for dense hordes)
 		var now_n = 0 if lv == 0 else run._skill_count(id, sp)
 		run.levels[id] = nxt

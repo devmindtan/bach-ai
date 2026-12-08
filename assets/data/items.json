@@ -89,7 +89,7 @@
         }
       },
       "invulnerable": true,
-      "desc": "Trong 5 giây: miễn mọi sát thương, tầm hút vật phẩm x2.5.",
+      "desc": "Trong 5 giây: miễn mọi sát thương, tầm hút vật phẩm x2,5.",
       "rarity": "epic"
     },
     "phantom_ward": {
@@ -377,7 +377,7 @@
           "mul": 0.03
         }
       },
-      "desc": "Máu tối đa +12, Hồi máu +0.5/giây, Sát thương +5%, Vùng đánh +3%."
+      "desc": "Máu tối đa +12, Hồi máu +0,5/giây, Sát thương +5%, Vùng đánh +3%."
     },
     "steel_shield": {
       "name": "Khiên thép",
@@ -399,7 +399,7 @@
           "mul": 0.048
         }
       },
-      "desc": "Máu tối đa +19, Hồi máu +0.5/giây, Sát thương +8%, Vùng đánh +5%.",
+      "desc": "Máu tối đa +19, Hồi máu +0,5/giây, Sát thương +8%, Vùng đánh +5%.",
       "subs": [
         {
           "effects": {
@@ -431,7 +431,7 @@
           "mul": 0.069
         }
       },
-      "desc": "Máu tối đa +28, Hồi máu +0.5/giây, Sát thương +12%, Vùng đánh +7%.",
+      "desc": "Máu tối đa +28, Hồi máu +0,5/giây, Sát thương +12%, Vùng đánh +7%.",
       "subs": [
         {
           "effects": {
@@ -872,7 +872,7 @@
           "add": 0.5
         }
       },
-      "desc": "Máu tối đa +16, Vùng đánh +4%, Hồi máu +0.5/giây."
+      "desc": "Máu tối đa +16, Vùng đánh +4%, Hồi máu +0,5/giây."
     },
     "mage_robe": {
       "name": "Áo choàng phép",
@@ -891,7 +891,7 @@
           "add": 0.5
         }
       },
-      "desc": "Máu tối đa +26, Vùng đánh +6%, Hồi máu +0.5/giây.",
+      "desc": "Máu tối đa +26, Vùng đánh +6%, Hồi máu +0,5/giây.",
       "subs": [
         {
           "effects": {
@@ -957,7 +957,7 @@
           "add": 1.5
         }
       },
-      "desc": "Máu tối đa +51, Vùng đánh +13%, Hồi máu +1.5/giây.",
+      "desc": "Máu tối đa +51, Vùng đánh +13%, Hồi máu +1,5/giây.",
       "subs": [
         {
           "effects": {
