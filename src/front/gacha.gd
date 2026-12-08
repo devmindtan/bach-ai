@@ -427,10 +427,21 @@ func _build_mobile(root: Control) -> void:
 	var bw := (rw - 48 - 16) * 0.5
 	for k in 2:
 		var n: int = [1, 10][k]
-		var b := MobileKit.go_button(right, Rect2(24 + k * (bw + 16), h - 24 - 120, bw, 120), "Quay x%d · %d đá" % [n, _g.cost(n)],
-			func() -> void: _pull(n), 40)
-		b.disabled = _slot.gems < _g.cost(n)
-		if b.disabled:
+		var cost: int = _g.cost(n)
+		var b := MobileKit.go_button(right, Rect2(24 + k * (bw + 16), h - 24 - 120, bw, 120), "Quay x%d · %d đá" % [n, cost],
+			func() -> void:
+				if _slot.gems < cost:   # too few đá: say so (a dead button before, audit 2026-12-08)
+					Notice.note("Thiếu đá", short_text(cost, _slot.gems), UiIcons.texture("gem"), true)
+					return
+				_pull(n), 40)
+		if _slot.gems < cost:
 			b.modulate = Color(1, 1, 1, 0.5)
+			if k == 0 and "--gacha-short-tap" in OS.get_cmdline_user_args():   # shots: the touch on a spin too dear
+				b.pressed.emit.call_deferred()
 		elif k == 0:
 			b.call_deferred("grab_focus")
+
+
+## "Cần 10 đá, đang có 0": why a spin cannot start.
+static func short_text(cost: int, have: int) -> String:
+	return "Cần %d đá, đang có %d" % [cost, have]
