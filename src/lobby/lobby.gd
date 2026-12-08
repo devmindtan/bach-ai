@@ -778,6 +778,7 @@ func _m_full_stats(root: Control, st: Dictionary) -> void:
 		for c: Node in under:
 			c.visible = true
 		page.queue_free(), [], Callable())
+	MobileKit.overlay_back(page)   # Esc / Android back closes the page like its ◂
 	var m := MobileKit.MARGIN
 	var top := MobileKit.TOP_H + 24.0
 	var cw := (vp.x - 2 * m - 24) / 2.0

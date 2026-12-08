@@ -741,6 +741,7 @@ func _m_odds(root: Control) -> void:
 		for c: Node in under:
 			c.visible = true
 		page.queue_free(), [], Callable())
+	MobileKit.overlay_back(page)   # Esc / Android back closes the page like its ◂
 	var m := MobileKit.MARGIN
 	var top := MobileKit.TOP_H + 24.0
 	var pan := MobileKit.panel(page, Rect2(m, top, vp.x - 2 * m, vp.y - top - 24))

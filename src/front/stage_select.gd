@@ -1465,6 +1465,7 @@ func _m_stage_page(root: Control) -> void:
 		for c: Node in under:
 			c.visible = true
 		page.queue_free(), [], Callable())
+	MobileKit.overlay_back(page)   # Esc / Android back closes the page like its ◂
 	var m := MobileKit.MARGIN
 	var top := MobileKit.TOP_H + 28.0
 	var lw := 700.0

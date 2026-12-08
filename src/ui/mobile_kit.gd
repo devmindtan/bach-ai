@@ -158,8 +158,33 @@ static func back_button(parent: Control, pos: Vector2, back: Callable) -> Button
 	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	arrow.draw.connect(func() -> void: arrow.draw_colored_polygon(back_arrow_points(arrow.size), GOLD))
 	bb.add_child(arrow)
+	bb.set_meta("mk_back", true)   # overlay_back finds it
 	parent.add_child(bb)
 	return bb
+
+
+## Catches Esc / the Android back on a phone overlay page ([param page], built with top_bar) and presses the page's
+## own ◂: with the page up, the screen under it is hidden and its back handler skips (audit 2026-12-08).
+static func overlay_back(page: Control) -> Node:
+	var c := BackCatcher.new()
+	c.page = page
+	page.add_child(c)
+	return c
+
+
+class BackCatcher:
+	extends Node
+	var page: Control
+
+	func _unhandled_input(event: InputEvent) -> void:
+		if not event.is_action_pressed("ui_cancel") or page == null or not page.is_visible_in_tree() and page.is_inside_tree():
+			return
+		for n in page.find_children("*", "Button", true, false):
+			if n.has_meta("mk_back"):
+				if is_inside_tree():
+					get_viewport().set_input_as_handled()
+				(n as Button).pressed.emit()
+				return
 
 
 ## The back arrow's triangle in a button of [param size], pointing left, its box centred (28 px tall, 24 wide).
