@@ -18,8 +18,8 @@ Quy trình mỗi màn: thiết kế trên `design-web/games/bach-ai/` (khung 156
 
 ### Kết quả bước 0 (2026-12-08): 56 màn `-phone` trong `production/ui/`, so 24 màn chính cạnh bản PC
 Lỗi (sửa ngay, không cần thiết kế):
-- **E1** `01d2/01d3/01d4-equipment-*-phone`: số cường hoá "+3", "+10" tràn khỏi viền ô đồ (ui-shots báo).
-- **E2** `01f2-stage-detail-phone`: bảng "Chi tiết" là trang giấy của bản PC đè lên màn phone (khác phong cách, che mất cột phải).
+- **E1** `01d2/01d3/01d4-equipment-*-phone`: số cường hoá "+3", "+10" tràn khỏi viền ô đồ (ui-shots báo). **Đã sửa** `32ee5377`.
+- **E2** `01f2-stage-detail-phone`: bảng "Chi tiết" là trang giấy của bản PC đè lên màn phone (khác phong cách, che mất cột phải). **Đã sửa:** phone không mở trang giấy PC nữa, bỏ ảnh `01f2-stage-detail-phone`; bảng Chi tiết kiểu phone vào bảng thiếu thông tin dưới đây.
 - **E3** `04-level-up-phone`: thiếu nút **Nhân vật** (PC có "Nhân vật (Tab)"; bảng mốc cấp bản phone có).
 
 Thiếu thông tin so với PC (cần thiết kế trên web trước):
@@ -28,7 +28,7 @@ Thiếu thông tin so với PC (cần thiết kế trên web trước):
 | Thua / Thắng (06, 07) | bản PC thu nhỏ đặt giữa: chữ bảng sát thương ~10 px, không đọc được trên điện thoại; nửa dưới trống |
 | Nhân vật trong trận (05c) | thẻ từng chiêu (sát thương, hồi chiêu, vùng, cấp ■■□), dòng "gốc + thẻ" của từng chỉ số |
 | Sảnh (01) | chiêu khởi đầu và mô tả ("Chém kiếm…"), "Xem đủ chỉ số" |
-| Chọn ải (01f) / Thử thách (01j) | chọn **bộ thẻ** mang vào trận, độ khó so với Ải 1 (máu/sát thương/mật độ quái), phần thưởng khi thắng |
+| Chọn ải (01f) / Thử thách (01j) | chọn **bộ thẻ** mang vào trận, độ khó so với Ải 1 (máu/sát thương/mật độ quái), phần thưởng khi thắng; bảng **Chi tiết** (chỉ số từng quái, mốc thời gian, sự kiện) |
 | Bộ thẻ (01i2) | mô tả thẻ đang chọn, thanh điểm hiếm, đặt tên bộ, tỉ lệ thẻ |
 | Trang bị (01d) | bảng tổng chỉ số nhân vật (Máu, Giáp, Sát thương, Tốc độ…) |
 | Lên cấp (04) | dòng tỉ lệ độ hiếm (Thường 70% · Hiếm 25%…) |

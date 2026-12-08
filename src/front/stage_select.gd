@@ -947,8 +947,14 @@ static func species_line(sid: String, table: Dictionary) -> String:
 ## Chi tiết, direction B the user picked (design-web screen-stages-journal ?view=detail-b, 2026-11-26): a slip pinned
 ## over the right page, the map still in view: the stage's monsters as chips (scaled hp and damage) and its time marks
 ## on an ink line. D / Esc close it.
+## Whether the PC paper Chi tiết sheet may open: not on a phone, where it covered the phone page in another style
+## (Android step 0, E2); a phone Chi tiết waits for its design-web page.
+static func detail_sheet_allowed(mobile: bool) -> bool:
+	return not mobile
+
+
 func _open_detail() -> void:
-	if _detail_layer != null:
+	if _detail_layer != null or not detail_sheet_allowed(UiMode.mobile()):
 		return
 	var st := _stages.load_stage(_n)
 	_detail_layer = CanvasLayer.new()
