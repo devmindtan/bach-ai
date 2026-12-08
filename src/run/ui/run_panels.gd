@@ -602,6 +602,9 @@ func _draw_pips(c: Control, owned: int, max_level: int, milestones: Array, accen
 ## The trader's shop: the shelf's wares as cards (name, price, bought / short of gold), the gold in hand, Rời đi.
 ## Buying applies the ware at once (MapEvents.apply) and keeps the shop open.
 func show_shop(e: Dictionary) -> void:
+	if UiMode.mobile():   # phone: design-web mobile-gaps shop (Android plan 2026-12-08)
+		EventMobile.show_shop(self, e)
+		return
 	var root := _open("Thương nhân lang thang")
 	var me = run.map_events
 	var sub := _label("Trả bằng vàng nhặt trong trận · bạn có %d vàng" % int(run.gold), 17, MUTED)
@@ -633,6 +636,9 @@ func show_shop(e: Dictionary) -> void:
 
 ## The altar's panel (the run paused): its one offer, Nhận (pays and takes it) or Bỏ qua.
 func show_altar(e: Dictionary) -> void:
+	if UiMode.mobile():   # phone: design-web mobile-gaps altar
+		EventMobile.show_altar(self, e)
+		return
 	var root := _open("Tế đàn")
 	var me = run.map_events
 	var o: Dictionary = e["offer"]
