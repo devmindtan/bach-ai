@@ -10,6 +10,20 @@ const TRACK := Rect2(340, 470, 600, 4)
 const TIPS := ["Đứng yên một giây để Mắt ưng mở rộng tầm bắn.", "Quái mang dấu Yếu nhận thêm sát thương hệ đó.",
 	"Space để lướt: không bị trúng đòn khi đang lướt.", "Mốc cấp 10 / 20 / 30 cho chọn thẻ đặc biệt.",
 	"Bấm C ở sổ để xem đủ chỉ số."]
+## The same tips on a phone (no keyboard): touch controls instead of keys, same order.
+const TIPS_PHONE := ["Đứng yên một giây để Mắt ưng mở rộng tầm bắn.", "Quái mang dấu Yếu nhận thêm sát thương hệ đó.",
+	"Chạm nút Lướt: không bị trúng đòn khi đang lướt.", "Mốc cấp 10 / 20 / 30 cho chọn thẻ đặc biệt.",
+	"Chạm \"Xem đủ chỉ số\" ở sảnh để xem mọi chỉ số."]
+
+
+## The tips for this device: [param mobile] names touch controls, not keys.
+static func tips(mobile: bool) -> Array:
+	return TIPS_PHONE if mobile else TIPS
+
+
+## The tip's text size: phone text is never under 28 px here.
+static func tip_size(mobile: bool) -> int:
+	return 28 if mobile else 20
 
 ## The V8 chase (monsters behind the hero) was removed: user 2026-12-05 "bỏ quái dí cho tải trận".
 
@@ -54,10 +68,10 @@ func _ready() -> void:
 	layer.add_child(big)
 	var shot := Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--gk-capture="))
 	var pick := 0 if shot else int(Time.get_unix_time_from_system())   # a capture: the same tip, so ui-diff shows real changes
-	var tip := UiKit.label("Mẹo: " + TIPS[pick % TIPS.size()], 20, Color("c8a890"))
+	var tip := UiKit.label("Mẹo: " + tips(UiMode.mobile())[pick % TIPS.size()], tip_size(UiMode.mobile()), Color("c8a890"))
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tip.position = Vector2(0, 530)
-	tip.size = Vector2(1280, 30)
+	tip.position = Vector2(0, 526)
+	tip.size = Vector2(1280, 40)
 	layer.add_child(tip)
 	ResourceLoader.load_threaded_request(RUN_SCENE)
 
