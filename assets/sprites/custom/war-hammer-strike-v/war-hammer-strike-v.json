@@ -1,14 +1,14 @@
 {
   "frames": 48,
   "frame_size": [
-    96,
-    160
+    160,
+    220
   ],
   "fps": 13.0,
   "loop": false,
   "anchor": [
-    48.0,
-    110.0
+    80.0,
+    160.0
   ],
   "anchor_source": "explicit",
   "animations": [
@@ -35,8 +35,8 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          48.5,
-          110.5
+          80.5,
+          160.5
         ],
         "active": [
           3,
@@ -70,8 +70,8 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          48.5,
-          110.5
+          80.5,
+          160.5
         ],
         "active": [
           3,
@@ -105,8 +105,8 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          48.5,
-          110.5
+          80.5,
+          160.5
         ],
         "active": [
           3,
@@ -140,8 +140,8 @@
       "hitbox": {
         "shape": "rect",
         "center": [
-          48.5,
-          110.5
+          80.5,
+          160.5
         ],
         "active": [
           3,
