@@ -602,8 +602,8 @@
           "smoke-cloud-v"
         ],
         "time": 6.0,
-        "spread": 3.0,
-        "grow_from": 0.35,
+        "spread": 1.0,
+        "grow_from": 0.7,
         "radius_mul": 2.0,
         "tick": 0.4,
         "confuse": {

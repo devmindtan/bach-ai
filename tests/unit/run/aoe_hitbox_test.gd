@@ -651,15 +651,18 @@ func test_smoke_lingers_spreads_and_confuses_without_slow_or_stun() -> void:
 		r.free()
 		return
 	var z: Dictionary = smoke[0]
+	var zd: Dictionary = ts["zone"]
+	var r_max := float(z["r_max"])
+	# user 2026-12-09: it starts as the ring the burst leaves (grow_from of full size) and spreads fast (spread s)
+	_check(absf(float(z["r"]) - r_max * float(zd["grow_from"])) < 0.5, "it starts at grow_from: r %s of %s" % [z["r"], r_max])
 	for i in 45:
 		r._step_fx(1.0 / 60.0)
 		r.step_zones(1.0 / 60.0)
-	var r_early := float(z["r"])
 	_check(e.statuses_of(0).has("confuse"), "the monster in it is confused, statuses %s" % [e.statuses_of(0)])
 	_check(not e.statuses_of(0).has("slow") and not e.statuses_of(0).has("stun"), "not slowed or stunned: %s" % [e.statuses_of(0)])
-	for i in 135:
+	for i in int(float(zd["spread"]) * 60.0) + 30:
 		r.step_zones(1.0 / 60.0)
-	_check(float(z["r"]) > r_early * 1.5, "it spreads: r %s -> %s" % [r_early, z["r"]])
+	_check(absf(float(z["r"]) - r_max) < 0.5, "it spreads to full size within spread s: r %s of %s" % [z["r"], r_max])
 	for i in 120:   # 5 s in all
 		r.step_zones(1.0 / 60.0)
 	_check(r.zones.has(z), "still there after 5 s")
