@@ -1,14 +1,14 @@
 {
   "frames": 21,
   "frame_size": [
-    104,
-    104
+    192,
+    184
   ],
   "fps": 14.0,
   "loop": false,
   "anchor": [
-    52.0,
-    52.0
+    96.0,
+    104.0
   ],
   "anchor_source": "explicit",
   "animations": [
@@ -21,8 +21,8 @@
       "hitbox": {
         "shape": "circle",
         "center": [
-          52.0,
-          52.0
+          96.0,
+          104.0
         ],
         "active": [
           1,
@@ -42,8 +42,8 @@
       "hitbox": {
         "shape": "circle",
         "center": [
-          52.0,
-          52.0
+          96.0,
+          104.0
         ],
         "active": [
           0,
@@ -62,8 +62,8 @@
       "hitbox": {
         "shape": "circle",
         "center": [
-          52.0,
-          52.0
+          96.0,
+          104.0
         ],
         "active": [
           0,
