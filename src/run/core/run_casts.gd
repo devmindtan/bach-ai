@@ -104,7 +104,7 @@ func cast(sid: String, ts: Dictionary, how: String) -> void:
 				if target_i >= 0:
 					spot = center.lerp(run.enemies.center_of(target_i), 0.55) + Vector2(run.rng.randf_range(-24, 24), run.rng.randf_range(-24, 24))
 				run._traps.append({"pos": spot, "sid": sid, "life": INF if forever else float(ts.get("trap_life", 8.0)), "dmg": dmg, "sc": sc,
-					"sprite": sprite, "kb": kb, "trigger": float(ts.get("trigger", 22.0))})
+					"sprite": sprite, "kb": kb, "trigger": trap_trigger(run, ts, sprite, sc)})
 			while run._traps.filter(func(x: Dictionary) -> bool: return x["sid"] == sid).size() > int(ts.get("trap_max", 6)):
 				for j in run._traps.size():   # timed traps: the oldest of this skill goes
 					if run._traps[j]["sid"] == sid:
@@ -269,3 +269,14 @@ func cast(sid: String, ts: Dictionary, how: String) -> void:
 			for deg: float in run.wave_fan(run._skill_count(sid, ts), spread):
 				var dv = to_target.normalized().rotated(deg_to_rad(deg))
 				run._launch_wave(sprite, ts, dv, center, sc, dmg, sid, kb, float(ts.get("duration", 0.9)), lv, true)
+
+
+## How near (px, from the trap to a monster's feet) a trap springs: "trigger" in the skill data, else the radius of
+## the trap as drawn, the sprite's hit circle times its draw scale (user 2026-12-09: a fixed 22 px was smaller than
+## the 30-38 px trap on the ground, so a monster stood on its edge and nothing happened).
+static func trap_trigger(run: Node, ts: Dictionary, sprite: String, sc: float) -> float:
+	if ts.has("trigger"):
+		return float(ts["trigger"])
+	var sh: SpriteSheet = run.sheets.get(sprite)
+	var hb := SpriteHitbox.of(sh, "burst", Vector2.ZERO, sc * float(sh.meta.get("px_scale", 1.0))) if sh != null else null
+	return hb.radius if hb != null and hb.radius > 0.0 else 22.0

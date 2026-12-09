@@ -3404,7 +3404,7 @@ func _step_traps(dt: float) -> void:
 	while i < _traps.size():
 		var tr: Dictionary = _traps[i]
 		tr["life"] = float(tr["life"]) - dt
-		if not enemies.living_within(tr["pos"], float(tr["trigger"])).is_empty():
+		if not enemies.feet_within(tr["pos"], float(tr["trigger"])).is_empty():   # on the ground: by the feet
 			var fx := _add_fx(String(tr["sprite"]), "burst", float(tr["sc"]), float(tr["dmg"]), -1.0, tr["pos"], String(tr["sid"]), float(tr["kb"]))
 			if not fx.is_empty():
 				fx["ground"] = true

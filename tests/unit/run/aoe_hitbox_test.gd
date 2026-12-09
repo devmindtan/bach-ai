@@ -388,6 +388,38 @@ func test_thorn_trap_waits_until_a_monster_steps_on_it() -> void:
 	r.free()
 
 
+## User 2026-12-09 ("hitbox của bẫy gai… đi qua 1 đoạn mới kích hoạt"): the trap lies on the ground but measured
+## to the monster's body centre, so a tall monster had its feet on the trap and walked on before it sprang.
+func test_thorn_trap_springs_when_the_feet_reach_it() -> void:
+	var r := _run("archer", {"thorn_trap": 1})
+	r.enemies = _tall()
+	var e: Enemies = r.enemies
+	e.spawn("bolt", Vector2(220, 0))
+	_settle(e)
+	r._cast("thorn_trap", r.pool["skills"]["thorn_trap"], "trap")
+	e.pos[0] = Vector2(r._traps[0]["pos"]) + Vector2(10, 0)   # feet on the trap, body 64 px above it
+	_settle(e)
+	r._step_traps(1.0 / 60.0)
+	_check(r._traps.is_empty(), "the trap springs under the monster's feet")
+	r.free()
+
+
+## The trap springs as far out as it is drawn: a monster's feet on its drawn edge set it off.
+func test_thorn_trap_springs_at_its_drawn_edge() -> void:
+	var r := _run("archer", {"thorn_trap": 1})
+	var e: Enemies = r.enemies
+	e.spawn("blob", Vector2(220, 0))
+	_settle(e)
+	r._cast("thorn_trap", r.pool["skills"]["thorn_trap"], "trap")
+	var trig := float(r._traps[0]["trigger"])
+	_check(trig >= 28.0, "trigger %s px is smaller than the ~30 px trap drawn on the ground" % trig)
+	e.pos[0] = Vector2(r._traps[0]["pos"]) + Vector2(trig - 2.0, 0)
+	_settle(e)
+	r._step_traps(1.0 / 60.0)
+	_check(r._traps.is_empty(), "feet on the drawn edge do not spring the trap")
+	r.free()
+
+
 ## Tường lửa (user 2026-12-03: "cast theo hướng của quái vật… linh hoạt ngang dọc chéo"): the wall lies across the
 ## way to the monster, so with a monster down-right a monster beside it along the wall is burnt, one behind it is not.
 func test_fire_wall_lies_across_the_way_to_the_monster() -> void:

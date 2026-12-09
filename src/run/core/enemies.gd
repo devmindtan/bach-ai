@@ -1885,6 +1885,17 @@ func living_within(p: Vector2, radius: float) -> Array[int]:
 	return out
 
 
+## Living monsters whose feet (their ground point) are within [param radius] of [param p]: for things lying on the
+## ground, such as traps and mines (user 2026-12-09: the body centre sat above the trap, it sprang late).
+func feet_within(p: Vector2, radius: float) -> Array[int]:
+	var out: Array[int] = []
+	var r2 := radius * radius
+	for i in count:
+		if state[i] != DYING and pos[i].distance_squared_to(p) <= r2:
+			out.append(i)
+	return out
+
+
 func living() -> int:
 	var n := 0
 	for i in count:
