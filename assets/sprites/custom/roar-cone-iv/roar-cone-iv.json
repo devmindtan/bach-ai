@@ -29,7 +29,7 @@
           7
         ],
         "radius": 100.0,
-        "inner": 10.0,
+        "inner": 11.0,
         "dir_deg": 0.0,
         "half_angle_deg": 50.0
       }
@@ -73,9 +73,9 @@
           7
         ],
         "radius": 99.0,
-        "inner": 10.0,
+        "inner": 14.0,
         "dir_deg": 90.0,
-        "half_angle_deg": 50.0
+        "half_angle_deg": 49.0
       }
     },
     {
@@ -95,7 +95,7 @@
           7
         ],
         "radius": 101.0,
-        "inner": 7.0,
+        "inner": 13.0,
         "dir_deg": 135.0,
         "half_angle_deg": 51.0
       }
@@ -117,7 +117,7 @@
           7
         ],
         "radius": 100.0,
-        "inner": 9.0,
+        "inner": 12.0,
         "dir_deg": 180.0,
         "half_angle_deg": 53.0
       }
@@ -161,7 +161,7 @@
           7
         ],
         "radius": 96.0,
-        "inner": 9.0,
+        "inner": 10.0,
         "dir_deg": 270.0,
         "half_angle_deg": 62.0
       }
@@ -183,7 +183,7 @@
           7
         ],
         "radius": 100.0,
-        "inner": 7.0,
+        "inner": 10.0,
         "dir_deg": 315.0,
         "half_angle_deg": 45.0
       }
