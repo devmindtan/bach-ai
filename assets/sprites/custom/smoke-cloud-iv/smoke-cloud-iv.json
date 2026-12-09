@@ -1,14 +1,14 @@
 {
   "frames": 8,
   "frame_size": [
-    112,
-    112
+    128,
+    128
   ],
   "fps": 6.0,
   "loop": true,
   "anchor": [
-    56,
-    56
+    64,
+    64
   ],
   "anchor_source": "explicit",
   "animations": [
