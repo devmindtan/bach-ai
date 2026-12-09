@@ -8,7 +8,7 @@
   "loop": false,
   "anchor": [
     90.0,
-    226.0
+    128.0
   ],
   "anchor_source": "explicit",
   "animations": [
@@ -36,7 +36,7 @@
         "shape": "rect",
         "center": [
           90.5,
-          226.0
+          128.0
         ],
         "active": [
           3,

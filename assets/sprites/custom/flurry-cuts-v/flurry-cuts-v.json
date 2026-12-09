@@ -1,14 +1,14 @@
 {
   "frames": 16,
   "frame_size": [
-    72,
-    72
+    120,
+    84
   ],
   "fps": 14.0,
   "loop": false,
   "anchor": [
-    36.0,
-    36.0
+    60.0,
+    42.0
   ],
   "anchor_source": "explicit",
   "animations": [
@@ -21,8 +21,8 @@
       "hitbox": {
         "shape": "circle",
         "center": [
-          36.0,
-          36.0
+          60.0,
+          42.0
         ],
         "active": [
           1,
