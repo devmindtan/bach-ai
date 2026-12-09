@@ -445,11 +445,25 @@ static func show_character(p: Control) -> Control:
 	var right := _scroll(root, Rect2(x, TOP, w, vp.y - TOP - 32.0))
 	var pv: Dictionary = run.passive()
 	if not pv.is_empty():
-		right.add_child(_label("Nội tại: %s" % pv.get("name", ""), 36, GOLD))
+		var ph := HBoxContainer.new()   # the passive's icon beside its name and text, as on the PC panel
+		ph.add_theme_constant_override("separation", 20)
+		var pic := TextureRect.new()
+		pic.texture = run.icon_texture(String(pv.get("id", "")))
+		pic.custom_minimum_size = Vector2(72, 72)
+		pic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		ph.add_child(pic)
+		var pv_col := VBoxContainer.new()
+		pv_col.add_theme_constant_override("separation", 2)
+		ph.add_child(pv_col)
+		pv_col.add_child(_label("Nội tại: %s" % pv.get("name", ""), 36, GOLD))
 		var pd := _label(String(pv.get("desc", "")), 28, MUTED)
 		pd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		pd.custom_minimum_size.x = w - 30
-		right.add_child(pd)
+		pd.custom_minimum_size.x = w - 30 - 72 - 20
+		pv_col.add_child(pd)
+		right.add_child(ph)
 	if not run.buffs.active.is_empty():
 		right.add_child(_label("Buff đang có", 36, GOLD))
 		for id: String in run.buffs.active:

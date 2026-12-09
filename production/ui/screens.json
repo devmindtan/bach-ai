@@ -741,6 +741,20 @@
       "res": "1560x720"
     },
     {
+      "name": "00c2-characters-locked-phone",
+      "spec": "design/ux/front-end.md",
+      "title": "Tạo sổ mới khi các lớp còn khóa (Qua ải N dưới tên, icon nội tại) · phone",
+      "scene": "res://src/front/characters.tscn",
+      "frames": 40,
+      "args": [
+        "--force-slots",
+        "--front-create",
+        "--front-fresh",
+        "--mobile-ui"
+      ],
+      "res": "1560x720"
+    },
+    {
       "name": "01-lobby-phone",
       "spec": "design/ux/front-end.md",
       "title": "Sảnh chuẩn bị (kiếm sĩ) · phone",

@@ -6,11 +6,19 @@ extends Node2D
 ## Esc goes back to the title.
 ##
 ## Command line (after `--`), for shots: --char-pick=N (open the N-th notebook), --force-slots (preview slots, nothing is
-## written), --front-create (open the create panel).
+## written), --front-create (open the create panel), --front-fresh (classes locked as for a first notebook).
 
 const TITLE_SCENE := "res://src/front/title.tscn"
 const LOBBY_SCENE := "res://src/lobby/lobby.tscn"
 const DATA := "res://assets/data/"
+
+## Phone create panel, class card (220 px tall): the name, then "Qua ải N" under it on a locked class. The name
+## sat at 162-198 and the lock at 190, so they overlapped (user's Android screenshot 2026-12-09).
+const M_CARD_H := 220
+const M_NAME_Y := 156
+const M_NAME_H := 32
+const M_LOCK_Y := 188
+const M_LOCK_H := 28
 
 var _classes := {}
 var _class_ids: Array[String] = []
@@ -699,7 +707,7 @@ func _m_create(p: Control, w: float, h: float) -> void:
 		var cid := String(_class_ids[k])
 		var cd: Dictionary = _classes[cid]
 		var on := cid == _create_class
-		var open := _unlocks.class_open(_entries, cid)
+		var open := _unlocks.class_open([] if OS.get_cmdline_user_args().has("--front-fresh") else _entries, cid)
 		var b := MobileKit.button(Rect2(24 + (k % 4) * (cw + 12), 64 + (k / 4) * 232, cw, 220),
 			MobileKit.box(MobileKit.PANEL_IN if on else MobileKit.NODE, MobileKit.GOLD if on else MobileKit.CHIP_RIM, 5 if on else 3),
 			MobileKit.box(MobileKit.PANEL_IN, MobileKit.GOLD, 5), func() -> void:
@@ -712,21 +720,30 @@ func _m_create(p: Control, w: float, h: float) -> void:
 			hero.modulate = Color(0.5, 0.5, 0.5, 0.7)
 		b.add_child(hero)
 		var nm := MobileKit.label(String(cd.get("name", cid)), 30, MobileKit.GOLD if on else (MobileKit.TEXT if open else MobileKit.OFF))
-		nm.position = Vector2(0, 162)
-		nm.size = Vector2(cw, 36)
+		nm.position = Vector2(0, M_NAME_Y)
+		nm.size = Vector2(cw, M_NAME_H)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.add_child(nm)
 		if not open:
-			var lock := MobileKit.label("Qua ải %d" % _unlocks.need("class_" + cid), 26, Color("ff7a6a"))
-			lock.position = Vector2(0, 190)
-			lock.size = Vector2(cw, 30)
+			var lock := MobileKit.label("Qua ải %d" % _unlocks.need("class_" + cid), 24, Color("ff7a6a"))
+			lock.position = Vector2(0, M_LOCK_Y)
+			lock.size = Vector2(cw, M_LOCK_H)
 			lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			b.add_child(lock)
 		p.add_child(b)
 	var cd2: Dictionary = _classes[_create_class]
 	var pv: Dictionary = cd2.get("passive", {})
-	var note := MobileKit.para("%s. Nội tại: %s." % [String(cd2.get("role", "")), String(pv.get("name", ""))], w - 48, 28, MobileKit.SOFT)
-	note.position = Vector2(24, 300 + (232 if _class_ids.size() > 4 else 0))
+	var ny := 300 + (232 if _class_ids.size() > 4 else 0)
+	var pic := TextureRect.new()   # the passive's icon before its name (user 2026-12-09: "nội tại thiếu icon")
+	pic.texture = UiIcons.card_texture(String(pv.get("id", "")))
+	pic.position = Vector2(24, ny - 6)
+	pic.size = Vector2(48, 48)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	p.add_child(pic)
+	var note := MobileKit.para("%s. Nội tại: %s." % [String(cd2.get("role", "")), String(pv.get("name", ""))], w - 48 - 60, 28, MobileKit.SOFT)
+	note.position = Vector2(24 + 60, ny)
 	p.add_child(note)
 	var by := h - 24 - 112
 	var name_edit := LineEdit.new()
