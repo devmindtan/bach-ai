@@ -420,6 +420,20 @@ func test_thorn_trap_springs_at_its_drawn_edge() -> void:
 	r.free()
 
 
+## User 2026-12-09 ("tăng số lượng đặt trên sân thôi không phải là 2 cái 1 lần"): Đa phép on Bẫy gai raises how
+## many traps may lie on the field, not how many one cast lays.
+func test_extra_count_raises_the_thorn_trap_cap_not_the_cast() -> void:
+	var r := _run("archer", {"thorn_trap": 1})
+	var ts: Dictionary = r.pool["skills"]["thorn_trap"]
+	r.add_skill_extra("thorn_trap", 1)   # Đa phép
+	r._cast("thorn_trap", ts, "trap")
+	_check(r._traps.size() == 1, "one cast lays %d traps, want 1" % r._traps.size())
+	for k in int(ts.get("trap_max", 6)) + 4:
+		r._cast("thorn_trap", ts, "trap")
+	_check(r._traps.size() == int(ts.get("trap_max", 6)) + 1, "field holds %d traps, want trap_max + 1" % r._traps.size())
+	r.free()
+
+
 ## Tường lửa (user 2026-12-03: "cast theo hướng của quái vật… linh hoạt ngang dọc chéo"): the wall lies across the
 ## way to the monster, so with a monster down-right a monster beside it along the wall is burnt, one behind it is not.
 func test_fire_wall_lies_across_the_way_to_the_monster() -> void:

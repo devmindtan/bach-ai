@@ -97,15 +97,20 @@ func cast(sid: String, ts: Dictionary, how: String) -> void:
 			# Bẫy gai: armed traps between the hero and the nearest monster (around the hero when none), at most trap_max
 			# trap_life <= 0 (Mìn nổ, user 2026-12-03): it lies there for good until stepped on; at trap_max no new ones
 			var forever = float(ts.get("trap_life", 8.0)) <= 0.0
-			for k in run._skill_count(sid, ts):
-				if forever and run._traps.filter(func(x: Dictionary) -> bool: return x["sid"] == sid).size() >= int(ts.get("trap_max", 6)):
+			# extra_to_max (Bẫy gai, user 2026-12-09): added count (Đa phép, count cards) raises the cap on the field,
+			# one cast still lays the level's count
+			var to_max: bool = ts.get("extra_to_max", false)
+			var lay: int = run._skill_count(sid, ts) - (run.amount_for(sid) if to_max else 0)
+			var cap: int = int(ts.get("trap_max", 6)) + (run.amount_for(sid) if to_max else 0)
+			for k in maxi(1, lay):
+				if forever and run._traps.filter(func(x: Dictionary) -> bool: return x["sid"] == sid).size() >= cap:
 					break
 				var spot = center + to_target.rotated((k - 1) * 0.6) * 90.0
 				if target_i >= 0:
 					spot = center.lerp(run.enemies.center_of(target_i), 0.55) + Vector2(run.rng.randf_range(-24, 24), run.rng.randf_range(-24, 24))
 				run._traps.append({"pos": spot, "sid": sid, "life": INF if forever else float(ts.get("trap_life", 8.0)), "dmg": dmg, "sc": sc,
 					"sprite": sprite, "kb": kb, "trigger": trap_trigger(run, ts, sprite, sc)})
-			while run._traps.filter(func(x: Dictionary) -> bool: return x["sid"] == sid).size() > int(ts.get("trap_max", 6)):
+			while run._traps.filter(func(x: Dictionary) -> bool: return x["sid"] == sid).size() > cap:
 				for j in run._traps.size():   # timed traps: the oldest of this skill goes
 					if run._traps[j]["sid"] == sid:
 						run._traps.remove_at(j)

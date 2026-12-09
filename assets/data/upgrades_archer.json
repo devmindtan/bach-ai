@@ -615,6 +615,7 @@
       ],
       "trap_life": 8.0,
       "trap_max": 6,
+      "extra_to_max": true,
       "tier_sprites": [
         "thorn-trap-i",
         "thorn-trap-ii",
