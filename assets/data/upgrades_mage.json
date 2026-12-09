@@ -873,7 +873,7 @@
       ],
       "zone": {
         "kind": "pulse",
-        "time": 2.0,
+        "time": 3.0,
         "pulses": [
           2,
           2,
